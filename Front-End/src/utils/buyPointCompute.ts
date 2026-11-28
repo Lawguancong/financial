@@ -46,7 +46,7 @@ export interface BuyPointResult {
   monthlyPercentile: string;
   /** 周 RSI6 单周期百分位策略买入日期，逗号分隔（基金为空串） */
   weeklyPercentile: string;
-  /** 月&季 RSI6 百分位共振买点明细（含推荐级别与 ★5 配对的卖出信息），供「买入&卖出报告」导出使用 */
+  /** 月&季 RSI6 百分位共振买点明细（含信号强度与 ★5 配对的卖出信息），供「买入&卖出报告」导出使用 */
   mqBuyPoints: MonthlyQuarterlyPercentileBuyPoint[];
 }
 
@@ -195,7 +195,7 @@ export const computeHoldingMaxFavorable = (
 };
 
 /**
- * 个股 / 指数 / 大宗商品买点：日/周/月/季 RSI6 -> 推荐级别 -> 四类买点日期
+ * 个股 / 指数 / 大宗商品买点：日/周/月/季 RSI6 -> 信号强度 -> 四类买点日期
  * 与各页面原有计算逐行等价，仅去除了网络请求
  */
 const computeKLineBuyPoints = (
@@ -205,7 +205,7 @@ const computeKLineBuyPoints = (
   // 1) 计算日/周/月/季 K 线的 RSI6 值
   const periodRSIMap = calculatePeriodRSI(rawData);
 
-  // 2) 合并为带推荐级别的数据并过滤推荐买点
+  // 2) 合并为带信号强度的数据并过滤推荐买点
   const chartData = computeRSIRecommendations(periodRSIMap, type);
   const buyPointList = chartData.filter(row => row.__recommendationLevel__ != null);
 
@@ -216,11 +216,10 @@ const computeKLineBuyPoints = (
     .join(',');
 
   // 4) 月&季 RSI6 百分位共振买点（真实价格口径）
-  // 保留含推荐级别与★5卖出配对信息的完整明细，供「买入&卖出报告」导出
+  // 保留含信号强度与★5卖出配对信息的完整明细，供「买入&卖出报告」导出
   const mqBuyPoints = computeMonthlyQuarterlyPercentileBuyPoints({
     monthlyRSI6Data: periodRSIMap.monthlyRSI,
     quarterlyRSI6Data: periodRSIMap.quarterlyRSI,
-    priceSeries: rawData,
     closeValueType: 'price',
   });
   const percentile = mqBuyPoints.map(point => formatDate(point.日期)).join(',');
@@ -240,9 +239,9 @@ const computeKLineBuyPoints = (
       0,
       moment(drawdown.troughDate).diff(moment(point.日期), 'days'),
     );
-    // 年化收益率缺失（持有不足1年）或无回撤时不计算 Calmar
-    if (point.annualizedReturn != null && drawdown.maxDrawdown > 0) {
-      point.calmarRatio = Number((point.annualizedReturn / drawdown.maxDrawdown).toFixed(2));
+    // 无回撤或收益率缺失时不计算 Calmar（统一用区间收益率，不做年化折算）
+    if (point.returnRate != null && drawdown.maxDrawdown > 0) {
+      point.calmarRatio = Number((point.returnRate / drawdown.maxDrawdown).toFixed(2));
     }
   });
 
@@ -313,7 +312,7 @@ const computeFundBuyPoints = (rawData: BuyPointFundItem[]): BuyPointResult => {
   const monthlyRSI6Data = calculateRSI({ data: monthlyData, closeKey, period: 6 });
   const quarterlyRSI6Data = calculateQuarterlyRSI6(mappedData);
 
-  // 定量：月度 RSI6 + 当月季 RSI6 计算推荐级别，取 5/3/1
+  // 定量：月度 RSI6 + 当月季 RSI6 计算信号强度，取 5/3/1
   const quarterlyRSIMap = new Map<string, number>();
   quarterlyRSI6Data.forEach(item => {
     quarterlyRSIMap.set(moment(String(item[dateKey])).format('YYYY-MM'), item.__RSI6__);
@@ -338,7 +337,6 @@ const computeFundBuyPoints = (rawData: BuyPointFundItem[]): BuyPointResult => {
   const mqBuyPoints = computeMonthlyQuarterlyPercentileBuyPoints({
     monthlyRSI6Data,
     quarterlyRSI6Data,
-    priceSeries: mappedData,
     closeValueType: 'cumulativeReturn',
   });
   const percentile = mqBuyPoints.map(point => formatDate(point.日期)).join(',');
@@ -364,9 +362,9 @@ const computeFundBuyPoints = (rawData: BuyPointFundItem[]): BuyPointResult => {
       0,
       moment(drawdown.troughDate).diff(moment(point.日期), 'days'),
     );
-    // 年化收益率缺失或无回撤时不计算 Calmar
-    if (point.annualizedReturn != null && drawdown.maxDrawdown > 0) {
-      point.calmarRatio = Number((point.annualizedReturn / drawdown.maxDrawdown).toFixed(2));
+    // 收益率缺失或无回撤时不计算 Calmar（统一用区间收益率，不做年化折算）
+    if (point.returnRate != null && drawdown.maxDrawdown > 0) {
+      point.calmarRatio = Number((point.returnRate / drawdown.maxDrawdown).toFixed(2));
     }
   });
 

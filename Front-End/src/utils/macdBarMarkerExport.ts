@@ -3,7 +3,6 @@ import { message } from 'antd';
 import { appConfig } from '@/config/appConfig';
 import {
   aggregateKLineByPeriod,
-  calculateAnnualizedReturn,
   calculateHoldingReturnRate,
   calculateMACD,
   filterMacdBarMarksByMinIndex,
@@ -22,6 +21,7 @@ import {
   SUMMARY_DEFS,
   SUMMARY_ROW_HEIGHT,
   ZEBRA_BACKGROUND,
+  buildTabNameSegment,
   buildSummaryRow,
   detailCellStyle,
   summaryCellStyle,
@@ -40,9 +40,9 @@ import {
  * - 最低柱仍按连续负值区间的最小值识别（事后标记）；
  * - **买入日期 = 最低柱下一周期（确认柱）日期，买入价 = 该周期收盘价/累计收益率**；
  *   同一负值区间后续出现更低柱时，最低柱与确认柱会整体后移（事后口径，不是实时信号）；
- * - 持有天数、持有至今收益率、年化收益率全部从买入日期起算；
+ * - 持有天数、持有至今收益率全部从买入日期起算；
  * - 被套最大回撤、回本日期、最大回本持有天数沿用 ★5 报告的「相对买入价」口径（computeHoldingDrawdown）；
- * - Calmar = 年化收益率 / 最大回撤率（被套口径）；
+ * - Calmar = 持有至今收益率 / 最大回撤率（被套口径，不做年化折算）；
  * - 买入后最大浮盈率（MFE）= 买入日 → 最新交易日内的最高收益率；
  * - 价格口径剔除 0/负值异常；月K样本不足 minMonthlyBars 或最低柱处于预热期时不产生标记。
  */
@@ -56,8 +56,6 @@ const {
 const MACD_MONTHLY_WINDOW = appConfig.chart.macd.peakWindows.monthly;
 /** 月K标记最小样本数（MACD 预热：慢线 26 + 信号线 9） */
 const MACD_MIN_MONTHLY_BARS = appConfig.chart.macd.minMonthlyBars;
-/** 年化口径分界（天）：持有满该天数按年化收益率展示，不足按区间收益率 */
-const ANNUALIZE_MIN_HOLDING_DAYS = appConfig.rsi.annualizeMinHoldingDays;
 const REPORT_CONCURRENCY = appConfig.batch.reportConcurrency;
 
 /** 收盘值语义：价格（股票/指数/商品/期货）或累计收益率（基金） */
@@ -89,8 +87,6 @@ export interface MacdBarMarkerExportRow {
   holdingDays: number;
   /** 持有至今收益率（%，可正可负） */
   returnRateToNow: number;
-  /** 持有至今年化收益率（%），无法计算时为 null */
-  annualizedReturn: number | null;
   /** 买入后最大浮盈率（%）：仅当买入日 → 最新交易日的最高收益率 > 0 时提供；否则 undefined（导出为空） */
   maxFavorableReturn?: number;
   /** 被套最大回撤率（%，正值）：相对买入价的最大跌幅；全程未跌破买入价时无值 */
@@ -107,7 +103,7 @@ export interface MacdBarMarkerExportRow {
   maxRecoveryHoldingDays?: number;
   /** 被套最大回撤修复天数：回撤最低点 → 回本日的日历天 */
   drawdownRepairDays?: number;
-  /** Calmar 比率 = 年化收益率 / 最大回撤率 */
+  /** Calmar 比率 = 持有至今收益率 / 最大回撤率 */
   calmarRatio?: number;
 }
 
@@ -214,10 +210,6 @@ export const buildMacdBarMarkerRows = (
     const buyBarValue = mark.confirmBar;
     const holdingDays = Math.max(1, moment(latestDate).diff(moment(buyDate), 'days'));
     const returnRateToNow = calculateHoldingReturnRate(buyClose, latestClose, closeValueType);
-    const annualizedReturn =
-      holdingDays < ANNUALIZE_MIN_HOLDING_DAYS
-        ? returnRateToNow
-        : calculateAnnualizedReturn(returnRateToNow, holdingDays);
 
     const maxFavorableReturn = computeMaxFavorableReturn(
       sorted,
@@ -239,7 +231,6 @@ export const buildMacdBarMarkerRows = (
       latestClose: Number(latestClose.toFixed(2)),
       holdingDays,
       returnRateToNow: Number(returnRateToNow.toFixed(2)),
-      annualizedReturn: annualizedReturn == null ? null : Number(annualizedReturn.toFixed(2)),
       maxFavorableReturn:
         maxFavorableReturn != null ? Number(maxFavorableReturn.toFixed(2)) : undefined,
     };
@@ -266,18 +257,9 @@ export const buildMacdBarMarkerRows = (
         : undefined;
     }
 
-    // Calmar = 年化收益率 / 最大回撤率（被套口径）
+    // Calmar = 持有至今收益率 / 最大回撤率（被套口径，不做年化折算）
     if (row.maxDrawdown != null && row.maxDrawdown > 0) {
-      // 年化缺失（持有不足分界天数）时退化为「区间收益率 / 最大回撤率」，与买入计划导出口径一致
-      const calmarBase =
-        annualizedReturn != null
-          ? annualizedReturn
-          : holdingDays < ANNUALIZE_MIN_HOLDING_DAYS
-            ? returnRateToNow
-            : null;
-      if (calmarBase != null) {
-        row.calmarRatio = Number((calmarBase / row.maxDrawdown).toFixed(2));
-      }
+      row.calmarRatio = Number((returnRateToNow / row.maxDrawdown).toFixed(2));
     }
 
     return [row];
@@ -302,7 +284,6 @@ export const buildMacdBarMarkerColumns = (
   { title: currentPriceTitle },
   { title: '持有天数' },
   { title: '持有至今收益率' },
-  { title: '持有至今年化收益率' },
   { title: '买入后最大浮盈率' },
   { title: '被套最大回撤率' },
   { title: '被套最大回撤最低点日期' },
@@ -311,7 +292,7 @@ export const buildMacdBarMarkerColumns = (
   { title: '回本日期' },
   { title: '最大回本持有天数' },
   { title: '被套回撤修复天数' },
-  { title: 'Calmar比率（年化收益 / 最大回撤）' },
+  { title: 'Calmar比率（区间收益 / 最大回撤）' },
 ];
 
 export interface MacdBarMarkerReportItem extends MacdBarMarkerExportRow {
@@ -334,7 +315,6 @@ export const buildMacdBarMarkerCells = (row: MacdBarMarkerReportItem): XlsxCellV
   row.latestClose,
   row.holdingDays,
   row.returnRateToNow,
-  row.annualizedReturn != null ? row.annualizedReturn : '-',
   row.maxFavorableReturn != null ? row.maxFavorableReturn : '',
   row.maxDrawdown != null ? row.maxDrawdown : '-',
   row.maxDrawdownDate ?? '-',
@@ -392,6 +372,8 @@ export interface MacdBarMarkerExportOptions<T> {
   itemLabel: string;
   /** 导出文件名前缀（标的类型） */
   filePrefix: string;
+  /** 当前所在 Tab 显示名（如「自选」或自定义分组名）；无 Tab 的页面不传 */
+  tabName?: string;
   /** 并发取数数量，默认 appConfig.batch.reportConcurrency */
   concurrency?: number;
 }
@@ -478,7 +460,7 @@ export const exportMacdBarMarker = async <T>(
   });
 
   downloadXlsx(
-    `${options.filePrefix}_最低MACD柱月K标记_${moment().format('YYYYMMDD_HHmm')}.xlsx`,
+    `${options.filePrefix}${buildTabNameSegment(options.tabName)}_最低MACD柱月K标记_${moment().format('YYYYMMDD_HHmm')}.xlsx`,
     '月K最低MACD柱标记',
     columns,
     rows,

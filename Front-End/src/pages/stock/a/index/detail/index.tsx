@@ -9,8 +9,9 @@ import type { SinaIndexDailyRow } from '@/utils/stockUtils';
 import { appConfig } from '@/config/appConfig';
 import dayjs from 'dayjs';
 import IndexMetrics from '@/components/IndexMetrics';
+import DetailFavoriteActions from '@/components/DetailFavoriteActions';
 
-// RSI·推荐级别：与 /stock/us/index 统一复用同一组件（路由层提供 Suspense 边界）
+// RSI·信号强度：与 /stock/us/index 统一复用同一组件（路由层提供 Suspense 边界）
 const RsiFilterMark = React.lazy(() => import('@/components/RsiFilterMark'));
 const MacdFilterMark = React.lazy(() => import('@/components/MacdFilterMark'));
 const DailyReturnAnalysis = React.lazy(() => import('@/components/DailyReturnAnalysis'));
@@ -177,9 +178,17 @@ const IndexDetail: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <h1 style={{ marginBottom: '24px' }}>
-        {name || dataWithDrawdown?.[0]?.指数中文简称 || code} - 指数详情
-      </h1>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: '24px' }}>
+        <h1 style={{ margin: 0 }}>
+          {name || dataWithDrawdown?.[0]?.指数中文简称 || code} - 指数详情
+        </h1>
+        <DetailFavoriteActions
+          config={appConfig.favoriteGroups.aIndex}
+          itemId={code || ''}
+          itemName={name || dataWithDrawdown?.[0]?.指数中文简称 || code || ''}
+          extraFields={source === 'sina' ? { 数据源: '新浪' } : undefined}
+        />
+      </div>
 
       <div style={{ marginBottom: '16px', padding: '16px', background: '#f5f5f5', borderRadius: '8px' }}>
         <p><strong>时间范围：</strong></p>
@@ -269,7 +278,7 @@ const IndexDetail: React.FC = () => {
       </Collapse>
 
       <Collapse defaultActiveKey={["3"]} style={{ marginTop: 16 }}>
-        <Collapse.Panel header={<span style={{ color: '#1890ff', fontWeight: 'bold' }}>📈📊📉 RSI·推荐级别</span>} key="3">
+        <Collapse.Panel header={<span style={{ color: '#1890ff', fontWeight: 'bold' }}>📈📊📉 RSI·信号强度</span>} key="3">
           <RsiFilterMark data={dailyData} type="index" />
         </Collapse.Panel>
       </Collapse>

@@ -37,8 +37,9 @@ interface CustomTab {
   label: string;
 }
 
-const CUSTOM_TABS_STORAGE_KEY = 'IndexPage-customTabs';
-const CUSTOM_INDICES_STORAGE_KEY = 'IndexPage-customIndices';
+const SELECTED_INDICES_STORAGE_KEY = appConfig.favoriteGroups.aIndex.selectedStorageKey;
+const CUSTOM_TABS_STORAGE_KEY = appConfig.favoriteGroups.aIndex.customTabsStorageKey;
+const CUSTOM_INDICES_STORAGE_KEY = appConfig.favoriteGroups.aIndex.customItemsStorageKey;
 
 interface IndexData {
   指数代码: string;
@@ -201,6 +202,8 @@ const Index: React.FC = () => {
   };
 
   const handleCalculateRecommendation = async () => {
+    // 计算期间用户可能切换 Tab；先固定发起计算时的分组，避免结果写回与导出文件名串到别的分组
+    const targetTab = activeTab;
     // 仅收集结果，全部计算完成后再一次性更新表格与缓存
     const resultMap = new Map<string, { quantitative: string; percentile: string; monthlyPercentile: string; weeklyPercentile: string }>();
     // 收集本次计算结果，供计算完成后自动导出「推荐买点」Excel（不重复取数）
@@ -242,10 +245,11 @@ const Index: React.FC = () => {
         items: exportItems,
         itemLabel: '指数',
         filePrefix: 'A股指数',
+        tabName: getGroupLabel(targetTab),
         failureCount: batchResult.failures.length,
       });
 
-    if (activeTab === SELECTED_TAB_KEY) {
+    if (targetTab === SELECTED_TAB_KEY) {
       const latest = applyResults(selectedIndicesRef.current);
       setSelectedIndices(latest);
       saveSelectedIndices(latest);
@@ -254,15 +258,15 @@ const Index: React.FC = () => {
     }
 
     // 自定义分组
-    const isCustomTab = customTabs.some(t => t.key === activeTab);
+    const isCustomTab = customTabs.some(t => t.key === targetTab);
     if (isCustomTab) {
-      saveGroupIndices(activeTab, prev => applyResults(prev));
+      saveGroupIndices(targetTab, prev => applyResults(prev));
       exportBuyPoints();
     }
   };
 
   /** 导出「买入&卖出报告」：仅导出已完成买卖配对的 ★5 信号 */
-  const handleExportBuySellReport = () =>
+  const handleExportBuySellReport = (groupKey: string) =>
     exportBuySellReport<IndexData>({
       targets: selectedRows,
       getCode: item => String(item['指数代码']),
@@ -272,10 +276,11 @@ const Index: React.FC = () => {
       emptyWarn: '请选择指数',
       itemLabel: '指数',
       filePrefix: 'A股指数',
+      tabName: getGroupLabel(groupKey),
     });
 
   /** 导出「买入计划」：仅导出尚未卖出的 ★5 买入信号 */
-  const handleExportBuyPlan = () =>
+  const handleExportBuyPlan = (groupKey: string) =>
     exportBuyPlan<IndexData>({
       targets: selectedRows,
       getCode: item => String(item['指数代码']),
@@ -285,10 +290,11 @@ const Index: React.FC = () => {
       emptyWarn: '请选择指数',
       itemLabel: '指数',
       filePrefix: 'A股指数',
+      tabName: getGroupLabel(groupKey),
     });
 
   /** 导出「最低 MACD 柱下一周期月K标记」：月K标记 + 持有/回撤指标 */
-  const handleExportMacdBarMarker = () =>
+  const handleExportMacdBarMarker = (groupKey: string) =>
     exportMacdBarMarker<IndexData>({
       targets: selectedRows,
       getCode: item => String(item['指数代码']),
@@ -298,6 +304,7 @@ const Index: React.FC = () => {
       emptyWarn: '请选择指数',
       itemLabel: '指数',
       filePrefix: 'A股指数',
+      tabName: getGroupLabel(groupKey),
     });
 
   console.log('11111 selectedIndices', selectedIndices)
@@ -913,7 +920,7 @@ const Index: React.FC = () => {
   // 从localStorage加载自选指数
   const loadSelectedIndices = () => {
     try {
-      const savedIndices = localStorage.getItem('selectedIndices');
+      const savedIndices = localStorage.getItem(SELECTED_INDICES_STORAGE_KEY);
       if (savedIndices) {
         setSelectedIndices(JSON.parse(savedIndices));
       }
@@ -925,7 +932,7 @@ const Index: React.FC = () => {
   // 保存自选指数到localStorage
   const saveSelectedIndices = (indices: IndexData[]) => {
     try {
-      localStorage.setItem('selectedIndices', JSON.stringify(indices));
+      localStorage.setItem(SELECTED_INDICES_STORAGE_KEY, JSON.stringify(indices));
     } catch (error) {
       console.log('保存自选指数失败:', error);
     }
@@ -1222,9 +1229,9 @@ const Index: React.FC = () => {
       <>
         <BuyPointActionGroup
           onCalculate={handleCalculateRecommendation}
-          onExportReport={handleExportBuySellReport}
-          onExportPlan={handleExportBuyPlan}
-          onExportMacdBarMarker={handleExportMacdBarMarker}
+          onExportReport={() => handleExportBuySellReport(groupKey)}
+          onExportPlan={() => handleExportBuyPlan(groupKey)}
+          onExportMacdBarMarker={() => handleExportMacdBarMarker(groupKey)}
           itemLabel="指数"
         />
         <Table

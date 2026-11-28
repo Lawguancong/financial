@@ -87,7 +87,7 @@ export const convertToMonthlyData = (chartData: any[]) => {
 
 
 
-// 获取推荐级别对应的样式
+// 获取信号强度对应的样式
 export const getLevelStyle = (level: number): { color: string; fontSize: number } => {
   if (level === 5) return { color: '#008000', fontSize: 12 };
   if (level === 3) return { color: '#42b242ff', fontSize: 10 };

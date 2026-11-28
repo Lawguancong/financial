@@ -43,7 +43,7 @@
 新增类型与函数（其余保持不变）：
 
 ```ts
-// 详情模式任务：type 决定推荐级别口径；rawData 为 {日期, 收盘}
+// 详情模式任务：type 决定信号强度口径；rawData 为 {日期, 收盘}
 // 基金场景 收盘 即累计收益率（由 FundRsiFilterMark 已映射）
 export interface RsiDetailTask {
   type: BuyPointType;              // 'stock' | 'index' | 'commodity' | 'fund'
@@ -57,7 +57,7 @@ export type RsiBuyPointRow = RsiChartRow & { __recommendationLevel__: number };
 export interface RsiDetailResult {
   /** 主图左轴数据（label=mainName 由主线程补） */
   mainChartData: { date: string; value: number }[];
-  /** 带 4 周期 RSI6 + 推荐级别的推荐买点（index/fund 已按月折叠） */
+  /** 带 4 周期 RSI6 + 信号强度的推荐买点（index/fund 已按月折叠） */
   buyPointList: RsiBuyPointRow[];
   /** 各周期 RSI K 线（含 __RSI6__），供 tooltip 查表 / 右轴折线 / 单周期 Line 图 */
   periodRSI: {

@@ -30,12 +30,12 @@ interface RsiPeriodMeta {
   color: string;
 }
 
-// 单行数据：日期 + 收盘价 + 各周期 RSI6 + 推荐级别（null 表示非买点）
+// 单行数据：日期 + 收盘价 + 各周期 RSI6 + 信号强度（null 表示非买点）
 type ChartRow = KLineData & {
   __recommendationLevel__: number | null;
 } & Record<RsiFieldKey, number | null>;
 
-// 过滤后的买点数据行（推荐级别必不为 null）
+// 过滤后的买点数据行（信号强度必不为 null）
 type BuyPointRow = ChartRow & { __recommendationLevel__: number };
 
 // 样式常量
@@ -98,7 +98,7 @@ const rsiPeriods: RsiPeriodMeta[] = [
 // 将日期字符串转为 Date 对象（用于 xField）
 const rowToDate = (row: { 日期: string }) => new Date(row.日期);
 
-// 推荐级别星标渲染
+// 信号强度星标渲染
 const renderRecommendationStars = (level: number) => (
   <span style={{ color: '#ffd700', letterSpacing: 1 }}>{'★'.repeat(level)}</span>
 );
@@ -106,7 +106,7 @@ const renderRecommendationStars = (level: number) => (
 // 表格基础列
 const baseTableColumns = [
   {
-    title: '推荐级别',
+    title: '信号强度',
     dataIndex: '__recommendationLevel__',
     key: '__recommendationLevel__',
     align: 'center' as const,
@@ -280,7 +280,7 @@ const PriceLineAvgMark: React.FC<RsiFilterMarkProps> = ({ data }) => {
     console.log('1111 均线 chartData', chartData);
 
 
-    // 2) 合并为带推荐级别的图表数据
+    // 2) 合并为带信号强度的图表数据
 
     // 3) 过滤出推荐买点
     const buyPointList = chartData.filter(

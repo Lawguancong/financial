@@ -3,6 +3,7 @@ import { Spin, Typography, Card, Tabs } from 'antd';
 import apiClient from '@/utils/axios';
 import { useSearchParams } from 'react-router-dom';
 import { appConfig } from '@/config/appConfig';
+import DetailFavoriteActions from '@/components/DetailFavoriteActions';
 
 // 懒加载组件，按需加载
 const HkPriceAndTurnover = React.lazy(() => import('./components/HkPriceAndTurnover'));
@@ -28,6 +29,13 @@ const fallbackStyle: React.CSSProperties = {
 
 // 静态样式配置，避免每次渲染创建新对象
 const headerCardStyle: React.CSSProperties = { marginBottom: '16px' };
+const headerRowStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 12,
+  flexWrap: 'wrap',
+};
 const cardStyle: React.CSSProperties = { marginTop: '16px' };
 const pageStyle: React.CSSProperties = { padding: '24px' };
 const titleStyle: React.CSSProperties = { margin: 0 };
@@ -137,9 +145,16 @@ const HkStockDetail: React.FC = () => {
   return (
     <div style={pageStyle}>
       <Card style={headerCardStyle}>
-        <Title level={4} style={titleStyle}>
-          {name}({symbol})
-        </Title>
+        <div style={headerRowStyle}>
+          <Title level={4} style={titleStyle}>
+            {name}({symbol})
+          </Title>
+          <DetailFavoriteActions
+            config={appConfig.favoriteGroups.hkStock}
+            itemId={symbol}
+            itemName={name || symbol}
+          />
+        </div>
       </Card>
       <Tabs
         activeKey={activeTab}

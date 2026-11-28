@@ -8,6 +8,7 @@ import { runRecommendationBatchCalculation } from '@/utils/recommendationBatch';
 import { computeBuyPoints } from '@/utils/buyPointWorker';
 import type { BuyPointKLineItem, BuyPointResult } from '@/utils/buyPointCompute';
 import { BuyPointActionGroup } from '@/components/BuyPointActionGroup';
+import { appConfig } from '@/config/appConfig';
 import {
   exportBuyPlan,
   exportBuySellReport,
@@ -55,9 +56,9 @@ interface CustomTab {
   label: string;
 }
 
-const CUSTOM_TABS_STORAGE_KEY = 'HkOutTrading-customTabs';
-const CUSTOM_STOCKS_STORAGE_KEY = 'HkOutTrading-customStocks';
-const SELECTED_STOCKS_STORAGE_KEY = 'HkOutTrading-selectedStocks';
+const CUSTOM_TABS_STORAGE_KEY = appConfig.favoriteGroups.hkStock.customTabsStorageKey;
+const CUSTOM_STOCKS_STORAGE_KEY = appConfig.favoriteGroups.hkStock.customItemsStorageKey;
+const SELECTED_STOCKS_STORAGE_KEY = appConfig.favoriteGroups.hkStock.selectedStorageKey;
 const STOCK_LIST_CACHE_KEY = 'hkStockListData';
 
 const numberSorter = (key: keyof StockData) => (a: StockData, b: StockData) => {
@@ -512,11 +513,12 @@ const HkOutTrading: React.FC = () => {
       items: exportItems,
       itemLabel: '股票',
       filePrefix: '港股个股',
+      tabName: getGroupLabel(groupKey),
     });
   };
 
   /** 导出「买入&卖出报告」：仅导出已完成买卖配对的 ★5 信号 */
-  const handleExportBuySellReport = () =>
+  const handleExportBuySellReport = (groupKey: string) =>
     exportBuySellReport<StockData>({
       targets: selectedRows,
       getCode: stock => String(stock['代码']),
@@ -526,10 +528,11 @@ const HkOutTrading: React.FC = () => {
       emptyWarn: '请选择股票',
       itemLabel: '股票',
       filePrefix: '港股个股',
+      tabName: getGroupLabel(groupKey),
     });
 
   /** 导出「买入计划」：仅导出尚未卖出的 ★5 买入信号 */
-  const handleExportBuyPlan = () =>
+  const handleExportBuyPlan = (groupKey: string) =>
     exportBuyPlan<StockData>({
       targets: selectedRows,
       getCode: stock => String(stock['代码']),
@@ -539,10 +542,11 @@ const HkOutTrading: React.FC = () => {
       emptyWarn: '请选择股票',
       itemLabel: '股票',
       filePrefix: '港股个股',
+      tabName: getGroupLabel(groupKey),
     });
 
   /** 导出「最低 MACD 柱下一周期月K标记」：月K标记 + 持有/回撤指标 */
-  const handleExportMacdBarMarker = () =>
+  const handleExportMacdBarMarker = (groupKey: string) =>
     exportMacdBarMarker<StockData>({
       targets: selectedRows,
       getCode: stock => String(stock['代码']),
@@ -552,6 +556,7 @@ const HkOutTrading: React.FC = () => {
       emptyWarn: '请选择股票',
       itemLabel: '股票',
       filePrefix: '港股个股',
+      tabName: getGroupLabel(groupKey),
     });
 
   // 判断股票是否已在某分组内
@@ -967,9 +972,9 @@ const HkOutTrading: React.FC = () => {
     <>
       <BuyPointActionGroup
         onCalculate={() => handleCalculateRecommendation(groupKey)}
-        onExportReport={handleExportBuySellReport}
-        onExportPlan={handleExportBuyPlan}
-        onExportMacdBarMarker={handleExportMacdBarMarker}
+        onExportReport={() => handleExportBuySellReport(groupKey)}
+        onExportPlan={() => handleExportBuyPlan(groupKey)}
+        onExportMacdBarMarker={() => handleExportMacdBarMarker(groupKey)}
         itemLabel="股票"
       />
       <Table

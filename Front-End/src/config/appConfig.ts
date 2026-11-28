@@ -1,3 +1,19 @@
+/** 列表页「自选 / 自定义分组」本地存储与字段映射（列表页维护、详情页复用） */
+export interface FavoriteGroupStoreConfig {
+  /** 自选列表 localStorage 键；null 表示该品类列表页不支持自选 */
+  selectedStorageKey: string | null;
+  /** 自定义分组 tabs localStorage 键；null 表示该品类列表页不支持自定义分组 */
+  customTabsStorageKey: string | null;
+  /** 自定义分组标的 localStorage 键；null 表示该品类列表页不支持自定义分组 */
+  customItemsStorageKey: string | null;
+  /** 标的唯一标识字段名（如「代码」「指数代码」「基金代码」） */
+  idField: string;
+  /** 标的名称字段名（如「名称」「指数简称」「symbol」） */
+  nameField: string;
+  /** 品类名称，用于详情页操作提示文案（股票/指数/期货/基金） */
+  itemLabel: string;
+}
+
 /**
  * 全局可配置参数统一入口。
  *
@@ -14,8 +30,69 @@ export const appConfig = {
      * MACD 相关功能：详情页「MACD 技术指标」、列表页「最低 MACD 柱下一周期月K标记」导出入口、
      * 使用手册与 RSI 知识页中的 MACD 文案。默认关闭、不展示。
      */
-    macd: false,
+    macd: true,
   },
+
+  /**
+   * 列表页「自选 / 自定义分组」存储配置：列表页负责读写，详情页「加入自选 / 加入分组 / 移出分组」
+   * 复用同一份 localStorage 数据，保证两处完全互通。
+   */
+  favoriteGroups: {
+    /** A 股个股：非交易时间列表（OutTrading） */
+    aStock: {
+      selectedStorageKey: 'OutTrading-selectedStocks',
+      customTabsStorageKey: 'OutTrading-customTabs',
+      customItemsStorageKey: 'OutTrading-customStocks',
+      idField: '代码',
+      nameField: '名称',
+      itemLabel: '股票',
+    },
+    /** A 股指数列表 */
+    aIndex: {
+      selectedStorageKey: 'selectedIndices',
+      customTabsStorageKey: 'IndexPage-customTabs',
+      customItemsStorageKey: 'IndexPage-customIndices',
+      idField: '指数代码',
+      nameField: '指数简称',
+      itemLabel: '指数',
+    },
+    /** 港股个股：非交易时间列表（HkOutTrading） */
+    hkStock: {
+      selectedStorageKey: 'HkOutTrading-selectedStocks',
+      customTabsStorageKey: 'HkOutTrading-customTabs',
+      customItemsStorageKey: 'HkOutTrading-customStocks',
+      idField: '代码',
+      nameField: '中文名称',
+      itemLabel: '股票',
+    },
+    /** 港股指数列表 */
+    hkIndex: {
+      selectedStorageKey: 'HkIndexPage-selectedIndices',
+      customTabsStorageKey: 'HkIndexPage-customTabs',
+      customItemsStorageKey: 'HkIndexPage-customIndices',
+      idField: '代码',
+      nameField: '名称',
+      itemLabel: '指数',
+    },
+    /** 外盘期货列表 */
+    foreignFutures: {
+      selectedStorageKey: 'futuresQuotes-selected',
+      customTabsStorageKey: 'FuturesQuotes-customTabs',
+      customItemsStorageKey: 'FuturesQuotes-customFutures',
+      idField: 'code',
+      nameField: 'symbol',
+      itemLabel: '期货',
+    },
+    /** 开放式基金：仅自选，不支持自定义分组 */
+    fund: {
+      selectedStorageKey: 'selectedFunds',
+      customTabsStorageKey: null,
+      customItemsStorageKey: null,
+      idField: '基金代码',
+      nameField: '基金名称',
+      itemLabel: '基金',
+    },
+  } satisfies Record<string, FavoriteGroupStoreConfig>,
 
   http: {
     /** 请求超时（毫秒） */
@@ -50,20 +127,11 @@ export const appConfig = {
     /** as-of 回测窗口（月数）：默认 120 个月 = 10 年 */
     asOfWindowMonths: 120,
 
-    /** 最小有效样本门槛（月&季、周/月单周期共用）：默认 60 个 */
+    /** 最小有效样本门槛（月&季、周/月单周期共用）：默认 60 个 = 5 年 */
     minSampleCount: 60,
 
-    /** 配对卖出所需最低收益率（%，两种策略共用）：判定口径见 annualizeMinHoldingDays */
+    /** 配对卖出所需最低区间收益率（%，两种策略共用；一律按「卖出价 vs 买入价」的区间收益率判定） */
     sellMinReturnPct: 15,
-
-    /**
-     * 年化口径分界：持有满该天数按年化收益率判定/展示，不足则按区间收益率。
-     * 当前为 1，等价于「所有持有期一律按年化收益率判定」；设为 365 可恢复「不足 1 年按区间收益率」的两段口径。
-     */
-    annualizeMinHoldingDays: 1,
-
-    /** 近期买点高亮天数 */
-    recentBuyPointDays: 100,
 
     /** 月&季 RSI6 百分位策略 */
     monthlyQuarterly: {
@@ -80,15 +148,6 @@ export const appConfig = {
       /** 卖出分位：月/季各自独立（月RSI6 ≥ 该分位且季RSI6 ≥ 该分位） */
       monthlySellPercentile: 90,
       quarterlySellPercentile: 90,
-
-      /** ★5 配对卖出最低持有天数（自然日） */
-      sellMinHoldingDays: 365,
-
-      /** 分批卖出次数（配置为 1 时一次性清仓） */
-      trancheCount: 4,
-
-      /** 分批卖出间隔（自然日，配置 ≤1 时自动兜底为 2） */
-      trancheIntervalDays: 7,
     },
 
     /** 周/月单周期 RSI6 百分位策略（分位各自独立） */

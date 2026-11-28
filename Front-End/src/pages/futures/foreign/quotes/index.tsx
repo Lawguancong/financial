@@ -9,6 +9,7 @@ import { runRecommendationBatchCalculation } from '@/utils/recommendationBatch';
 import { computeBuyPoints } from '@/utils/buyPointWorker';
 import type { BuyPointKLineItem, BuyPointResult } from '@/utils/buyPointCompute';
 import { BuyPointActionGroup } from '@/components/BuyPointActionGroup';
+import { appConfig } from '@/config/appConfig';
 import {
   exportBuyPlan,
   exportBuySellReport,
@@ -32,9 +33,9 @@ interface CustomTab {
   label: string;
 }
 
-const CUSTOM_TABS_STORAGE_KEY = 'FuturesQuotes-customTabs';
-const CUSTOM_FUTURES_STORAGE_KEY = 'FuturesQuotes-customFutures';
-const SELECTED_FUTURES_STORAGE_KEY = 'futuresQuotes-selected';
+const CUSTOM_TABS_STORAGE_KEY = appConfig.favoriteGroups.foreignFutures.customTabsStorageKey;
+const CUSTOM_FUTURES_STORAGE_KEY = appConfig.favoriteGroups.foreignFutures.customItemsStorageKey;
+const SELECTED_FUTURES_STORAGE_KEY = appConfig.favoriteGroups.foreignFutures.selectedStorageKey;
 
 /**
  * 外盘期货列表接口 futures_hq_subscribe_exchange_symbol 返回字段：
@@ -120,6 +121,8 @@ const FuturesForeignQuotes: React.FC = () => {
   };
 
   const handleCalculateRecommendation = async () => {
+    // 计算期间用户可能切换 Tab；先固定发起计算时的分组，避免结果写回与导出文件名串到别的分组
+    const targetTab = activeTab;
     // 仅收集结果，全部计算完成后再一次性更新表格与缓存
     const resultMap = new Map<string, { quantitative: string; percentile: string; monthlyPercentile: string; weeklyPercentile: string }>();
     // 收集本次计算结果，供计算完成后自动导出「推荐买点」Excel（不重复取数）
@@ -161,10 +164,11 @@ const FuturesForeignQuotes: React.FC = () => {
         items: exportItems,
         itemLabel: '期货品种',
         filePrefix: '外盘期货',
+        tabName: getGroupLabel(targetTab),
         failureCount: batchResult.failures.length,
       });
 
-    if (activeTab === SELECTED_TAB_KEY) {
+    if (targetTab === SELECTED_TAB_KEY) {
       const latest = applyResults(selectedFuturesRef.current);
       setSelectedFutures(latest);
       saveSelectedFutures(latest);
@@ -173,15 +177,15 @@ const FuturesForeignQuotes: React.FC = () => {
     }
 
     // 自定义分组
-    const isCustomTab = customTabs.some(t => t.key === activeTab);
+    const isCustomTab = customTabs.some(t => t.key === targetTab);
     if (isCustomTab) {
-      saveGroupFutures(activeTab, prev => applyResults(prev));
+      saveGroupFutures(targetTab, prev => applyResults(prev));
       exportBuyPoints();
     }
   };
 
   /** 导出「买入&卖出报告」：仅导出已完成买卖配对的 ★5 信号 */
-  const handleExportBuySellReport = () =>
+  const handleExportBuySellReport = (groupKey: string) =>
     exportBuySellReport<FuturesData>({
       targets: selectedRows,
       getCode: item => String(item.code),
@@ -191,10 +195,11 @@ const FuturesForeignQuotes: React.FC = () => {
       emptyWarn: '请选择期货品种',
       itemLabel: '期货品种',
       filePrefix: '外盘期货',
+      tabName: getGroupLabel(groupKey),
     });
 
   /** 导出「买入计划」：仅导出尚未卖出的 ★5 买入信号 */
-  const handleExportBuyPlan = () =>
+  const handleExportBuyPlan = (groupKey: string) =>
     exportBuyPlan<FuturesData>({
       targets: selectedRows,
       getCode: item => String(item.code),
@@ -204,10 +209,11 @@ const FuturesForeignQuotes: React.FC = () => {
       emptyWarn: '请选择期货品种',
       itemLabel: '期货品种',
       filePrefix: '外盘期货',
+      tabName: getGroupLabel(groupKey),
     });
 
   /** 导出「最低 MACD 柱下一周期月K标记」：月K标记 + 持有/回撤指标 */
-  const handleExportMacdBarMarker = () =>
+  const handleExportMacdBarMarker = (groupKey: string) =>
     exportMacdBarMarker<FuturesData>({
       targets: selectedRows,
       getCode: item => String(item.code),
@@ -217,6 +223,7 @@ const FuturesForeignQuotes: React.FC = () => {
       emptyWarn: '请选择期货品种',
       itemLabel: '期货品种',
       filePrefix: '外盘期货',
+      tabName: getGroupLabel(groupKey),
     });
 
   // 取期货品种日K「日期 + 收盘」序列（买点计算与 MACD 月K标记导出共用）
@@ -805,9 +812,9 @@ const FuturesForeignQuotes: React.FC = () => {
       <>
         <BuyPointActionGroup
           onCalculate={handleCalculateRecommendation}
-          onExportReport={handleExportBuySellReport}
-          onExportPlan={handleExportBuyPlan}
-          onExportMacdBarMarker={handleExportMacdBarMarker}
+          onExportReport={() => handleExportBuySellReport(groupKey)}
+          onExportPlan={() => handleExportBuyPlan(groupKey)}
+          onExportMacdBarMarker={() => handleExportMacdBarMarker(groupKey)}
           itemLabel="期货品种"
         />
         <Table

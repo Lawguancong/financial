@@ -24,6 +24,16 @@ export const DETAIL_ROW_HEIGHT = 20;
 export const SUMMARY_ROW_HEIGHT = 22;
 /** 明细区隔行底色与细边框 */
 export const ZEBRA_BACKGROUND = 'F7F9FC';
+
+/**
+ * 文件名中的 Tab 名片段（各导出共用）：
+ * 去掉文件名非法字符，空值返回空串，避免生成非法文件名。
+ */
+export const buildTabNameSegment = (tabName?: string): string => {
+  const safe = (tabName ?? '').replace(/[\\/:*?"<>|]/g, '').trim();
+  return safe ? `_${safe}` : '';
+};
+
 const DETAIL_BORDER_COLOR = 'DCE3EC';
 /** 汇总区暖色底：均值/中位数一档、离散度指标一档，顶部用金色中粗线分隔 */
 const SUMMARY_MEAN_BACKGROUND = 'FFF2CC';
@@ -59,7 +69,7 @@ export type ReportColumnKind =
 export const classifyColumn = (title: string): ReportColumnKind => {
   if (title === '代码') return 'code';
   if (title === '名称') return 'name';
-  if (title === '推荐级别') return 'level';
+  if (title === '信号强度') return 'level';
   if (/天数/.test(title)) return 'days';
   if (/柱数|根数|总长/.test(title)) return 'count';
   if (/日期/.test(title)) return 'date';
@@ -87,7 +97,7 @@ const columnNumberFormat = (kind: ReportColumnKind): string | undefined => {
   return undefined;
 };
 
-/** 明细单元格样式：统一细边框 + 隔行底色（行级）+ 收益率红正绿负 + 推荐级别金色 */
+/** 明细单元格样式：统一细边框 + 隔行底色（行级）+ 收益率红正绿负 + 信号强度金色 */
 export const detailCellStyle = (title: string, value: XlsxCellValue): XlsxCellStyle => {
   const kind = classifyColumn(title);
   const style: XlsxCellStyle = {

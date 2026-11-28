@@ -13,6 +13,8 @@ import FundProfitProbability from './FundProfitProbability';
 import FundOverview from './FundOverview';
 import FundAchievement from './FundAchievement';
 import FundPortfolioChange from './FundPortfolioChange';
+import DetailFavoriteActions from '@/components/DetailFavoriteActions';
+import { appConfig } from '@/config/appConfig';
 import apiClient from '@/utils/axios';
 
 const { TabPane } = Tabs;
@@ -119,6 +121,11 @@ const FundOpenDetail: React.FC = () => {
                 </Tag>
               </div>
             </div>
+            <DetailFavoriteActions
+              config={appConfig.favoriteGroups.fund}
+              itemId={symbol === '-' ? '' : symbol}
+              itemName={symbolInfo?.['基金名称'] || (symbol === '-' ? '' : symbol)}
+            />
           </div>
         </Card>
 

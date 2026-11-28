@@ -10,11 +10,11 @@ import {
   SUMMARY_DEFS,
   SUMMARY_ROW_HEIGHT,
   ZEBRA_BACKGROUND,
+  buildTabNameSegment,
   buildSummaryRow,
   detailCellStyle,
   summaryCellStyle,
 } from './reportExportStyle';
-import { calculateAnnualizedReturn, getSellTrancheColumnTitle, getSellTrancheCount } from './stockUtils';
 import type { MonthlyQuarterlyPercentileBuyPoint } from './stockUtils';
 import { appConfig } from '@/config/appConfig';
 
@@ -26,25 +26,14 @@ import { appConfig } from '@/config/appConfig';
  * 保证各页面导出功能与格式完全一致。
  */
 
-/** 分批卖出收益率列（批次 = 1 时为空，即一次性卖出不生成分批列） */
-const SELL_TRANCHE_COLUMNS: XlsxColumn[] =
-  getSellTrancheCount() > 1
-    ? Array.from({ length: getSellTrancheCount() }, (_, index) => ({
-        title: getSellTrancheColumnTitle(index + 1),
-      }))
-    : [];
-
-/** 分批卖出列标题集合（「买入计划」导出时剔除） */
-const SELL_TRANCHE_TITLES = new Set(SELL_TRANCHE_COLUMNS.map(column => column.title));
-
-/** 「买入计划」剔除的列：分批卖出列 + 仅买入&卖出报告展示的「买入后最大浮盈率」 */
-const BUY_PLAN_EXCLUDED_TITLES = new Set([...SELL_TRANCHE_TITLES, '买入后最大浮盈率']);
+/** 「买入计划」剔除的列：仅买入&卖出报告展示的「买入后最大浮盈率」 */
+const BUY_PLAN_EXCLUDED_TITLES = new Set(['买入后最大浮盈率']);
 
 /** 导出列（不含「当前价格」列）：参考 RsiFilterMark「月&季 RSI6 百分位策略」表格列 */
 export const BUY_SELL_REPORT_COLUMNS: XlsxColumn[] = [
   { title: '代码' },
   { title: '名称' },
-  { title: '推荐级别' },
+  { title: '信号强度' },
   { title: '买入日期' },
   { title: '买入收盘价' },
   { title: '买入月RSI6' },
@@ -54,9 +43,7 @@ export const BUY_SELL_REPORT_COLUMNS: XlsxColumn[] = [
   { title: '卖出月RSI6' },
   { title: '卖出季RSI6' },
   { title: '持有天数' },
-  { title: '平均收益率' },
-  ...SELL_TRANCHE_COLUMNS,
-  { title: '年化收益率' },
+  { title: '收益率' },
   { title: '买入后最大浮盈率' },
   { title: '最大回撤率' },
   { title: '最大回撤最低点日期' },
@@ -64,7 +51,7 @@ export const BUY_SELL_REPORT_COLUMNS: XlsxColumn[] = [
   { title: '买点到最大回撤率的被套天数' },
   { title: '回本日期' },
   { title: '最大回本持有天数' },
-  { title: 'Calmar比率（年化收益 / 最大回撤）' },
+  { title: 'Calmar比率（区间收益 / 最大回撤）' },
 ];
 
 /** 「当前价格」列插入位置：卖出季RSI6 之后 */
@@ -83,15 +70,13 @@ export const buildReportColumns = (currentPriceTitle: string): XlsxColumn[] =>
   insertCurrentPriceColumn(BUY_SELL_REPORT_COLUMNS, currentPriceTitle);
 
 /**
- * 「买入计划」列：与「买入&卖出报告」一致，但剔除分批卖出列与「买入后最大浮盈率」，并作两处改名 ——
- * 「平均收益率」→「持有至今收益率」、「年化收益率」→「持有至今年化收益率」：
- * 买入计划导出的是尚未卖出的持仓，口径为「最新交易日 vs 买入价」（可正可负），非已实现收益。
+ * 「买入计划」列：与「买入&卖出报告」一致，但剔除「买入后最大浮盈率」，并作一处改名 ——
+ * 「收益率」→「持有至今收益率」（口径为「最新交易日 vs 买入价」，可正可负，非已实现收益）。
  */
 export const buildBuyPlanColumns = (currentPriceTitle: string): XlsxColumn[] =>
   insertCurrentPriceColumn(
     BUY_SELL_REPORT_COLUMNS.filter(column => !BUY_PLAN_EXCLUDED_TITLES.has(column.title)).map(column => {
-      if (column.title === '平均收益率') return { ...column, title: '持有至今收益率' };
-      if (column.title === '年化收益率') return { ...column, title: '持有至今年化收益率' };
+      if (column.title === '收益率') return { ...column, title: '持有至今收益率' };
       return column;
     }),
     currentPriceTitle,
@@ -113,7 +98,12 @@ export const REPORT_BATCH_CONCURRENCY = appConfig.batch.reportConcurrency;
 /** 日期格式化为 YYYY-MM-DD（空值返回空串） */
 const formatReportDate = (date?: string): string => (date ? moment(date).format('YYYY-MM-DD') : '');
 
-/** 「买入&卖出报告」筛选：仅已完成买卖配对的 ★5 买点（★1 / ★3 不计入） */
+/**
+ * 「买入&卖出报告」筛选：已完成卖出配对的 ★5 买点（★1 / ★3 不计入）。
+ *
+ * 同一持仓周期内可能有多笔 ★5 买入共用同一个卖出信号（首笔建仓 + 卖出前的后续 ★5 买入），
+ * 它们都由分析层补齐 sellDate 与各自的收益/回撤指标，这里按 sellDate 是否存在统一筛选。
+ */
 export const pickPairedFiveStarBuys = (
   points: MonthlyQuarterlyPercentileBuyPoint[],
 ): MonthlyQuarterlyPercentileBuyPoint[] =>
@@ -151,21 +141,11 @@ export const buildReportCells = (
   const holdingDays = mode === 'open' ? point.holdingDaysToNow : point.holdingDays;
   const returnRate = mode === 'open' ? point.returnRateToNow : point.returnRate;
 
-  // 年化收益率：
-  // - 买入计划：持有不足年化分界（appConfig.rsi.annualizeMinHoldingDays，当前 1 天）取区间收益率，否则复利年化（可正可负）
-  // - 买入&卖出报告：已实现年化；无年化时直接展示与「平均收益率」相同的数值
-  const annualizedReturn: XlsxCellValue =
-    mode === 'open'
-      ? holdingDays == null || returnRate == null
-        ? '-'
-        : holdingDays < appConfig.rsi.annualizeMinHoldingDays
-          ? Number(returnRate.toFixed(2))
-          : (calculateAnnualizedReturn(returnRate, holdingDays) ?? '-')
-      : point.annualizedReturn != null
-        ? Number(point.annualizedReturn.toFixed(2))
-        : point.returnRate != null
-          ? Number(point.returnRate.toFixed(2))
-          : '-';
+  // Calmar 统一按区间收益率 / 最大回撤率计算（不做年化折算）
+  const calmarRatio =
+    returnRate != null && point.maxDrawdown != null && point.maxDrawdown > 0
+      ? Number((returnRate / point.maxDrawdown).toFixed(2))
+      : '-';
 
   return [
     code,
@@ -184,17 +164,6 @@ export const buildReportCells = (
     point.latestClose != null ? point.latestClose : '',
     holdingDays != null ? holdingDays : '',
     returnRate != null ? Number(returnRate.toFixed(2)) : '',
-    // ↓ 分批卖出各批收益率（列数由常量决定，且仅「买入&卖出报告」有）：
-    //   未执行批次（后续行情未到）导出 '-'
-    ...(mode === 'paired'
-      ? SELL_TRANCHE_COLUMNS.map((_, index) => {
-          const tranche = point.sellTranches?.[index];
-          return tranche?.executed && tranche.returnRate != null
-            ? Number(tranche.returnRate.toFixed(2))
-            : '-';
-        })
-      : []),
-    annualizedReturn,
     // 「买入后最大浮盈率」仅买入&卖出报告展示；买入计划列定义已剔除，单元格同步跳过
     ...(mode === 'paired'
       ? [point.maxFavorableReturn != null ? point.maxFavorableReturn : '']
@@ -205,17 +174,7 @@ export const buildReportCells = (
     point.daysToMaxDrawdown != null ? point.daysToMaxDrawdown : '-',
     point.recoveryDate ?? '-',
     point.maxRecoveryHoldingDays != null ? point.maxRecoveryHoldingDays : '-',
-    point.calmarRatio != null
-      ? point.calmarRatio
-      : // 持有天数不足年化分界（当前配置 1 天，该分支实际不会命中）时无年化收益率，
-        // Calmar 用「平均收益率 / 最大回撤率」计算；无回撤（回撤率为 0）或缺失时无法计算，展示 -
-        point.holdingDays != null &&
-          point.holdingDays < appConfig.rsi.annualizeMinHoldingDays &&
-          point.returnRate != null &&
-          point.maxDrawdown != null &&
-          point.maxDrawdown > 0
-        ? Number((point.returnRate / point.maxDrawdown).toFixed(2))
-        : '-',
+    calmarRatio,
   ];
 };
 
@@ -223,7 +182,7 @@ export const buildReportCells = (
 const REPORT_SUMMARY_EXCLUDED_TITLES = new Set([
   '代码',
   '名称',
-  '推荐级别',
+  '信号强度',
   '买入日期',
   '卖出日期',
   '最大回撤最低点日期',
@@ -250,6 +209,8 @@ export interface BuyPointExportOptions<T> {
   itemLabel: string;
   /** 导出文件名前缀（标的类型），用于区分不同页面下载的报表，如「A股个股」「港股指数」 */
   filePrefix: string;
+  /** 当前所在 Tab 显示名（如「自选」「自选基金」或自定义分组名）；无 Tab 的页面不传 */
+  tabName?: string;
   /** 并发取数数量，默认 REPORT_BATCH_CONCURRENCY */
   concurrency?: number;
 }
@@ -352,11 +313,12 @@ const runReportExport = async <T>(
 
 /**
  * 导出「买入&卖出报告」：对勾选标的计算「月&季 RSI6 百分位策略」，
- * 仅保留 ★5 且已完成买卖配对的信号，汇总后生成 Excel 文件下载。
+ * 保留已完成卖出配对的全部 ★5 买入（同一持仓周期内可有多笔买入对应同一个卖出），
+ * 汇总后生成 Excel 文件下载。
  */
 export const exportBuySellReport = async <T>(options: BuyPointExportOptions<T>): Promise<void> => {
   await runReportExport(options, pickPairedFiveStarBuys, 'paired', {
-    fileName: `${options.filePrefix}_买入卖出报告_${moment().format('YYYYMMDD_HHmm')}.xlsx`,
+    fileName: `${options.filePrefix}${buildTabNameSegment(options.tabName)}_买入卖出报告_${moment().format('YYYYMMDD_HHmm')}.xlsx`,
     sheetName: '月季RSI6五星买卖',
     emptyMessage: '所选{label}未发现「月&季 RSI6 百分位策略」已配对的 ★5 买卖信号',
     successMessage: count => `「买入&卖出报告」已导出（共 ${count} 条 ★5 信号）`,
@@ -370,7 +332,7 @@ export const exportBuySellReport = async <T>(options: BuyPointExportOptions<T>):
  */
 export const exportBuyPlan = async <T>(options: BuyPointExportOptions<T>): Promise<void> => {
   await runReportExport(options, pickOpenFiveStarBuys, 'open', {
-    fileName: `${options.filePrefix}_买入计划_${moment().format('YYYYMMDD_HHmm')}.xlsx`,
+    fileName: `${options.filePrefix}${buildTabNameSegment(options.tabName)}_买入计划_${moment().format('YYYYMMDD_HHmm')}.xlsx`,
     sheetName: '月季RSI6五星买入计划',
     emptyMessage: '所选{label}暂无「月&季 RSI6 百分位策略」尚未卖出的 ★5 买入信号',
     successMessage: count => `「买入计划」已导出（共 ${count} 条 ★5 买入信号）`,
@@ -389,7 +351,7 @@ export const exportBuyPlan = async <T>(options: BuyPointExportOptions<T>): Promi
 export const RECOMMENDATION_BUY_POINT_COLUMNS: XlsxColumn[] = [
   { title: '代码' },
   { title: '名称' },
-  { title: '推荐级别' },
+  { title: '信号强度' },
   { title: '买入日期' },
   { title: '买入收盘价' },
   { title: '买入月RSI6' },
@@ -406,7 +368,7 @@ export const RECOMMENDATION_BUY_POINT_COLUMNS: XlsxColumn[] = [
 export const RECOMMENDATION_SUMMARY_EXCLUDED_TITLES = new Set([
   '代码',
   '名称',
-  '推荐级别',
+  '信号强度',
   '买入日期',
   '买入收盘价',
   '最大回撤最低点日期',
@@ -462,6 +424,8 @@ export interface RecommendationBuyPointExportOptions {
   itemLabel: string;
   /** 导出文件名前缀（标的类型），如「A股个股」「开放式基金」 */
   filePrefix: string;
+  /** 当前所在 Tab 显示名（如「自选」「自选基金」或自定义分组名）；无 Tab 的页面不传 */
+  tabName?: string;
   /** 接口异常标的数量：>0 时不再追加「无信号」提示（失败已由批量编排弹窗汇总） */
   failureCount?: number;
 }
@@ -475,6 +439,7 @@ export const exportRecommendationBuyPoints = ({
   items,
   itemLabel,
   filePrefix,
+  tabName,
   failureCount = 0,
 }: RecommendationBuyPointExportOptions): void => {
   if (items.length === 0) {
@@ -517,7 +482,7 @@ export const exportRecommendationBuyPoints = ({
   });
 
   downloadXlsx(
-    `${filePrefix}_推荐买点_${moment().format('YYYYMMDD_HHmm')}.xlsx`,
+    `${filePrefix}${buildTabNameSegment(tabName)}_推荐买点_${moment().format('YYYYMMDD_HHmm')}.xlsx`,
     '月季RSI6百分位策略买点',
     columns,
     rows,

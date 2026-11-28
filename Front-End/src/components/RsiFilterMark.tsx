@@ -6,7 +6,7 @@ import moment from 'moment';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import type { KLineData, RsiRecommendationRules, MonthlyQuarterlyPercentileBuyPoint, SinglePeriodPercentileTrade } from '@/utils/stockUtils';
-import { createRecommendationAnnotations, roundPercentile, getSellTrancheCount, getSellTrancheColumnTitle, getSellTrancheIntervalDays, stockRsiRecommendationRules, indexRsiRecommendationRules, fundRsiRecommendationRules, rsiPeriodLabelMap } from '@/utils/stockUtils';
+import { createRecommendationAnnotations, roundPercentile, stockRsiRecommendationRules, indexRsiRecommendationRules, fundRsiRecommendationRules, rsiPeriodLabelMap } from '@/utils/stockUtils';
 import { appConfig } from '@/config/appConfig';
 import { createRsiDetailWorker } from '@/utils/rsiDetailWorker';
 import type { RsiBuyPointRow, RsiDetailResult, RsiFieldKey } from '@/utils/rsiDetailCompute';
@@ -21,13 +21,10 @@ const {
     levelRules: MQ_LEVEL_RULES,
     monthlySellPercentile: MONTHLY_RSI_SELL_PERCENTILE,
     quarterlySellPercentile: QUARTERLY_RSI_SELL_PERCENTILE,
-    sellMinHoldingDays: MQ_SELL_MIN_HOLDING_DAYS,
   },
   singlePeriod: { weekly: WEEKLY_RSI_CONFIG, monthly: MONTHLY_RSI_CONFIG },
 } = appConfig.rsi;
 const SINGLE_PERIOD_SELL_MIN_RETURN_PCT = appConfig.rsi.sellMinReturnPct;
-/** 年化口径分界（天）：持有满该天数按年化收益率判定，不足按区间收益率 */
-const RSI_ANNUALIZE_MIN_HOLDING_DAYS = appConfig.rsi.annualizeMinHoldingDays;
 const SINGLE_PERIOD_MIN_SAMPLE_COUNT = appConfig.rsi.minSampleCount;
 const WEEKLY_RSI_BUY_PERCENTILE = WEEKLY_RSI_CONFIG.buyPercentile;
 const WEEKLY_RSI_SELL_PERCENTILE = WEEKLY_RSI_CONFIG.sellPercentile;
@@ -38,7 +35,7 @@ const RSI_ASOF_WINDOW_YEARS = RSI_ASOF_WINDOW_MONTHS / 12;
 
 interface RsiFilterMarkProps {
   data: KLineData[]; // data数据格式参考KLineData
-  /** 标的类型：股票 / 指数 / 基金 / 大宗商品，决定推荐级别的计算口径 */
+  /** 标的类型：股票 / 指数 / 基金 / 大宗商品，决定信号强度的计算口径 */
   type: 'stock' | 'index' | 'fund' | 'commodity';
   /**
    * 可见的 RSI6 周期，默认展示全部四周期（日/周/月/季）。
@@ -154,7 +151,6 @@ interface PercentileTradeRow {
   sellPrice: number | null;
   holdingDays: number | null;
   returnRate: number | null;
-  annualizedReturn: number | null;
   status: SinglePeriodPercentileTrade['status'] | null;
   /** 卖出/收益/状态列的跨行数：首次买入行=1+加仓次数，加仓行=0（被合并） */
   span: number;
@@ -431,11 +427,21 @@ const RSI_PERCENTILE_GRID_TEMPLATE = `44px repeat(${RSI_PERCENTILE_REFS.length},
 
 /** 分位列口径说明（hover 浮层）：RSI6 采用 Wilder 平滑；最近秩法直接取样本，不做插值 */
 const RSI_PERCENTILE_TIP =
-  'RSI6 口径：标准 Wilder 平滑（Wilder RSI，首期简单平均播种、之后按 1/6 权重递推）；分位阈值：窗口内样本升序排列后取第 ceil(分位% × 样本数) 个样本的 RSI6 值（最近秩法，不插值）。';
+  'RSI6 口径：标准 Wilder 平滑（Wilder RSI，首期简单平均播种、之后按 1/6 权重递推）；分位阈值：窗口内样本升序排列后取第 ceil(分位% × 样本数) 个样本的 RSI6 值（最近秩法，不插值）。RSI6 取值 0～100：当平滑窗口内平均涨幅为 0（期间无任何上涨、全部下跌或持平）且平均跌幅 > 0 时取 0，即连续单边下跌会出现 0；当平均跌幅为 0（期间无任何下跌）且平均涨幅 > 0 时取 100。';
 
 /** 位置列口径说明：按离散样本计数得到的经验分位，与分位列的名义刻度可能有差异 */
 const RSI_POSITION_TIP =
   '位置：当前 RSI6 在窗口内的经验分位 = 「≤ 当前值的样本数 ÷ 样本总数」。分位列按最近秩取整、不插值，样本较少时两者刻度会不同，如 116 个样本时 2% 取到第 3 个样本，其经验分位为 3/116 ≈ 2.6%。';
+
+/**
+ * RSI6 边界值（0 / 100）场景说明：常驻可见文案，不依赖 hover。
+ * 与 stockUtils 的 rsiFromAvgGainLoss 分支严格一致：
+ * - avgLoss > 0 且 avgGain = 0 → 0（窗口内全部下跌或持平，无任何上涨）
+ * - avgGain > 0 且 avgLoss = 0 → 100（窗口内全部上涨，无任何下跌）
+ * - 两者均为 0 → 50（窗口内全部持平）
+ */
+const RSI_BOUNDARY_NOTE =
+  'RSI6 取值为 0：Wilder 平滑窗口内平均涨幅为 0 且平均跌幅 > 0，即整个窗口全部下跌或持平、没有任何一次上涨，常见于连续单边下跌（如新基金成立后连续数月下跌）；取值为 100：平均跌幅为 0 且平均涨幅 > 0，即整个窗口全部上涨。两者均为 0（全部持平）时按 50 处理；数值统一限制在 0～100。';
 
 /**
  * 周期卡片网格列数：
@@ -470,13 +476,13 @@ interface RsiStat {
 /** 将日期字符串转为 Date 对象（图表 xField 映射用） */
 const rowToDate = (row: { 日期: string }) => new Date(row.日期);
 
-/** 推荐级别星标渲染：金色 ★ 重复 level 次 */
+/** 信号强度星标渲染：金色 ★ 重复 level 次 */
 const renderRecommendationStars = (level: number) => (
   <span style={{ color: '#ffd700', letterSpacing: 1 }}>{'★'.repeat(level)}</span>
 );
 
 /**
- * 收益率 / 年化收益率渲染：正值红色带 +、负值绿色，空值显示 --
+ * 收益率渲染：正值红色带 +、负值绿色，空值显示 --
  * 统一表格中收益率列的颜色与正负号口径
  */
 const renderPercent = (value: number | null) =>
@@ -552,6 +558,12 @@ const QuantRuleNote: React.FC<{ type: 'stock' | 'index' | 'fund' | 'commodity' }
           </div>
         );
       })}
+      <div style={{ color: '#595959', marginTop: 4 }}>
+        定量策略使用固定绝对 RSI6 阈值，<b>不受 as-of 分位窗口约束</b>（不依赖近 {RSI_ASOF_WINDOW_YEARS} 年 / 至少 {MQ_MIN_SAMPLE_MONTHS} 个样本）；as-of 仅用于周/月/季 RSI 值的计算。
+      </div>
+      <div style={{ color: '#595959', marginTop: 4 }}>
+        价格口径：优先使用<b>后复权或全收益</b>序列，避免分红/拆股造成的价格缺口 —— 个股为后复权，基金为累计收益率（全收益口径）；指数/商品/期货按各自行情序列计算。
+      </div>
       <div style={{ color: '#595959' }}>不满足以上任一条件则不构成买点，表格仅展示命中的买点记录。</div>
     </div>
   );
@@ -560,7 +572,7 @@ const QuantRuleNote: React.FC<{ type: 'stock' | 'index' | 'fund' | 'commodity' }
 // 表格基础列
 const baseTableColumns = [
   {
-    title: '推荐级别',
+    title: '信号强度',
     dataIndex: '__recommendationLevel__',
     key: '__recommendationLevel__',
     align: 'center' as const,
@@ -613,9 +625,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
   // 主图系列名称：指数场景显示"指数"，基金场景显示"累计收益率"，股票场景保留"收盘价"
   const mainName = type === 'index' ? '指数' : type === 'fund' ? '累计收益率' : '收盘价';
 
-  // 月&季 RSI6 ★5 分批卖出：批次 = 1 时不展示分批列
-  const sellTrancheCount = getSellTrancheCount();
-  const sellTrancheIntervalDays = getSellTrancheIntervalDays();
+  // 月&季 RSI6 ★5 卖出：按信号日收盘价一次性卖出
 
   // 可见周期：未指定时展示全部四周期；指定后仅展示传入的周期
   const visibleRsiPeriods = visiblePeriods
@@ -748,7 +758,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
       return emptyResult;
     }
 
-    // Worker 已完成 RSI6 / 推荐级别 / 百分位配对等重计算，这里只消费纯数据并构造图表配置
+    // Worker 已完成 RSI6 / 信号强度 / 百分位配对等重计算，这里只消费纯数据并构造图表配置
     const {
       mainChartData,
       buyPointList,
@@ -1194,12 +1204,14 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
     };
 
     // 11) 月&季 RSI6 共振买点标注图：左轴价格线 + 右轴月/季 RSI6 线 + 买点标注
-    // 买点标注按推荐级别着色（★5 深绿、★3 中绿、★1 浅绿），与定量买点风格一致
+    // 买点标注按信号强度着色（★5 深绿、★3 中绿、★1 浅绿），与定量买点风格一致
     const mqAnnotationColorMap: Record<number, { fill: string; shadow: string }> = {
       5: { fill: '#00a800', shadow: 'rgba(0, 168, 0, 0.65)' },
       3: { fill: '#3cbc3c', shadow: 'rgba(60, 188, 60, 0.6)' },
       1: { fill: '#7ed957', shadow: 'rgba(126, 217, 87, 0.55)' },
     };
+    // 同一卖出周期内可能有多笔 ★5 买入共用 sellDate，卖出点只标注一次，避免重复圆点叠加
+    const markedSellDates = new Set<string>();
     const monthlyQuarterlyAnnotations = monthlyQuarterlyBuyList.flatMap((point) => {
       const color = mqAnnotationColorMap[point.level] || mqAnnotationColorMap[1];
       const annos = [
@@ -1219,8 +1231,9 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
           },
         },
       ];
-      // 卖出点标注（蓝色●）：★5买点配对的卖出点
-      if (point.sellDate && point.sellPrice != null) {
+      // 卖出点标注（蓝色●）：同一卖出日期只标一次（多笔买入共享同一卖出）
+      if (point.sellDate && point.sellPrice != null && !markedSellDates.has(point.sellDate)) {
+        markedSellDates.add(point.sellDate);
         annos.push({
           type: 'text' as const,
           data: [new Date(point.sellDate), point.sellPrice],
@@ -1354,7 +1367,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
   }, [matchedResult, mainName, visibleRsiPeriods, showDaily, showWeekly]);
 
   // 百分位交易表格数据：每笔配对交易扁平化为「首次买入 + N 笔加仓」多行，
-  // 卖出/持有天数/收益率/年化/状态只在首次买入行展示并跨行合并，加仓行只显示买入信息。
+  // 卖出/持有天数/收益率/状态只在首次买入行展示并跨行合并，加仓行只显示买入信息。
   // 周/月策略共用同一扁平化口径，keyPrefix 用于保证两张表行 key 不冲突。
   const flattenPercentileTrades = (trades: SinglePeriodPercentileTrade[], keyPrefix: string): PercentileTradeRow[] =>
     trades.flatMap((trade) => {
@@ -1370,7 +1383,6 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
         sellPrice: trade.sellPrice,
         holdingDays: trade.holdingDays,
         returnRate: trade.returnRate,
-        annualizedReturn: trade.annualizedReturn,
         status: trade.status,
         span,
       };
@@ -1385,7 +1397,6 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
         sellPrice: null,
         holdingDays: null,
         returnRate: null,
-        annualizedReturn: null,
         status: null,
         span: 0,
       }));
@@ -1431,7 +1442,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
   );
 
   // 百分位买卖配对交易表格列工厂（周/月策略共用）：
-  // 每一笔买入各占一行；卖出/持有天数/收益率/年化/状态仅在第一次买入行展示并跨行合并到其加仓行。
+  // 每一笔买入各占一行；卖出/持有天数/收益率/状态仅在第一次买入行展示并跨行合并到其加仓行。
   // rsiLabel/rsiColor 决定买入/卖出 RSI 列的标题（周RSI6/月RSI6）与主题色
   const makePercentileTradeColumns = (rsiLabel: string, rsiColor: string) => [
     {
@@ -1522,15 +1533,6 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
       render: renderPercent,
     },
     {
-      title: '年化收益率',
-      dataIndex: 'annualizedReturn',
-      key: 'annualizedReturn',
-      align: 'right' as const,
-      width: 110,
-      onCell: (row: PercentileTradeRow) => ({ rowSpan: row.span }),
-      render: renderPercent,
-    },
-    {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
@@ -1558,7 +1560,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
   const monthlyQuarterlyColumns = useMemo(
     () => [
       {
-        title: '推荐级别',
+        title: '信号强度',
         dataIndex: 'level',
         key: 'level',
         align: 'center' as const,
@@ -1650,34 +1652,15 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
         render: (value: number | undefined) => (value != null ? value : '--'),
       },
       {
-        title: '平均收益率',
+        title: '收益率',
         dataIndex: 'returnRate',
         key: 'returnRate',
         align: 'right' as const,
         width: 100,
         render: renderPercent,
       },
-      // 分批卖出各批收益率（批次 = 1 时不生成列）：未执行批次展示 --
-      ...Array.from({ length: sellTrancheCount > 1 ? sellTrancheCount : 0 }, (_, index) => ({
-        title: getSellTrancheColumnTitle(index + 1),
-        key: `sellTranche-${index}`,
-        align: 'right' as const,
-        width: 120,
-        render: (_: unknown, row: MonthlyQuarterlyPercentileBuyPoint) => {
-          const tranche = row.sellTranches?.[index];
-          return renderPercent(tranche?.executed ? (tranche.returnRate ?? null) : null);
-        },
-      })),
-      {
-        title: '年化收益率',
-        dataIndex: 'annualizedReturn',
-        key: 'annualizedReturn',
-        align: 'right' as const,
-        width: 110,
-        render: renderPercent,
-      },
     ],
-    [mainName, sellTrancheCount],
+    [mainName],
   );
 
   /** 样本区间控件：空数据状态下也保留，便于用户重新选择区间 */
@@ -1985,6 +1968,22 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               );
             })}
           </div>
+          <div
+            style={{
+              marginTop: 10,
+              paddingTop: 8,
+              borderTop: '1px dashed #e8e8e8',
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 6,
+              fontSize: 11.5,
+              lineHeight: 1.7,
+              color: '#8c8c8c',
+            }}
+          >
+            <InfoCircleOutlined style={{ fontSize: 12, color: '#bfbfbf', marginTop: 3, flexShrink: 0 }} />
+            <span>{RSI_BOUNDARY_NOTE}</span>
+          </div>
         </CollapsibleCard>
       </CollapsibleCard>
       <CollapsibleCard
@@ -2071,7 +2070,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               </div>
             ))}
             <div style={{ color: '#595959' }}>
-              按月扫描，季度值取当月「季初→当月」截断口径的季 RSI6（1 月只用 1 月数据、2 月用 1～2 月数据，不使用未来的季末数据回填，与图中季RSI6 折线一致）；同一月份满足多个级别时取最高星级展示。
+              按月扫描，季度值取当月「季初→当月」截断口径的季 RSI6（1 月只用 1 月数据、2 月用 1～2 月数据，不使用未来的季末数据回填，与图中季RSI6 折线一致）；同一月份命中多个信号强度档位时取最高星级展示。
             </div>
             <div style={{ color: '#595959' }}>
               as-of 口径：判定某月时，分位阈值只用该月及之前、近{' '}
@@ -2089,22 +2088,19 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               <span style={{ color: quarterlyRsiColor, fontWeight: 600 }}>
                 ≥ {QUARTERLY_RSI_SELL_PERCENTILE}% 分位
               </span>
-              （均按截至当月、近 {RSI_ASOF_WINDOW_YEARS} 年的滚动分位）、且持有满{' '}
-              <span style={{ fontWeight: 600 }}>{MQ_SELL_MIN_HOLDING_DAYS} 天</span>（约 1 年，可配置）、
-              且收益率达门槛（该天数之后按年化收益率{' '}
+              （均按截至当月、近 {RSI_ASOF_WINDOW_YEARS} 年的滚动分位）、
+              且区间收益率达门槛（卖出价 vs 买入价{' '}
               <span style={{ fontWeight: 600 }}>≥ {MQ_SELL_MIN_RETURN_PCT}%</span>）时视为可卖出点；
               <span style={{ color: '#595959' }}>
-                持有未满 {MQ_SELL_MIN_HOLDING_DAYS} 天或收益率未达门槛均不卖出、继续持有，
-                等待下一次同时满足「RSI 超买 + 持有满期 + 收益率门槛」的信号（阈值可配置）。
+                收益率未达门槛不卖出、继续持有，
+                等待下一次同时满足「RSI 超买 + 收益率门槛」的信号（阈值可配置）。
               </span>
               <span style={{ color: '#595959' }}>
-                触发卖出信号后{sellTrancheCount > 1
-                  ? `分 ${sellTrancheCount} 批卖出，每批间隔 ${sellTrancheIntervalDays} 天（第 1 批为信号当日，目标日非交易日顺延至下一交易日收盘）；各批收益率分别按「本批卖出价 vs 买入价」计算，取算术平均作为「平均收益率」`
-                  : '一次性卖出（当前批次配置为 1）'}
-                ；持有天数与年化收益率仍按首笔卖出信号日计算。
+                触发卖出信号后按信号日收盘价一次性卖出；持有天数按卖出信号日计算。
               </span>
               <span style={{ color: '#595959' }}>
-                ★5买点与卖点按时间顺序配对（★5买→卖→★5买→卖…）；★1/★3买点及未配对的★5买点卖出列留空。
+                ★5 按持仓周期配对：首笔 ★5 买入建仓，卖出前出现的后续 ★5 买入也共用同一卖出信号
+                （每笔按自身买入价独立计算收益与持有天数）；★1/★3买点及未配对的★5买点卖出列留空。
               </span>
             </div>
           </div>
@@ -2115,7 +2111,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
             pagination={false}
             size="middle"
             bordered
-            scroll={{ x: 1260 + (sellTrancheCount > 1 ? sellTrancheCount * 120 : 0) }}
+            scroll={{ x: 1260 }}
           />
         </CollapsibleCard>
         <CollapsibleCard
@@ -2242,10 +2238,9 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               ≥ {MONTHLY_RSI_PCT_SELL_PERCENTILE}% 分位
             </span>
             （截至当月、近 {RSI_ASOF_WINDOW_YEARS} 年滚动）且相对
-            <span style={{ color: '#595959' }}>第一次买入价</span>的收益率达门槛（持有满 {RSI_ANNUALIZE_MIN_HOLDING_DAYS} 天按年化收益率{' '}
-            <span style={{ fontWeight: 600 }}>≥ {SINGLE_PERIOD_SELL_MIN_RETURN_PCT}%</span>、不足按区间收益率{' '}
+            <span style={{ color: '#595959' }}>第一次买入价</span>的区间收益率达门槛（
             <span style={{ fontWeight: 600 }}>≥ {SINGLE_PERIOD_SELL_MIN_RETURN_PCT}%</span>）时卖出，
-            <span style={{ color: '#595959' }}>持有天数、收益率与年化收益率仅按「卖出 − 第一次买入」配对计算，加仓行不展示收益；卖出必有对应的在先买入</span>
+            <span style={{ color: '#595959' }}>持有天数与收益率仅按「卖出 − 第一次买入」配对计算，加仓行不展示收益；卖出必有对应的在先买入</span>
             ；超买但收益率未达门槛时不卖出，继续持有等待下一次满足「RSI 超买 + 收益率门槛」的信号（阈值可配置）；末尾未卖出记为“持仓中”。
             <div style={{ color: '#595959' }}>
               as-of 口径：每一期只用当期及之前、近{' '}
@@ -2333,10 +2328,9 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
                 ≥ {WEEKLY_RSI_SELL_PERCENTILE}% 分位
               </span>
               （截至当周、近 {RSI_ASOF_WINDOW_YEARS} 年滚动）且相对
-              <span style={{ color: '#595959' }}>第一次买入价</span>的收益率达门槛（持有满 {RSI_ANNUALIZE_MIN_HOLDING_DAYS} 天按年化收益率{' '}
-              <span style={{ fontWeight: 600 }}>≥ {SINGLE_PERIOD_SELL_MIN_RETURN_PCT}%</span>、不足按区间收益率{' '}
+              <span style={{ color: '#595959' }}>第一次买入价</span>的区间收益率达门槛（
               <span style={{ fontWeight: 600 }}>≥ {SINGLE_PERIOD_SELL_MIN_RETURN_PCT}%</span>）时卖出，
-              <span style={{ color: '#595959' }}>持有天数、收益率与年化收益率仅按「卖出 − 第一次买入」配对计算，加仓行不展示收益；卖出必有对应的在先买入</span>
+              <span style={{ color: '#595959' }}>持有天数与收益率仅按「卖出 − 第一次买入」配对计算，加仓行不展示收益；卖出必有对应的在先买入</span>
               ；超买但收益率未达门槛时不卖出，继续持有等待下一次满足「RSI 超买 + 收益率门槛」的信号（阈值可配置）；末尾未卖出记为“持仓中”。
               <div style={{ color: '#595959' }}>
                 as-of 口径：每一期只用当期及之前、近{' '}

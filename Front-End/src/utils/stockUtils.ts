@@ -1153,7 +1153,7 @@ export const calculatePeriodRSI = (dailyData: KLineData[]) => ({
 
 
 
-// RSI 推荐级别规则：单一条件（某周期 RSI6 ≤ 阈值）
+// RSI 信号强度规则：单一条件（某周期 RSI6 ≤ 阈值）
 export interface RsiThresholdCondition {
   period: 'daily' | 'weekly' | 'monthly' | 'quarterly';
   threshold: number;
@@ -1162,7 +1162,7 @@ export interface RsiThresholdCondition {
 // 某一星级的一组条件：组内为「且」，多组之间为「或」
 export type RsiLevelRule = RsiThresholdCondition[][];
 
-// RSI 推荐级别规则表：星级（5/3/1）→ 条件组
+// RSI 信号强度规则表：星级（5/3/1）→ 条件组
 export type RsiRecommendationRules = Record<number, RsiLevelRule>;
 
 // 周期 RSI 中文名（用于规则文案与条件取值）
@@ -1173,7 +1173,7 @@ export const rsiPeriodLabelMap: Record<RsiThresholdCondition['period'], string> 
   quarterly: '季RSI6',
 };
 
-// 个股 RSI6 推荐级别规则
+// 个股 RSI6 信号强度规则
 export const stockRsiRecommendationRules: RsiRecommendationRules = {
   5: [
     [
@@ -1203,7 +1203,7 @@ export const stockRsiRecommendationRules: RsiRecommendationRules = {
   ],
 };
 
-// 指数 RSI6 推荐级别规则
+// 指数 RSI6 信号强度规则
 export const indexRsiRecommendationRules: RsiRecommendationRules = {
   5: [
     [
@@ -1241,7 +1241,7 @@ export const indexRsiRecommendationRules: RsiRecommendationRules = {
   ],
 };
 
-// 基金 RSI6 推荐级别规则（与指数相同口径：仅月/季 RSI6 综合打分）
+// 基金 RSI6 信号强度规则（与指数相同口径：仅月/季 RSI6 综合打分）
 export const fundRsiRecommendationRules: RsiRecommendationRules = {
   5: [
     [
@@ -1279,7 +1279,7 @@ export const fundRsiRecommendationRules: RsiRecommendationRules = {
   ],
 };
 
-// 大商品 RSI6 推荐级别规则
+// 大商品 RSI6 信号强度规则
 export const commodityRsiRecommendationRules: RsiRecommendationRules = {
   5: [
     [
@@ -1309,7 +1309,7 @@ export const commodityRsiRecommendationRules: RsiRecommendationRules = {
   ],
 };
 
-// 根据规则表计算 RSI6 推荐级别
+// 根据规则表计算 RSI6 信号强度
 const calculateRecommendationLevelByRules = (
   rules: RsiRecommendationRules,
   dailyRSIValue?: number,
@@ -1340,7 +1340,7 @@ const calculateRecommendationLevelByRules = (
   return null;
 };
 
-// 计算RSI6推荐级别(个股)
+// 计算RSI6信号强度(个股)
 const calculateStockRecommendationLevel = (dailyRSIValue?: number, weeklyRSIValue?: number, monthlyRSIValue?: number, quarterlyRSIValue?: number) =>
   calculateRecommendationLevelByRules(
     stockRsiRecommendationRules,
@@ -1350,7 +1350,7 @@ const calculateStockRecommendationLevel = (dailyRSIValue?: number, weeklyRSIValu
     quarterlyRSIValue,
   );
 
-// 计算RSI6推荐级别(大宗商品) - 口径与个股一致
+// 计算RSI6信号强度(大宗商品) - 口径与个股一致
 const calculateCommodityRecommendationLevel = (dailyRSIValue?: number, weeklyRSIValue?: number, monthlyRSIValue?: number, quarterlyRSIValue?: number) =>
   calculateRecommendationLevelByRules(
     commodityRsiRecommendationRules,
@@ -1360,7 +1360,7 @@ const calculateCommodityRecommendationLevel = (dailyRSIValue?: number, weeklyRSI
     quarterlyRSIValue,
   );
 
-// 计算RSI6推荐级别(指数)
+// 计算RSI6信号强度(指数)
 export const calculateIndexRecommendationLevel = (dailyRSIValue?: number, weeklyRSIValue?: number, monthlyRSIValue?: number, quarterlyRSIValue?: number) =>
   calculateRecommendationLevelByRules(
     indexRsiRecommendationRules,
@@ -1370,7 +1370,7 @@ export const calculateIndexRecommendationLevel = (dailyRSIValue?: number, weekly
     quarterlyRSIValue,
   );
 
-// 计算RSI6推荐级别(基金) - 仅按月度/季度 RSI6 综合打分
+// 计算RSI6信号强度(基金) - 仅按月度/季度 RSI6 综合打分
 export const calculateFundRecommendationLevel = (dailyRSIValue?: number, weeklyRSIValue?: number, monthlyRSIValue?: number, quarterlyRSIValue?: number) =>
   calculateRecommendationLevelByRules(
     fundRsiRecommendationRules,
@@ -1380,7 +1380,7 @@ export const calculateFundRecommendationLevel = (dailyRSIValue?: number, weeklyR
     quarterlyRSIValue,
   );
 
-// 标的类型 -> RSI6 推荐级别计算方法 的映射（新增类型在此登记即可）
+// 标的类型 -> RSI6 信号强度计算方法 的映射（新增类型在此登记即可）
 const recommendationLevelCalculatorMap: Record<
   'stock' | 'index' | 'fund' | 'commodity',
   typeof calculateStockRecommendationLevel
@@ -1402,6 +1402,10 @@ export const calculatePercentile = (data: number[], percentile: number): number 
 
 /**
  * 计算年化收益率（复利口径，365 个自然日/年）
+ *
+ * 仅用于「市场温度对比」等展示型指标（区间收益率 → 年化），
+ * 不参与 RSI 买卖策略的收益率门槛判定（策略门槛统一按区间收益率，避免短持有期被放大）。
+ *
  * @param returnPct 区间收益率（百分数，如 12.5 表示 12.5%）
  * @param holdingDays 持有天数（自然日，含非交易日）
  * @returns 年化收益率（百分数）；持仓 0 天或参数非法时返回 null
@@ -1419,27 +1423,18 @@ export const calculateAnnualizedReturn = (
 };
 
 /**
- * 判断「买入&卖出一一配对」在候选卖点是否达到最低收益率门槛
+ * 判断「同一持仓周期的 ★5 买入」在候选卖点是否达到最低收益率门槛
  *
- * 门槛口径按持有期分两段（门槛与分界均可配置，见 appConfig.rsi.sellMinReturnPct / annualizeMinHoldingDays）：
- * - 持有不足年化分界天数（当前配置 1 天，该分支实际不会命中）：要求区间收益率 ≥ 门槛；
- * - 持有满年化分界天数及以上（当前配置下为全部持有期）：要求年化收益率 ≥ 门槛（年化为 null 视为不满足）。
+ * 门槛口径统一为区间收益率（门槛见 appConfig.rsi.sellMinReturnPct）：
+ * 只比较「卖出价 vs 第一次买入价」的涨跌幅，不做年化折算，避免短持有期被复利年化放大。
  *
  * @param returnRate 区间收益率（%，卖出价 vs 第一次买入价）
- * @param holdingDays 持有天数（自然日）
  * @param minReturnPct 最低收益率门槛（%）
  */
 const isPairSellReturnSatisfied = (
   returnRate: number,
-  holdingDays: number,
   minReturnPct: number,
-): boolean => {
-  if (holdingDays >= RSI_ANNUALIZE_MIN_HOLDING_DAYS) {
-    const annualized = calculateAnnualizedReturn(returnRate, holdingDays);
-    return annualized != null && annualized >= minReturnPct;
-  }
-  return returnRate >= minReturnPct;
-};
+): boolean => returnRate >= minReturnPct;
 
 /**
  * 获取某日的各周期（日/周/月/季）RSI6 值
@@ -1469,7 +1464,7 @@ export const getPeriodRSIValues = (
   return { dailyRSIValue, weeklyRSIValue, monthlyRSIValue, quarterlyRSIValue };
 };
 
-// 映射日K数据：日期、收盘、日/周/月/季RSI6值、推荐级别
+// 映射日K数据：日期、收盘、日/周/月/季RSI6值、信号强度
 export const computeRSIRecommendations = (params: {
   dailyRSI: KLineData[];
   weeklyRSI: KLineData[];
@@ -1500,7 +1495,7 @@ export const computeRSIRecommendations = (params: {
     quarterlyRSI.map(item => [moment(item.日期).format('YYYY-MM'), item.__RSI6__]),
   );
 
-  // 过滤日K数据并计算推荐级别
+  // 过滤日K数据并计算信号强度
   const aaa =  dailyRSI.map(dailyRSIData => {
     const rsiValues = getPeriodRSIValues(dailyRSIData, weeklyRSIMap, monthlyRSIMap, quarterlyRSIMap);
     const calculateFunc = recommendationLevelCalculatorMap[type];
@@ -1681,7 +1676,7 @@ export const calculateAnnualizedVolatility = (volatility: number, tradingDaysPer
   return volatility * Math.sqrt(tradingDaysPerYear);
 };
 
-// 推荐级别对应的标注样式（更大、更饱和；5星额外发光，在指数线上更醒目）
+// 信号强度对应的标注样式（更大、更饱和；5星额外发光，在指数线上更醒目）
 const ANNOTATION_STYLES: Record<
   number,
   { color: string; fontSize: number; stroke: string; lineWidth: number; shadowColor?: string; shadowBlur?: number }
@@ -1711,7 +1706,7 @@ export const createRecommendationAnnotations = <T extends { 日期: string; 收�
       fontSize: style.fontSize,
       dx: -(style.fontSize / 2),
       fill: style.color,
-      // 白色描边让圆点在红绿走势线和网格上都有对比，强推荐额外外发光
+      // 白色描边让圆点在红绿走势线和网格上都有对比，高信号强度额外外发光
       stroke: style.stroke,
       lineWidth: style.lineWidth,
       shadowColor: style.shadowColor,
@@ -1767,15 +1762,11 @@ const {
   asOfWindowMonths: RSI_ASOF_WINDOW_MONTHS,
   minSampleCount: MQ_MIN_SAMPLE_MONTHS,
   sellMinReturnPct: MQ_SELL_MIN_RETURN_PCT,
-  annualizeMinHoldingDays: RSI_ANNUALIZE_MIN_HOLDING_DAYS,
 } = rsiConfig;
 const {
   levelRules: MQ_LEVEL_RULES,
   monthlySellPercentile: MONTHLY_RSI_SELL_PERCENTILE,
   quarterlySellPercentile: QUARTERLY_RSI_SELL_PERCENTILE,
-  sellMinHoldingDays: MQ_SELL_MIN_HOLDING_DAYS,
-  trancheCount: MQ_SELL_TRANCHE_COUNT,
-  trancheIntervalDays: MQ_SELL_TRANCHE_INTERVAL_DAYS,
 } = rsiConfig.monthlyQuarterly;
 const SINGLE_PERIOD_SELL_MIN_RETURN_PCT = rsiConfig.sellMinReturnPct;
 const SINGLE_PERIOD_MIN_SAMPLE_COUNT = rsiConfig.minSampleCount;
@@ -1870,28 +1861,6 @@ const readMonthlyQuarterlyThresholds = (
   };
 };
 
-/** 归一化分批次数（配置见 appConfig.rsi.monthlyQuarterly.trancheCount）：非法值兜底为 1，保证至少卖出一次 */
-export const getSellTrancheCount = (): number => Math.max(1, Math.floor(MQ_SELL_TRANCHE_COUNT));
-
-/** 归一化分批间隔（配置见 appConfig.rsi.monthlyQuarterly.trancheIntervalDays）：强制 > 1 天，避免多批落在同一交易日 */
-export const getSellTrancheIntervalDays = (): number =>
-  Math.max(2, Math.floor(MQ_SELL_TRANCHE_INTERVAL_DAYS));
-
-/** 分批卖出列名：如「第2批卖出收益率（T+7天）」，天数随间隔配置自动变化 */
-export const getSellTrancheColumnTitle = (index: number): string =>
-  `第${index}批卖出收益率（T+${(index - 1) * getSellTrancheIntervalDays()}天）`;
-
-/**
- * 归一化最低持有天数（配置见 appConfig.rsi.monthlyQuarterly.sellMinHoldingDays）：非法值兜底为 1 天。
- *
- * 说明：持有未满该天数时，即使月/季 RSI6 同时触及卖出分位、收益率也达门槛也不卖出；
- * 该值同时作为本策略「年化收益率」的计算门槛（未满则不计算，页面/导出展示为 --）；
- * 仅作用于「月&季 RSI6 百分位策略」的 ★5 配对，周/月单周期策略不受影响。
- */
-export const getMinSellHoldingDays = (): number =>
-  Math.max(1, Math.floor(MQ_SELL_MIN_HOLDING_DAYS));
-
-
 /** 单周期百分位策略持仓期间的重复买入（加仓）记录（仅标记，不参与卖出收益配对） */
 export interface SinglePeriodPercentileExtraBuy {
   buyDate: string;
@@ -1910,7 +1879,6 @@ export interface SinglePeriodPercentileTrade {
   sellPrice: number | null;
   holdingDays: number | null;
   returnRate: number | null;
-  annualizedReturn: number | null;
   status: '已平仓' | '持仓中';
   /** 持仓期间的重复买入（加仓）记录（不含第一次买入） */
   extraBuys: SinglePeriodPercentileExtraBuy[];
@@ -1943,7 +1911,7 @@ export interface PercentileThresholdPair {
  * 再用「当期及之前、近 RSI_ASOF_WINDOW_MONTHS 个月」的样本读取买入/卖出阈值（含当期自身），
  * 不使用该期之后的数据；历史不足 10 年但满 60 个样本时使用全部历史；
  * 有效样本不足 minSamples 时不产生信号；空仓触及（≤）买入分位建仓，
- * 持仓期间触及（≤）即加仓，触及（≥）卖出分位且收益率达门槛时卖出。
+ * 持仓期间触及（≤）即加仓，触及（≥）卖出分位且区间收益率达门槛时卖出。
  *
  * @returns { threshold, trades }：threshold 为最新一期窗口快照（仅供图表水平参考线展示）；
  *          有效数值为空时返回 { threshold: null, trades: [] }
@@ -2009,7 +1977,7 @@ export const analyzeSinglePeriodPercentile = (
       });
     }
 
-    // 卖出只与第一次买入配对；满足 RSI 超买条件且收益率达门槛才平仓（按年化收益率判定，分界见 appConfig.rsi.annualizeMinHoldingDays）
+    // 卖出只与第一次买入配对；满足 RSI 超买条件且区间收益率达门槛才平仓
     const returnRate = calculateHoldingReturnRate(holding.buyPrice, item.收盘, closeValueType);
     const holdingDays = Math.max(
       1,
@@ -2017,7 +1985,7 @@ export const analyzeSinglePeriodPercentile = (
     );
     if (
       rsi >= sellThreshold &&
-      isPairSellReturnSatisfied(returnRate, holdingDays, SINGLE_PERIOD_SELL_MIN_RETURN_PCT)
+      isPairSellReturnSatisfied(returnRate, SINGLE_PERIOD_SELL_MIN_RETURN_PCT)
     ) {
       const tradeReturnRate = Number(returnRate.toFixed(2));
       trades.push({
@@ -2029,10 +1997,6 @@ export const analyzeSinglePeriodPercentile = (
         sellPrice: Number(item.收盘.toFixed(2)),
         holdingDays,
         returnRate: tradeReturnRate,
-        annualizedReturn:
-          holdingDays >= RSI_ANNUALIZE_MIN_HOLDING_DAYS
-            ? calculateAnnualizedReturn(tradeReturnRate, holdingDays)
-            : null,
         status: '已平仓',
         extraBuys: holding.extraBuys,
       });
@@ -2051,7 +2015,6 @@ export const analyzeSinglePeriodPercentile = (
       sellPrice: null,
       holdingDays: null,
       returnRate: null,
-      annualizedReturn: null,
       status: '持仓中',
       extraBuys: holding.extraBuys,
     });
@@ -2080,33 +2043,15 @@ export const computeSinglePeriodPercentileTrades = (
   params: SinglePeriodPercentileParams,
 ): SinglePeriodPercentileTrade[] => analyzeSinglePeriodPercentile(params).trades;
 
-/** 月&季 RSI6 ★5 单批卖出明细 */
-export interface SellTrancheDetail {
-  /** 批次序号，从 1 开始 */
-  index: number;
-  /** 目标卖出日（信号日 + (index-1) × 间隔天数，YYYY-MM-DD） */
-  targetDate: string;
-  /** 实际卖出日（>= 目标日且晚于上一批的首个交易日；无数据时不填） */
-  sellDate?: string;
-  /** 本批卖出价（与买入价同口径） */
-  sellPrice?: number;
-  /** 本批持有天数（买入日 → 实际卖出日） */
-  holdingDays?: number;
-  /** 本批收益率（%） */
-  returnRate?: number;
-  /** 是否已执行（后续行情数据不足时为 false） */
-  executed: boolean;
-}
-
-/** 月+季 RSI6 共振买点（月/季 RSI6 同时跌破「截至当月、近 10 年」的 as-of 滚动分位，带推荐级别） */
+/** 月+季 RSI6 共振买点（月/季 RSI6 同时跌破「截至当月、近 10 年」的 as-of 滚动分位，带信号强度） */
 export interface MonthlyQuarterlyPercentileBuyPoint {
   日期: string;
   收盘: number;
   monthlyRsi: number;
   quarterlyRsi: number;
-  /** 推荐星级 1/3/5 */
+  /** 信号强度星级 1/3/5 */
   level: number;
-  /** 卖出日期（★5买点与卖点按时间顺序配对，未配对的为空；分批卖出时为第 1 批信号日） */
+  /** 卖出日期（同一持仓周期内的多笔 ★5 买入共用该卖出信号；未配对的为空） */
   sellDate?: string;
   /** 卖出时点月RSI6 */
   sellMonthlyRsi?: number;
@@ -2114,14 +2059,10 @@ export interface MonthlyQuarterlyPercentileBuyPoint {
   sellQuarterlyRsi?: number;
   /** 卖出价（卖出信号日收盘价） */
   sellPrice?: number;
-  /** 持有天数（买入月 - 首笔卖出信号日，至少1天） */
+  /** 持有天数（该笔买入日 → 卖出信号日，至少1天） */
   holdingDays?: number;
-  /** 平均收益率（%）：各批已执行卖出收益率的算术平均 */
+  /** 收益率（%）：卖出信号日收盘价 vs 该笔买入价 */
   returnRate?: number;
-  /** 年化收益率（%），calculateAnnualizedReturn 可能返回 null */
-  annualizedReturn?: number | null;
-  /** 分批卖出明细（批次 = 1 时为单条，等同一次性卖出） */
-  sellTranches?: SellTrancheDetail[];
   /**
    * 买入后最大浮盈率（%，正值或 0）：
    * 买入日 → 首笔卖出信号日（未卖出则至最新交易日）内的最高收益率；
@@ -2149,7 +2090,7 @@ export interface MonthlyQuarterlyPercentileBuyPoint {
    * 只统计已回本的连续水下区间，全程未跌破买入价或最后一段仍未回本且无其它已回本区间时无值（展示为 -）
    */
   maxRecoveryHoldingDays?: number;
-  /** Calmar 比率 = 年化收益率 / 最大回撤率（年化收益率为空或无回撤时无值） */
+  /** Calmar 比率 = 收益率 / 最大回撤率（无回撤时无值） */
   calmarRatio?: number;
   // ---- 「持有至今」信息：仅补充在尚未配对卖出的买点上，供「买入计划」导出使用 ----
   /** 最新交易日日期（YYYY-MM-DD） */
@@ -2221,19 +2162,13 @@ export interface MonthlyQuarterlyPercentileParams {
   monthlyRSI6Data: KLineData[];
   quarterlyRSI6Data: KLineData[];
   warmup?: number;
-  /**
-   * 卖出取价序列（日频或接口原始频率，需含 日期 / 收盘）：
-   * 分批卖出按「信号日 + n×间隔」取首个 >= 目标日的交易日收盘价；
-   * 缺省时退化为用月线 (monthlyRSI6Data) 取价
-   */
-  priceSeries?: KLineData[];
   /** 收盘值语义，决定收益率计算公式，默认 price */
   closeValueType?: CloseValueType;
 }
 
 /** 月&季 RSI6 百分位策略分析结果（阈值 + 卖点 + 买点，一次计算全部产出） */
 export interface MonthlyQuarterlyPercentileResult {
-  /** 各级别买入分位阈值（as-of：最新月近 10 年窗口快照，取值见 appConfig.rsi.monthlyQuarterly.levelRules） */
+  /** 各信号强度买入分位阈值（as-of：最新月近 10 年窗口快照，取值见 appConfig.rsi.monthlyQuarterly.levelRules） */
   thresholds: Record<number, { monthly: number; quarterly: number }>;
   /** 卖出分位阈值（as-of：最新月近 10 年窗口快照，月/季分别可配置，见 appConfig.rsi.monthlyQuarterly） */
   sellThresholds: { monthly: number; quarterly: number };
@@ -2241,124 +2176,44 @@ export interface MonthlyQuarterlyPercentileResult {
   buyPoints: MonthlyQuarterlyPercentileBuyPoint[];
 }
 
-/** 日期归一化为 YYYY-MM-DD（字符串比较依赖该格式） */
-const toDateKey = (date: string): string => moment(date).format('YYYY-MM-DD');
-
-/** 日历天差（至少 1 天） */
-const diffCalendarDays = (from: string, to: string): number =>
-  Math.max(1, moment(to).diff(moment(from), 'days'));
-
-/** 按日期升序的序列中，二分查找首个 date >= target 的下标 */
-const findFirstDateIndex = (series: { date: string }[], target: string): number => {
-  let low = 0;
-  let high = series.length;
-  while (low < high) {
-    const middle = (low + high) >> 1;
-    if (series[middle].date < target) low = middle + 1;
-    else high = middle;
-  }
-  return low;
-};
-
-/** 分批卖出构建入参 */
-export interface SellTrancheParams {
-  /** 买入日期 */
-  buyDate: string;
-  /** 买入价（与卖出价同口径） */
-  buyClose: number;
-  /** 卖出信号日 */
-  signalDate: string;
-  /** 卖出信号日收盘价 */
-  signalClose: number;
-  /** 后续批次取价序列（日频或接口原始频率）；缺省时后续批次标记未执行 */
-  priceSeries?: KLineData[];
-  /** 收盘值语义（基金为 cumulativeReturn） */
-  closeValueType?: CloseValueType;
-}
-
 /**
- * 构建「月&季 RSI6 ★5 分批卖出」明细
+ * 把同一个卖出信号绑定到一笔 ★5 买入上（含持仓期间被状态机忽略的后续 ★5 买入）。
  *
- * - 第 1 批固定为卖出信号当日（T+0），价格取信号日收盘价；
- * - 第 i 批目标日 = 信号日 + (i-1) × 间隔天数，目标日非交易日时顺延到下一个交易日的收盘价，
- *   且必须严格晚于上一批实际卖出日（避免数据稀疏时重复取价）；
- * - 后续行情不足（目标日之后没有数据）时该批 `executed = false`，不参与平均收益率统计。
+ * 每笔买入都按自己的「买入日 / 买入价」独立计算：
+ * - 持有天数 = 该笔买入日 → 卖出信号日；
+ * - 收益率 = 卖出信号日收盘价 vs 该笔买入价；
+ * - 卖出日 / 卖出价 / 卖出月季 RSI6 取同一个卖出信号。
  */
-export const buildSellTranches = (params: SellTrancheParams): SellTrancheDetail[] => {
+const attachSellSignalToBuyPoint = (params: {
+  point: MonthlyQuarterlyPercentileBuyPoint;
+  sellDate: string;
+  sellClose: number;
+  sellMonthlyRsi: number;
+  sellQuarterlyRsi: number;
+  closeValueType: CloseValueType;
+}): void => {
   const {
-    buyDate,
-    buyClose,
-    signalDate,
-    signalClose,
-    priceSeries,
-    closeValueType = 'price',
+    point,
+    sellDate,
+    sellClose,
+    sellMonthlyRsi,
+    sellQuarterlyRsi,
+    closeValueType,
   } = params;
-  const count = getSellTrancheCount();
-  const intervalDays = getSellTrancheIntervalDays();
-  const buyDateKey = toDateKey(buyDate);
 
-  // 归一化并按日期升序（二分查找依赖有序），过滤无效收盘值
-  const series = (priceSeries ?? [])
-    .map((item) => ({ date: toDateKey(item.日期), close: item.收盘 }))
-    .filter((item) => Number.isFinite(item.close))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const holdingDays = Math.max(
+    1,
+    Math.round(
+      (moment(sellDate).valueOf() - moment(point.日期).valueOf()) / (24 * 60 * 60 * 1000),
+    ),
+  );
 
-  const tranches: SellTrancheDetail[] = [];
-  let lastSellDate = '';
-
-  for (let index = 1; index <= count; index += 1) {
-    const targetDate = moment(signalDate)
-      .add((index - 1) * intervalDays, 'days')
-      .format('YYYY-MM-DD');
-
-    // 第 1 批：卖出信号当日
-    if (index === 1) {
-      lastSellDate = toDateKey(signalDate);
-      tranches.push({
-        index,
-        targetDate,
-        sellDate: lastSellDate,
-        sellPrice: Number(signalClose.toFixed(2)),
-        holdingDays: diffCalendarDays(buyDateKey, lastSellDate),
-        returnRate: calculateHoldingReturnRate(buyClose, signalClose, closeValueType),
-        executed: true,
-      });
-      continue;
-    }
-
-    // 目标日可能非交易日：顺延到首个 >= 目标日且严格晚于上一批的实际卖出日
-    let position = findFirstDateIndex(series, targetDate);
-    while (position < series.length && series[position].date <= lastSellDate) {
-      position += 1;
-    }
-    const candidate = series[position];
-    if (!candidate) {
-      tranches.push({ index, targetDate, executed: false });
-      continue;
-    }
-
-    lastSellDate = candidate.date;
-    tranches.push({
-      index,
-      targetDate,
-      sellDate: candidate.date,
-      sellPrice: Number(candidate.close.toFixed(2)),
-      holdingDays: diffCalendarDays(buyDateKey, candidate.date),
-      returnRate: calculateHoldingReturnRate(buyClose, candidate.close, closeValueType),
-      executed: true,
-    });
-  }
-
-  return tranches;
-};
-
-/** 平均收益率：仅统计已执行批次，保留两位小数；无已执行批次时返回 undefined */
-export const summarizeSellTranches = (tranches: SellTrancheDetail[]): number | undefined => {
-  const rates = tranches
-    .filter((tranche) => tranche.executed && tranche.returnRate != null)
-    .map((tranche) => tranche.returnRate as number);
-  if (!rates.length) return undefined;
-  return Number((rates.reduce((sum, rate) => sum + rate, 0) / rates.length).toFixed(2));
+  point.sellDate = sellDate;
+  point.sellMonthlyRsi = sellMonthlyRsi;
+  point.sellQuarterlyRsi = sellQuarterlyRsi;
+  point.sellPrice = Number(sellClose.toFixed(2));
+  point.holdingDays = holdingDays;
+  point.returnRate = calculateHoldingReturnRate(point.收盘, sellClose, closeValueType);
 };
 
 /**
@@ -2372,12 +2227,13 @@ export const summarizeSellTranches = (tranches: SellTrancheDetail[]): number | u
  * - 季度对齐：每个月取「季初→当月」截断口径的季 RSI6（见 calculateQuarterlyRSI6）——
  *   1 月只用 1 月数据、2 月用 1～2 月数据 …… 不再用未来的季末（3 月）数据回填，
  *   与季RSI6 折线、shared tooltip 的季度查表完全同口径（均按「年月」匹配）
- * - 卖出：持仓中（★5买点）且 月RSI6 与 季RSI6 同时突破各自卖出分位阈值（同样按当月 as-of 窗口计算）、
- *   持有满最低天数（见 MQ_SELL_MIN_HOLDING_DAYS，默认 365 天），
- *   并且收益率达门槛（本策略卖出时均已满最低持有天数，故按年化收益率判定，见 MQ_SELL_MIN_RETURN_PCT）时触发卖出信号；
+ * - 卖出：持仓中（★5买点）且 月RSI6 与 季RSI6 同时突破各自卖出分位阈值（同样按当月 as-of 窗口计算），
+ *   并且区间收益率达门槛（见 MQ_SELL_MIN_RETURN_PCT）时触发卖出信号，按信号日收盘价一次性卖出；
  *   任一条件不满足则继续持有，等待后续同时满足条件的信号；
- *   后续按 MQ_SELL_TRANCHE_COUNT / MQ_SELL_TRANCHE_INTERVAL_DAYS 分批卖出，各批收益率取平均
- * - 仅 ★5 买点参与卖出配对，顺序配对 ★5买点 → 卖点 → ★5买点 → 卖点 ...
+ * - 仅 ★5 买点参与卖出配对：首笔 ★5 买入建仓，持仓期间出现的后续 ★5 买入不重复建仓，
+ *   但会记入当前持仓周期；卖出时周期内全部 ★5 买入共用同一个卖出信号，
+ *   各自按买入日/买入价独立计算持有天数与收益率（报告/表格口径，不改变交易状态机）
+ * - 顺序配对：★5买点（周期起点） → 卖点 → 下一个 ★5买点（新周期） → 卖点 ...
  *
  * @returns 阈值与买点；月/季有效数值任一为空时返回 null
  */
@@ -2388,7 +2244,6 @@ export const analyzeMonthlyQuarterlyPercentile = (
     monthlyRSI6Data,
     quarterlyRSI6Data,
     warmup = rsiWarmup,
-    priceSeries,
     closeValueType = 'price',
   } = params;
 
@@ -2420,8 +2275,11 @@ export const analyzeMonthlyQuarterlyPercentile = (
 
   const buyPoints: MonthlyQuarterlyPercentileBuyPoint[] = [];
 
-  // 持仓状态机：顺序配对 ★5买点 → 卖点 → ★5买点 → 卖点 ...
+  // 持仓状态机：首笔 ★5 买入建仓 → 卖出结束周期；持仓期间后续 ★5 买入记入周期但不重复建仓
   let holdingFiveStarBuy: MonthlyQuarterlyPercentileBuyPoint | null = null;
+  // 当前持仓周期内出现的全部 ★5 买入（首笔 + 持仓期间被忽略的后续 ★5 买入）；
+  // 卖出时这些买入共用同一个卖出信号，但各自按买入价独立计算收益/持有天数
+  let cycleFiveStarBuys: MonthlyQuarterlyPercentileBuyPoint[] = [];
 
   for (const m of monthlyArr) {
     const monthlyRsi = m.__RSI6__;
@@ -2449,7 +2307,7 @@ export const analyzeMonthlyQuarterlyPercentile = (
       quarterlyReader,
     );
 
-    // 从高到低匹配，取命中的最高级别（买点判断，RSI6 触及分位阈值 ≤ 即算命中）
+    // 从高到低匹配，取命中的最高信号强度（买点判断，RSI6 触及分位阈值 ≤ 即算命中）
     const hitRule = MQ_LEVEL_RULES.find(
       ({ level }) =>
         monthlyRsi <= thresholds[level].monthly && quarterlyRsi <= thresholds[level].quarterly,
@@ -2464,14 +2322,20 @@ export const analyzeMonthlyQuarterlyPercentile = (
       };
       buyPoints.push(buyPoint);
 
-      // 仅★5买点参与卖出配对；持仓中（已有未平仓★5）时不再重复建仓
-      if (hitRule.level === 5 && !holdingFiveStarBuy) {
-        holdingFiveStarBuy = buyPoint;
+      // 仅★5买点参与卖出配对；持仓中（已有未平仓★5）时不再重复建仓，
+      // 但该笔 ★5 买入会记入当前周期，卖出时与首笔共用同一卖出信号（仅展示/报告口径）
+      if (hitRule.level === 5) {
+        if (!holdingFiveStarBuy) {
+          holdingFiveStarBuy = buyPoint;
+          cycleFiveStarBuys = [buyPoint];
+        } else {
+          cycleFiveStarBuys.push(buyPoint);
+        }
       }
     }
 
-    // 卖出判断：持仓中且月/季 RSI6 同时触及（≥）卖出分位阈值、持有满最低天数、且收益率达门槛
-    // （按年化收益率判定，分界见 appConfig.rsi.annualizeMinHoldingDays）时才平仓；不满足则继续持有等待下一个满足条件的信号
+    // 卖出判断：持仓中且月/季 RSI6 同时触及（≥）卖出分位阈值、且区间收益率达门槛时才平仓；
+    // 不满足则继续持有等待下一个满足条件的信号
     if (
       holdingFiveStarBuy &&
       monthlyRsi >= sellThresholds.monthly &&
@@ -2482,42 +2346,30 @@ export const analyzeMonthlyQuarterlyPercentile = (
         m.收盘,
         closeValueType,
       );
-      // 用 moment 解析日期，兼容 YYYY-MM-DD / YYYYMMDD；new Date('YYYYMMDD') 会得到 Invalid Date
-      const buyTime = moment(holdingFiveStarBuy.日期).valueOf();
-      const sellTime = moment(m.日期).valueOf();
-      const holdingDays = Math.max(
-        1,
-        Math.round((sellTime - buyTime) / (24 * 60 * 60 * 1000)),
-      );
-      // 持有未满最低天数（默认 365 天 ≈ 满 1 年）时不卖出，继续持有等待后续信号
-      const holdingDaysMet = holdingDays >= getMinSellHoldingDays();
-      // 收益率未达门槛时（按年化收益率判定，分界见 appConfig.rsi.annualizeMinHoldingDays）不卖出，继续持有等待下一个满足条件的信号
-      if (holdingDaysMet && isPairSellReturnSatisfied(returnRate, holdingDays, MQ_SELL_MIN_RETURN_PCT)) {
-        // 卖出信号成立后按常量分批卖出：各批价格独立取数，收益率取已执行批次的平均
-        const sellTranches = buildSellTranches({
-          buyDate: holdingFiveStarBuy.日期,
-          buyClose: holdingFiveStarBuy.收盘,
-          signalDate: m.日期,
-          signalClose: m.收盘,
-          priceSeries: priceSeries ?? monthlyRSI6Data,
+      if (isPairSellReturnSatisfied(returnRate, MQ_SELL_MIN_RETURN_PCT)) {
+        const sellParams = {
+          sellDate: m.日期,
+          sellClose: m.收盘,
+          sellMonthlyRsi: monthlyRsi,
+          sellQuarterlyRsi: quarterlyRsi,
           closeValueType,
-        });
-        const averageReturnRate = summarizeSellTranches(sellTranches) ?? returnRate;
+        };
 
-        holdingFiveStarBuy.sellDate = m.日期;
-        holdingFiveStarBuy.sellMonthlyRsi = monthlyRsi;
-        holdingFiveStarBuy.sellQuarterlyRsi = quarterlyRsi;
-        holdingFiveStarBuy.sellPrice = Number(m.收盘.toFixed(2));
-        holdingFiveStarBuy.sellTranches = sellTranches;
-        holdingFiveStarBuy.holdingDays = holdingDays;
-        holdingFiveStarBuy.returnRate = averageReturnRate;
-        // 持有未满最低持有天数（默认 365 天）不计算年化收益率，展示为 --
-        holdingFiveStarBuy.annualizedReturn =
-          holdingDays >= getMinSellHoldingDays()
-            ? calculateAnnualizedReturn(averageReturnRate, holdingDays)
-            : null;
+        // 首笔 ★5 买入：按该笔买入价计算
+        attachSellSignalToBuyPoint({ point: holdingFiveStarBuy, ...sellParams });
+
+        // 持仓期间被状态机忽略的后续 ★5 买入：共用同一卖出信号，
+        // 但收益率 / 持有天数按各自买入日与买入价独立重算。
+        // 同月同时触发买入与卖出的边界暂不纳入（用户确认先忽略），避免产生 T+0 收益为 0 的行。
+        for (const cycleBuy of cycleFiveStarBuys) {
+          if (cycleBuy === holdingFiveStarBuy) continue;
+          if (moment(cycleBuy.日期).valueOf() >= moment(m.日期).valueOf()) continue;
+          attachSellSignalToBuyPoint({ point: cycleBuy, ...sellParams });
+        }
+
         // 平仓后等待下一个★5买点
         holdingFiveStarBuy = null;
+        cycleFiveStarBuys = [];
       }
     }
   }
@@ -2548,12 +2400,12 @@ export const computeMonthlyQuarterlyPercentileBuyPoints = (
  * 判断给定日期是否在「近期」（距今天数 <= days）
  * 按日历天比较（剥离时分秒），避免当天已过小时数导致边界偏差
  * @param dateStr 日期字符串（YYYY-MM-DD 或可被 Date 解析的格式）
- * @param days  近几天数，默认取 appConfig.rsi.recentBuyPointDays（默认 100 天）
+ * @param days  近几天数，默认 100 天（页面文案「近期买点（100天内）」固定口径）
  * @returns 是否为近期日期
  */
 export const isRecentDate = (
   dateStr: string | number | Date,
-  days: number = appConfig.rsi.recentBuyPointDays,
+  days = 100,
 ): boolean => {
   if (!dateStr) return false;
   const target = new Date(dateStr);

@@ -79,7 +79,7 @@ npx tsc --noEmit -p tsconfig.app.json   # 仅类型检查（注意：仓库存�
 |------|------|
 | [月季RSI6分位阈值未来函数分析.md](./.trae/documents/月季RSI6分位阈值未来函数分析.md) | 全历史分位导致未来函数的分析与 as-of 改造结论 |
 | [月季RSI6分批卖出方案.md](./.trae/documents/月季RSI6分批卖出方案.md) | 历史方案：分批卖出已移除，当前按卖出信号日收盘价一次性卖出 |
-| [配对卖出最低收益率门槛.md](./.trae/documents/配对卖出最低收益率门槛.md) | 历史口径说明：当前门槛统一按区间收益率，不再做年化折算 |
+| [配对卖出最低收益率门槛.md](./.trae/documents/配对卖出最低收益率门槛.md) | 历史文档：该收益率门槛已于 2026-11 移除，仅作历史记录 |
 | [买入卖出配对策略偏差审计与参数清单.md](./.trae/documents/买入卖出配对策略偏差审计与参数清单.md) | 配对策略偏差审计与可配置参数清单 |
 | [rsi-filter-mark-worker/spec.md](./.trae/documents/rsi-filter-mark-worker/spec.md) | 详情页 RSI 计算 Worker 化方案 |
 | [rsi-filter-mark-worker/tasks.md](./.trae/documents/rsi-filter-mark-worker/tasks.md) | 上述方案的任务拆解 |

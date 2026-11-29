@@ -124,20 +124,9 @@ const stockResult = runBuyPointTask({ type: 'stock', rawData: dailyData });
 
   const soldFiveStar = fiveStar.filter(point => point.sellDate != null);
   assert(soldFiveStar.length > 0, 'B7 合成数据完成至少一次 ★5 买卖配对（非真空）');
-  // 每个卖出周期的首笔买入必须达到 15% 门槛；周期内后续买入共用卖出信号，收益可低于门槛
-  const cycleMap = new Map<string, typeof soldFiveStar>();
-  for (const point of soldFiveStar) {
-    const key = point.sellDate as string;
-    const list = cycleMap.get(key) ?? [];
-    list.push(point);
-    cycleMap.set(key, list);
-  }
-  let firstBuyOk = true;
-  for (const group of cycleMap.values()) {
-    group.sort((a, b) => a.日期.localeCompare(b.日期));
-    if ((group[0].returnRate ?? 0) < 15) firstBuyOk = false;
-  }
-  assert(firstBuyOk, `B9 每个卖出周期首笔 ★5 买入达到区间收益率门槛（共 ${cycleMap.size} 个周期）`);
+  // 卖出不再要求收益率门槛：已配对 ★5 买入只需有卖出价与收益率
+  const pairedOk = soldFiveStar.every(point => point.returnRate != null && point.sellPrice != null);
+  assert(pairedOk, `B9 已配对 ★5 买入均有卖出价与收益率（共 ${soldFiveStar.length} 笔）`);
 
   soldFiveStar.forEach(point => {
     const sellDate = moment(point.sellDate).format('YYYY-MM-DD');
@@ -194,20 +183,9 @@ const fundResult = runBuyPointTask({ type: 'fund', rawData: fundData });
   const fiveStar = fundResult.mqBuyPoints.filter(point => point.level === 5);
   assert(fiveStar.length > 0, 'C3 基金合成数据产生 ★5 买点（非真空）');
   const sold = fiveStar.filter(point => point.sellDate != null);
-  // 每个卖出周期的首笔买入必须达到 15% 门槛；周期内后续买入共用卖出信号，收益可低于门槛
-  const fundCycleMap = new Map<string, typeof sold>();
-  for (const point of sold) {
-    const key = point.sellDate as string;
-    const list = fundCycleMap.get(key) ?? [];
-    list.push(point);
-    fundCycleMap.set(key, list);
-  }
-  let fundFirstBuyOk = true;
-  for (const group of fundCycleMap.values()) {
-    group.sort((a, b) => a.日期.localeCompare(b.日期));
-    if ((group[0].returnRate ?? 0) < 15) fundFirstBuyOk = false;
-  }
-  assert(fundFirstBuyOk, `C4 基金每个卖出周期首笔 ★5 买入达到区间收益率门槛（共 ${fundCycleMap.size} 个周期）`);
+  // 卖出不再要求收益率门槛：已配对 ★5 买入只需有卖出价与收益率
+  const fundPairedOk = sold.every(point => point.returnRate != null && point.sellPrice != null);
+  assert(fundPairedOk, `C4 基金已配对 ★5 买入均有卖出价与收益率（共 ${sold.length} 笔）`);
 
   sold.forEach(point => {
     assert(point.returnRate != null, 'C4b 基金 ★5 卖出有收益率');

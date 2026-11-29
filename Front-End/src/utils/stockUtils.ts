@@ -1404,7 +1404,7 @@ export const calculatePercentile = (data: number[], percentile: number): number 
  * 计算年化收益率（复利口径，365 个自然日/年）
  *
  * 仅用于「市场温度对比」等展示型指标（区间收益率 → 年化），
- * 不参与 RSI 买卖策略的收益率门槛判定（策略门槛统一按区间收益率，避免短持有期被放大）。
+ * 不参与 RSI 买卖策略的卖出判定。
  *
  * @param returnPct 区间收益率（百分数，如 12.5 表示 12.5%）
  * @param holdingDays 持有天数（自然日，含非交易日）
@@ -1421,20 +1421,6 @@ export const calculateAnnualizedReturn = (
   if (growth <= 0) return null;
   return Number((((Math.pow(growth, 365 / holdingDays)) - 1) * 100).toFixed(2));
 };
-
-/**
- * 判断「同一持仓周期的 ★5 买入」在候选卖点是否达到最低收益率门槛
- *
- * 门槛口径统一为区间收益率（门槛见 appConfig.rsi.sellMinReturnPct）：
- * 只比较「卖出价 vs 第一次买入价」的涨跌幅，不做年化折算，避免短持有期被复利年化放大。
- *
- * @param returnRate 区间收益率（%，卖出价 vs 第一次买入价）
- * @param minReturnPct 最低收益率门槛（%）
- */
-const isPairSellReturnSatisfied = (
-  returnRate: number,
-  minReturnPct: number,
-): boolean => returnRate >= minReturnPct;
 
 /**
  * 获取某日的各周期（日/周/月/季）RSI6 值
@@ -1761,14 +1747,13 @@ const {
   warmup: rsiWarmup,
   asOfWindowMonths: RSI_ASOF_WINDOW_MONTHS,
   minSampleCount: MQ_MIN_SAMPLE_MONTHS,
-  sellMinReturnPct: MQ_SELL_MIN_RETURN_PCT,
 } = rsiConfig;
 const {
   levelRules: MQ_LEVEL_RULES,
-  monthlySellPercentile: MONTHLY_RSI_SELL_PERCENTILE,
-  quarterlySellPercentile: QUARTERLY_RSI_SELL_PERCENTILE,
+  sellLevelRules: MQ_SELL_LEVEL_RULES,
 } = rsiConfig.monthlyQuarterly;
-const SINGLE_PERIOD_SELL_MIN_RETURN_PCT = rsiConfig.sellMinReturnPct;
+/** 卖出触发档：取最低星级（★1）的分位；★3/★5 仅用于标注卖出强度 */
+const MQ_SELL_TRIGGER_RULE = [...MQ_SELL_LEVEL_RULES].sort((a, b) => a.level - b.level)[0];
 const SINGLE_PERIOD_MIN_SAMPLE_COUNT = rsiConfig.minSampleCount;
 
 
@@ -1843,7 +1828,10 @@ const readMonthlyQuarterlyThresholds = (
   quarterlyReader: RollingPercentileReader,
 ): {
   thresholds: Record<number, { monthly: number; quarterly: number }>;
+  /** 卖出触发阈值：★1 档 */
   sellThresholds: { monthly: number; quarterly: number };
+  /** 各卖出星级的阈值（仅用于标注卖出强度） */
+  sellLevelThresholds: Record<number, { monthly: number; quarterly: number }>;
 } => {
   const thresholds: Record<number, { monthly: number; quarterly: number }> = {};
   for (const { level, monthlyPercentile, quarterlyPercentile } of MQ_LEVEL_RULES) {
@@ -1852,13 +1840,41 @@ const readMonthlyQuarterlyThresholds = (
       quarterly: quarterlyReader.read(quarterlyPercentile),
     };
   }
+
+  const sellLevelThresholds: Record<number, { monthly: number; quarterly: number }> = {};
+  for (const { level, monthlyPercentile, quarterlyPercentile } of MQ_SELL_LEVEL_RULES) {
+    sellLevelThresholds[level] = {
+      monthly: monthlyReader.read(monthlyPercentile),
+      quarterly: quarterlyReader.read(quarterlyPercentile),
+    };
+  }
+
   return {
     thresholds,
-    sellThresholds: {
-      monthly: monthlyReader.read(MONTHLY_RSI_SELL_PERCENTILE),
-      quarterly: quarterlyReader.read(QUARTERLY_RSI_SELL_PERCENTILE),
-    },
+    sellThresholds: sellLevelThresholds[MQ_SELL_TRIGGER_RULE.level],
+    sellLevelThresholds,
   };
+};
+
+/**
+ * 判定卖出星级：返回当月的月/季 RSI6 同时命中的最高卖出分位档位。
+ * 仅用于标注卖出强度（★1/★3/★5），不改变卖出触发条件（固定为最低星级档）。
+ */
+const resolveSellLevel = (
+  monthlyRsi: number,
+  quarterlyRsi: number,
+  sellLevelThresholds: Record<number, { monthly: number; quarterly: number }>,
+): number => {
+  const levels = Object.keys(sellLevelThresholds)
+    .map(Number)
+    .sort((a, b) => b - a);
+  for (const level of levels) {
+    const threshold = sellLevelThresholds[level];
+    if (monthlyRsi >= threshold.monthly && quarterlyRsi >= threshold.quarterly) {
+      return level;
+    }
+  }
+  return MQ_SELL_TRIGGER_RULE.level;
 };
 
 /** 单周期百分位策略持仓期间的重复买入（加仓）记录（仅标记，不参与卖出收益配对） */
@@ -1911,7 +1927,7 @@ export interface PercentileThresholdPair {
  * 再用「当期及之前、近 RSI_ASOF_WINDOW_MONTHS 个月」的样本读取买入/卖出阈值（含当期自身），
  * 不使用该期之后的数据；历史不足 10 年但满 60 个样本时使用全部历史；
  * 有效样本不足 minSamples 时不产生信号；空仓触及（≤）买入分位建仓，
- * 持仓期间触及（≤）即加仓，触及（≥）卖出分位且区间收益率达门槛时卖出。
+ * 持仓期间触及（≤）即加仓，触及（≥）卖出分位时卖出。
  *
  * @returns { threshold, trades }：threshold 为最新一期窗口快照（仅供图表水平参考线展示）；
  *          有效数值为空时返回 { threshold: null, trades: [] }
@@ -1977,16 +1993,13 @@ export const analyzeSinglePeriodPercentile = (
       });
     }
 
-    // 卖出只与第一次买入配对；满足 RSI 超买条件且区间收益率达门槛才平仓
+    // 卖出只与第一次买入配对；满足 RSI 超买条件即平仓（不再要求收益率门槛）
     const returnRate = calculateHoldingReturnRate(holding.buyPrice, item.收盘, closeValueType);
     const holdingDays = Math.max(
       1,
       Math.round((moment(item.日期).valueOf() - holding.buyTime) / (24 * 60 * 60 * 1000)),
     );
-    if (
-      rsi >= sellThreshold &&
-      isPairSellReturnSatisfied(returnRate, SINGLE_PERIOD_SELL_MIN_RETURN_PCT)
-    ) {
+    if (rsi >= sellThreshold) {
       const tradeReturnRate = Number(returnRate.toFixed(2));
       trades.push({
         buyDate: holding.buyDate,
@@ -2053,6 +2066,11 @@ export interface MonthlyQuarterlyPercentileBuyPoint {
   level: number;
   /** 卖出日期（同一持仓周期内的多笔 ★5 买入共用该卖出信号；未配对的为空） */
   sellDate?: string;
+  /**
+   * 卖出星级（1/3/5）：按卖出当月月/季 RSI6 命中的最高卖出分位档位。
+   * 仅用于标注卖出强度（颜色/大小），不改变卖出触发条件与报告筛选。
+   */
+  sellLevel?: number;
   /** 卖出时点月RSI6 */
   sellMonthlyRsi?: number;
   /** 卖出时点季RSI6 */
@@ -2170,8 +2188,10 @@ export interface MonthlyQuarterlyPercentileParams {
 export interface MonthlyQuarterlyPercentileResult {
   /** 各信号强度买入分位阈值（as-of：最新月近 10 年窗口快照，取值见 appConfig.rsi.monthlyQuarterly.levelRules） */
   thresholds: Record<number, { monthly: number; quarterly: number }>;
-  /** 卖出分位阈值（as-of：最新月近 10 年窗口快照，月/季分别可配置，见 appConfig.rsi.monthlyQuarterly） */
+  /** 卖出分位阈值（as-of：最新月近 10 年窗口快照，取最低星级 ★1 档，见 appConfig.rsi.monthlyQuarterly.sellLevelRules） */
   sellThresholds: { monthly: number; quarterly: number };
+  /** 各卖出星级的阈值快照（仅用于图表/文案展示，不参与卖出触发） */
+  sellLevelThresholds: Record<number, { monthly: number; quarterly: number }>;
   /** 买点列表（含配对的卖出信息；每个买点按「当月及之前近 10 年」的滚动窗口阈值判定） */
   buyPoints: MonthlyQuarterlyPercentileBuyPoint[];
 }
@@ -2190,6 +2210,8 @@ const attachSellSignalToBuyPoint = (params: {
   sellClose: number;
   sellMonthlyRsi: number;
   sellQuarterlyRsi: number;
+  /** 卖出星级（1/3/5），仅标注卖出强度 */
+  sellLevel: number;
   closeValueType: CloseValueType;
 }): void => {
   const {
@@ -2198,6 +2220,7 @@ const attachSellSignalToBuyPoint = (params: {
     sellClose,
     sellMonthlyRsi,
     sellQuarterlyRsi,
+    sellLevel,
     closeValueType,
   } = params;
 
@@ -2209,6 +2232,7 @@ const attachSellSignalToBuyPoint = (params: {
   );
 
   point.sellDate = sellDate;
+  point.sellLevel = sellLevel;
   point.sellMonthlyRsi = sellMonthlyRsi;
   point.sellQuarterlyRsi = sellQuarterlyRsi;
   point.sellPrice = Number(sellClose.toFixed(2));
@@ -2227,9 +2251,8 @@ const attachSellSignalToBuyPoint = (params: {
  * - 季度对齐：每个月取「季初→当月」截断口径的季 RSI6（见 calculateQuarterlyRSI6）——
  *   1 月只用 1 月数据、2 月用 1～2 月数据 …… 不再用未来的季末（3 月）数据回填，
  *   与季RSI6 折线、shared tooltip 的季度查表完全同口径（均按「年月」匹配）
- * - 卖出：持仓中（★5买点）且 月RSI6 与 季RSI6 同时突破各自卖出分位阈值（同样按当月 as-of 窗口计算），
- *   并且区间收益率达门槛（见 MQ_SELL_MIN_RETURN_PCT）时触发卖出信号，按信号日收盘价一次性卖出；
- *   任一条件不满足则继续持有，等待后续同时满足条件的信号；
+ * - 卖出：持仓中（★5买点）且 月RSI6 与 季RSI6 同时突破各自卖出分位阈值（同样按当月 as-of 窗口计算）
+ *   时触发卖出信号，按信号日收盘价一次性卖出；未同时满足则继续持有，等待后续信号；
  * - 仅 ★5 买点参与卖出配对：首笔 ★5 买入建仓，持仓期间出现的后续 ★5 买入不重复建仓，
  *   但会记入当前持仓周期；卖出时周期内全部 ★5 买入共用同一个卖出信号，
  *   各自按买入日/买入价独立计算持有天数与收益率（报告/表格口径，不改变交易状态机）
@@ -2301,8 +2324,8 @@ export const analyzeMonthlyQuarterlyPercentile = (
       continue;
     }
 
-    // 当月 as-of 阈值快照（买入分级 + 卖出）
-    const { thresholds, sellThresholds } = readMonthlyQuarterlyThresholds(
+    // 当月 as-of 阈值快照（买入分级 + 卖出触发 + 卖出星级）
+    const { thresholds, sellThresholds, sellLevelThresholds } = readMonthlyQuarterlyThresholds(
       monthlyReader,
       quarterlyReader,
     );
@@ -2334,43 +2357,38 @@ export const analyzeMonthlyQuarterlyPercentile = (
       }
     }
 
-    // 卖出判断：持仓中且月/季 RSI6 同时触及（≥）卖出分位阈值、且区间收益率达门槛时才平仓；
-    // 不满足则继续持有等待下一个满足条件的信号
+    // 卖出判断：持仓中且月/季 RSI6 同时触及（≥）卖出分位阈值即平仓；
+    // 未同时满足则继续持有等待下一个满足条件的信号
     if (
       holdingFiveStarBuy &&
       monthlyRsi >= sellThresholds.monthly &&
       quarterlyRsi >= sellThresholds.quarterly
     ) {
-      const returnRate = calculateHoldingReturnRate(
-        holdingFiveStarBuy.收盘,
-        m.收盘,
+      const sellLevel = resolveSellLevel(monthlyRsi, quarterlyRsi, sellLevelThresholds);
+      const sellParams = {
+        sellDate: m.日期,
+        sellClose: m.收盘,
+        sellMonthlyRsi: monthlyRsi,
+        sellQuarterlyRsi: quarterlyRsi,
+        sellLevel,
         closeValueType,
-      );
-      if (isPairSellReturnSatisfied(returnRate, MQ_SELL_MIN_RETURN_PCT)) {
-        const sellParams = {
-          sellDate: m.日期,
-          sellClose: m.收盘,
-          sellMonthlyRsi: monthlyRsi,
-          sellQuarterlyRsi: quarterlyRsi,
-          closeValueType,
-        };
+      };
 
-        // 首笔 ★5 买入：按该笔买入价计算
-        attachSellSignalToBuyPoint({ point: holdingFiveStarBuy, ...sellParams });
+      // 首笔 ★5 买入：按该笔买入价计算
+      attachSellSignalToBuyPoint({ point: holdingFiveStarBuy, ...sellParams });
 
-        // 持仓期间被状态机忽略的后续 ★5 买入：共用同一卖出信号，
-        // 但收益率 / 持有天数按各自买入日与买入价独立重算。
-        // 同月同时触发买入与卖出的边界暂不纳入（用户确认先忽略），避免产生 T+0 收益为 0 的行。
-        for (const cycleBuy of cycleFiveStarBuys) {
-          if (cycleBuy === holdingFiveStarBuy) continue;
-          if (moment(cycleBuy.日期).valueOf() >= moment(m.日期).valueOf()) continue;
-          attachSellSignalToBuyPoint({ point: cycleBuy, ...sellParams });
-        }
-
-        // 平仓后等待下一个★5买点
-        holdingFiveStarBuy = null;
-        cycleFiveStarBuys = [];
+      // 持仓期间被状态机忽略的后续 ★5 买入：共用同一卖出信号，
+      // 但收益率 / 持有天数按各自买入日与买入价独立重算。
+      // 同月同时触发买入与卖出的边界暂不纳入（用户确认先忽略），避免产生 T+0 收益为 0 的行。
+      for (const cycleBuy of cycleFiveStarBuys) {
+        if (cycleBuy === holdingFiveStarBuy) continue;
+        if (moment(cycleBuy.日期).valueOf() >= moment(m.日期).valueOf()) continue;
+        attachSellSignalToBuyPoint({ point: cycleBuy, ...sellParams });
       }
+
+      // 平仓后等待下一个★5买点
+      holdingFiveStarBuy = null;
+      cycleFiveStarBuys = [];
     }
   }
 
@@ -2378,7 +2396,12 @@ export const analyzeMonthlyQuarterlyPercentile = (
   // 月/季按年月对齐建表，正常情况下两个读取器均非空，此处兜底避免空窗口读取
   if (monthlyReader.size() === 0 || quarterlyReader.size() === 0) return null;
   const latest = readMonthlyQuarterlyThresholds(monthlyReader, quarterlyReader);
-  return { thresholds: latest.thresholds, sellThresholds: latest.sellThresholds, buyPoints };
+  return {
+    thresholds: latest.thresholds,
+    sellThresholds: latest.sellThresholds,
+    sellLevelThresholds: latest.sellLevelThresholds,
+    buyPoints,
+  };
 };
 
 /**

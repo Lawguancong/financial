@@ -428,22 +428,16 @@ assert(fullResult.buyPoints.length > 0,
 }
 
 {
-  // D2 卖出条件：每个卖出周期的首笔 ★5 买入满足区间收益率门槛；
-  // 周期内后续 ★5 买入共用同一卖出日，但收益率按各自买入价独立计算，不强制 >= 15%
+  // D2 卖出字段：已配对 ★5 卖点必须写入卖出日/卖出价/收益率，且卖出日晚于买入日
+  // （卖出已不再要求收益率门槛，因此这里不再断言首笔收益 ≥ 15%）
   const sold = fullResult.buyPoints.filter(p => p.level === 5 && p.sellDate);
-  const cycleMap = new Map<string, typeof sold>();
+  let allOk = true;
   for (const p of sold) {
-    const key = p.sellDate as string;
-    const list = cycleMap.get(key) ?? [];
-    list.push(p);
-    cycleMap.set(key, list);
+    if (p.returnRate == null || p.sellPrice == null) { allOk = false; break; }
+    if (moment(String(p.sellDate)).valueOf() < moment(p.日期).valueOf()) { allOk = false; break; }
+    if (p.sellLevel == null || ![1, 3, 5].includes(p.sellLevel)) { allOk = false; break; }
   }
-  let firstBuyOk = true;
-  for (const group of cycleMap.values()) {
-    group.sort((a, b) => a.日期.localeCompare(b.日期));
-    if ((group[0].returnRate ?? 0) < 15) firstBuyOk = false;
-  }
-  assert(sold.length === 0 || firstBuyOk, `D2 每个卖出周期首笔 ★5 区间收益率 >= 15%（共 ${cycleMap.size} 个周期）`);
+  assert(sold.length === 0 || allOk, `D2 已配对 ★5 卖出字段完整且卖出星级为 1/3/5（共 ${sold.length} 笔）`);
 }
 
 {
@@ -496,10 +490,12 @@ assert(fullResult.buyPoints.length > 0,
   // D5 thresholds 是快照：最新月窗口
   assert(fullResult.thresholds != null && fullResult.sellThresholds != null,
     'D5 返回了最新月的 thresholds / sellThresholds 快照');
+  assert(fullResult.sellLevelThresholds != null && fullResult.sellLevelThresholds[1] != null,
+    'D5 返回了卖出星级阈值快照（★1 触发档）');
 }
 
 {
-  // D6 构造序列：★5 买入 → 满 365 天后月/季双超买且年化 ≥15% → 配对卖出（非真空断言）
+  // D6 构造序列：★5 买入 → 月/季双超买 → 配对卖出（非真空断言；卖出已不要求收益率门槛）
   const months: string[] = [];
   const base = moment('2000-01-01');
   for (let i = 0; i < 80; i += 1) months.push(base.clone().add(i, 'months').format('YYYY-MM-DD'));
@@ -507,7 +503,7 @@ assert(fullResult.buyPoints.length > 0,
   const sellIdx = 79;
   const series = months.map((date, i) => ({
     日期: date,
-    // 价格在卖出信号月才跳到 120，之前保持 100：避免未满 365 天时因收益率提前卖出
+    // 买入价 100、卖出价 120，用于断言收益率按「卖出 vs 买入」计算
     收盘: i === sellIdx ? 120 : 100,
     // 买入前缓升（不触发低分位），买入月给极低值产生 ★5，卖出月给超买值
     __RSI6__: i < buyIdx ? 50 + i * 0.1 : i === buyIdx ? 20 : i === sellIdx ? 100 : 50,
@@ -518,9 +514,10 @@ assert(fullResult.buyPoints.length > 0,
   });
   const fiveStar = crafted?.buyPoints.find(p => p.日期 === months[buyIdx]);
   eq(fiveStar?.level, 5, 'D6 构造序列在低分位月产生 ★5 买点');
-  eq(fiveStar?.sellDate, months[sellIdx], 'D6 月/季双超买 + 区间收益率达标 → 配对卖出');
-  assert((fiveStar?.holdingDays ?? 0) >= 365, `D6 构造序列卖出持有天数 >= 365（实际 ${fiveStar?.holdingDays}）`);
-  assert((fiveStar?.returnRate ?? 0) >= 15, `D6 卖出区间收益率 >= 15%（实际 ${fiveStar?.returnRate}）`);
+  eq(fiveStar?.sellDate, months[sellIdx], 'D6 月/季双超买 → 配对卖出');
+  eq(fiveStar?.sellLevel, 5, 'D6 卖出月 RSI=100 → 卖出星级 ★5');
+  assert((fiveStar?.holdingDays ?? 0) > 0, `D6 卖出持有天数按信号日计算（实际 ${fiveStar?.holdingDays}）`);
+  approx(fiveStar?.returnRate ?? -1, 20, 'D6 卖出收益率 = 120/100-1', 0.01);
 }
 
 {
@@ -555,6 +552,8 @@ assert(fullResult.buyPoints.length > 0,
   eq(secondBuy?.level, 5, 'D7b 持仓期间第二笔 ★5 买入成立（不重复建仓，但记入周期）');
   eq(firstBuy?.sellDate, months[sellIdx], 'D7c 首笔买入配对卖出');
   eq(secondBuy?.sellDate, months[sellIdx], 'D7d 第二笔买入共用同一个卖出信号');
+  eq(firstBuy?.sellLevel, 5, 'D7c2 首笔卖出星级 ★5（卖出月 RSI=100）');
+  eq(secondBuy?.sellLevel, 5, 'D7d2 第二笔卖出星级 ★5（共用同一卖出信号）');
   approx(firstBuy?.returnRate ?? -1, 50, 'D7e 首笔买入收益率 = 150/100-1', 0.01);
   approx(secondBuy?.returnRate ?? -1, 25, 'D7f 第二笔买入收益率 = 150/120-1', 0.01);
   assert(
@@ -595,13 +594,14 @@ assert(singleResult.trades.length > 0, `E 至少有 ${singleResult.trades.length
 }
 
 {
+  // E2 已平仓交易字段完整，且卖出日晚于买入日（卖出已不再要求收益率门槛）
   const closed = singleResult.trades.filter(t => t.status === '已平仓');
   let allOk = true;
   for (const t of closed) {
-    const rate = t.returnRate ?? 0;
-    if (rate < 15) allOk = false;
+    if (t.sellDate == null || t.returnRate == null) { allOk = false; break; }
+    if (moment(t.sellDate).valueOf() < moment(t.buyDate).valueOf()) { allOk = false; break; }
   }
-  assert(closed.length === 0 || allOk, `E2 已平仓均满足区间收益率门槛（共 ${closed.length} 笔）`);
+  assert(closed.length === 0 || allOk, `E2 已平仓交易字段完整且卖出日晚于买入日（共 ${closed.length} 笔）`);
 }
 
 {
@@ -784,6 +784,46 @@ console.log('\n── J. calculateMaxDrawdown 口径 ──');
   const record = rows[0] as unknown as Record<string, unknown>;
   assert(Number.isFinite(record[key15] as number), 'J4 percentKey 15% 分位字段有值');
   assert(Number.isFinite(record[key85] as number), 'J4 percentKey 85% 分位字段有值');
+}
+
+// ============================================================
+// K. 卖出不再受收益率门槛约束（回归：10% 收益也应卖出）
+// ============================================================
+{
+  const buildRows = (): (KLineData & { __RSI6__: number })[] => {
+    const start = moment('2010-01-31');
+    const rows: (KLineData & { __RSI6__: number })[] = [];
+    for (let i = 0; i < 68; i += 1) {
+      rows.push({
+        日期: start.clone().add(i, 'months').endOf('month').format('YYYY-MM-DD'),
+        收盘: 100,
+        __RSI6__: i % 2 === 0 ? 45 : 55,
+      });
+    }
+    // 第 67 个月（预热后第 61 个样本）首次买入：RSI=1、价格 100
+    rows[66] = { ...rows[66], 收盘: 100, __RSI6__: 1 };
+    // 下个月超买卖出：RSI=99、价格 110（区间收益 10%，低于原 15% 门槛）
+    rows[67] = { ...rows[67], 收盘: 110, __RSI6__: 99 };
+    return rows;
+  };
+
+  const single = analyzeSinglePeriodPercentile({
+    rsiData: buildRows(),
+    buyPercentile: 3,
+    sellPercentile: 90,
+  });
+  const closed = single.trades.filter(t => t.status === '已平仓');
+  eq(closed.length, 1, 'K1 单周期策略：收益 10% 时超买仍卖出（收益率门槛已移除）');
+  approx(closed[0]?.returnRate ?? -1, 10, 'K2 单周期策略卖出收益率为 10%', 0.01);
+
+  const mqRows = buildRows();
+  const mq = analyzeMonthlyQuarterlyPercentile({
+    monthlyRSI6Data: mqRows,
+    quarterlyRSI6Data: mqRows.map(row => ({ ...row })),
+  });
+  const sold = (mq?.buyPoints ?? []).filter(p => p.level === 5 && p.sellDate);
+  eq(sold.length, 1, 'K3 月&季策略：收益 10% 时双超买仍卖出（收益率门槛已移除）');
+  approx(sold[0]?.returnRate ?? -1, 10, 'K4 月&季策略卖出收益率为 10%', 0.01);
 }
 
 // ============================================================

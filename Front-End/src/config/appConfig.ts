@@ -130,9 +130,6 @@ export const appConfig = {
     /** 最小有效样本门槛（月&季、周/月单周期共用）：默认 60 个 = 5 年 */
     minSampleCount: 60,
 
-    /** 配对卖出所需最低区间收益率（%，两种策略共用；一律按「卖出价 vs 买入价」的区间收益率判定） */
-    sellMinReturnPct: 15,
-
     /** 月&季 RSI6 百分位策略 */
     monthlyQuarterly: {
       /**
@@ -145,9 +142,15 @@ export const appConfig = {
         { level: 1, monthlyPercentile: 10, quarterlyPercentile: 10 },
       ] as { level: number; monthlyPercentile: number; quarterlyPercentile: number }[],
 
-      /** 卖出分位：月/季各自独立（月RSI6 ≥ 该分位且季RSI6 ≥ 该分位） */
-      monthlySellPercentile: 90,
-      quarterlySellPercentile: 90,
+      /**
+       * 卖出星级 → 卖出分位（月/季独立配置，各自需 ≥ 对应分位；星级越高越严格）
+       * ★1 为卖出触发档；★3/★5 仅用于标注卖出强度（颜色更深），不改变卖出动作。
+       */
+      sellLevelRules: [
+        { level: 1, monthlyPercentile: 90, quarterlyPercentile: 90 },
+        { level: 3, monthlyPercentile: 95, quarterlyPercentile: 95 },
+        { level: 5, monthlyPercentile: 98, quarterlyPercentile: 98 },
+      ] as { level: number; monthlyPercentile: number; quarterlyPercentile: number }[],
     },
 
     /** 周/月单周期 RSI6 百分位策略（分位各自独立） */

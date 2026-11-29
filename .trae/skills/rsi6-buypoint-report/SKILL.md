@@ -1,6 +1,6 @@
 ---
 name: rsi6-buypoint-report
-description: 维护各行情页（A股/港股个股与指数、大宗商品、外盘期货、开放式基金）的「计算推荐买点」「导出买入&卖出报告（Excel）」「导出买入计划（Excel）」「最低 MACD 柱月K标记（Excel）」四入口，覆盖 RSI6 多周期买点计算（标准 Wilder 平滑 / Wilder RSI）、RSI6 日/周/月/季口径（含「周期初→当日」未来函数消除、周键 weekYear、周期二分定位）、详情页各周期历史分位参考（全历史/近10年/近5年/近3年）、Worker 池批量编排、接口异常重试与失败汇总 Modal、操作时间窗口（计算仅周末 / 导出仅每月最后 3 个自然日）、「计算推荐买点」完成后自动导出「推荐买点」Excel（★1/★3/★5 全部月&季 RSI6 百分位买入、已卖出与持有至今混合口径）、★5 月季共振持仓周期（首笔建仓、卖出前出现的后续 ★5 买入共享同一卖出并按各笔买入价独立计算收益；分位阈值 as-of 近 10 年（120 个月，可配置）滚动窗口、满 60 个月才出信号、卖出需月/季 RSI6 双超买且区间收益率达门槛、收益率门槛统一按「卖出价 vs 买入价」不年化）、周/月单周期分位 as-of 近 10 年滚动窗口（满 60 个有效样本才出信号）、月K MACD 最低柱标记与下一周期买入的持有/回撤/Calmar 指标、回撤等派生指标、Excel 导出与文件名前缀约定。当用户要求新增或调整买点计算、导出买卖报告/买入计划/推荐买点/最低 MACD 柱月K标记、修改报告列或策略买卖规则、修改 RSI6 周期口径/消除未来函数（含月季分位 as-of）、调整详情页历史分位参考卡片、调整时间窗口/重试策略、或在其它页面接入这些入口时调用。不用于新增行情图表页或纯 K 线展示功能。
+description: 维护各行情页（A股/港股个股与指数、大宗商品、外盘期货、开放式基金）的「计算推荐买点」「导出买入&卖出报告（Excel）」「导出买入计划（Excel）」「最低 MACD 柱月K标记（Excel）」四入口，覆盖 RSI6 多周期买点计算（标准 Wilder 平滑 / Wilder RSI）、RSI6 日/周/月/季口径（含「周期初→当日」未来函数消除、周键 weekYear、周期二分定位）、详情页各周期历史分位参考（全历史/近10年/近5年/近3年）、Worker 池批量编排、接口异常重试与失败汇总 Modal、操作时间窗口（计算仅周末 / 导出仅每月最后 3 个自然日）、「计算推荐买点」完成后自动导出「推荐买点」Excel（★1/★3/★5 全部月&季 RSI6 百分位买入、已卖出与持有至今混合口径）、★5 月季共振持仓周期（首笔建仓、卖出前出现的后续 ★5 买入共享同一卖出并按各笔买入价独立计算收益；分位阈值 as-of 近 10 年（120 个月，可配置）滚动窗口、满 60 个月才出信号、卖出为月/季 RSI6 双超买（收益率门槛已移除））、周/月单周期分位 as-of 近 10 年滚动窗口（满 60 个有效样本才出信号）、月K MACD 最低柱标记与下一周期买入的持有/回撤/Calmar 指标、回撤等派生指标、Excel 导出与文件名前缀约定。当用户要求新增或调整买点计算、导出买卖报告/买入计划/推荐买点/最低 MACD 柱月K标记、修改报告列或策略买卖规则、修改 RSI6 周期口径/消除未来函数（含月季分位 as-of）、调整详情页历史分位参考卡片、调整时间窗口/重试策略、或在其它页面接入这些入口时调用。不用于新增行情图表页或纯 K 线展示功能。
 ---
 
 # RSI6 买点计算与买入卖出报告
@@ -16,15 +16,15 @@ description: 维护各行情页（A股/港股个股与指数、大宗商品、�
 | 分组 | 包含参数 |
 |------|----------|
 | `appConfig.features` | `macd`（MACD 功能总开关，默认 `false`；关闭后列表页第 4 按钮、详情页 MACD 区块/组件、使用手册与知识页 MACD 文案均不展示） |
-| `appConfig.rsi` | `warmup`（必须与 RSI 周期 6 绑定，不建议单独修改）、`asOfWindowMonths`、`minSampleCount`、`sellMinReturnPct` |
-| `appConfig.rsi.monthlyQuarterly` | `levelRules`（★5/★3/★1 的 `monthlyPercentile` / `quarterlyPercentile`，月季可分设）、`monthlySellPercentile`、`quarterlySellPercentile` |
+| `appConfig.rsi` | `warmup`（必须与 RSI 周期 6 绑定，不建议单独修改）、`asOfWindowMonths`、`minSampleCount` |
+| `appConfig.rsi.monthlyQuarterly` | `levelRules`（★5/★3/★1 的 `monthlyPercentile` / `quarterlyPercentile`，月季可分设）、`sellLevelRules`（卖出 ★1/★3/★5 的分位档，默认 90/95/98，★1 为触发档） |
 | `appConfig.rsi.singlePeriod` | `weekly.buyPercentile` / `weekly.sellPercentile`、`monthly.buyPercentile` / `monthly.sellPercentile` |
 | `appConfig.batch` | `fetchRetryCount`、`retryDelayMs`、`concurrency`、`reportConcurrency` |
 | `appConfig.worker` | `maxWorkers` |
 | `appConfig.http` | `timeoutMs`、`indexHistoryStartDate`（中证指数历史查询起始日，默认 19901219；配合 `cleanCsindexHistory` 剔除接口占位行） |
 | `appConfig.chart` | `indexMetrics.*`、`dailyReturn.*`、`indexComparison.*`、`congestionPercentile`、`rsiPercentileRefs`（历史分位参考展示的分位列，默认 2/5/10/90）、`rsiPercentileWindows`、`macd.macdParams`（MACD 快/慢/信号线，默认 12/26/9）、`macd.minMonthlyBars`（月K最低柱标记最小样本数，默认 35 = 慢线 26 + 信号线 9；导出与详情页 `MacdFilterMark` 月K标记共用）、`macd.peakWindows` / `macd.peakConfirmLags`（MACD 峰值买点与最低柱标记回看窗口、确认滞后，仅月/季；周K仅保留 MACD 图、不做买点标记） |
 
-共用项只定义一次：`minSampleCount=60`、`sellMinReturnPct=15`、`asOfWindowMonths=120`、`warmup=6` 由月&季与周/月单周期**共用**；各类分位（月&季 ★5/★3/★1 与月/季卖出、周/月单周期买卖）仍**各自独立可调**。`stockUtils.ts` / 组件内仅保留模块级解构别名（如 `MQ_LEVEL_RULES`、`RSI_ASOF_WINDOW_MONTHS`），不再重复定义常量。
+共用项只定义一次：`minSampleCount=60`、`asOfWindowMonths=120`、`warmup=6` 由月&季与周/月单周期**共用**；各类分位（月&季 ★5/★3/★1 与月/季卖出、周/月单周期买卖）仍**各自独立可调**。`stockUtils.ts` / 组件内仅保留模块级解构别名（如 `MQ_LEVEL_RULES`、`RSI_ASOF_WINDOW_MONTHS`），不再重复定义常量。
 
 ## 覆盖页面
 
@@ -315,14 +315,13 @@ description: 维护各行情页（A股/港股个股与指数、大宗商品、�
 | 改 MACD 导出的回撤 / MFE 口径 | `macdBarMarkerExport.ts` 的 `computeHoldingDrawdown`（最大回撤，`buyPointCompute.ts`）、`computeMaxFavorableReturn`（MFE） |
 | 改 MACD 导出列 / 文件名 / 排序 / 提示文案 | `macdBarMarkerExport.ts` 的 `buildMacdBarMarkerColumns` + `toExportCells`（下标必须同步）+ `exportMacdBarMarker`；汇总排除列在 `exportMacdBarMarker` 的 `excludedTitles` |
 | 改买卖 / 回撤 / Calmar 口径 | `stockUtils.ts`（`analyzeMonthlyQuarterlyPercentile`、`computeHoldingDrawdown` 等）与 `buyPointCompute.ts` |
-| 改配对卖出最低收益率门槛（15%） | `src/config/appConfig.ts` 的 `appConfig.rsi.sellMinReturnPct`（月&季共振与周/月单周期**共用同一门槛**）+ 判定 `isPairSellReturnSatisfied`（**一律按区间收益率**）；文案随配置插值自动更新 |
-| 改卖出判定是否年化 | 当前实现**不做年化**：`isPairSellReturnSatisfied` 只比较区间收益率；`annualizedReturn` 字段已从交易/买点结构移除。`calculateAnnualizedReturn` 仅服务市场温度等展示型指标 |
+| 卖出收益率门槛 | **已移除（2026-11）**：`appConfig.rsi.sellMinReturnPct`、`isPairSellReturnSatisfied` 与所有「收益率门槛」文案均已删除；月&季共振与周/月单周期统一为「RSI6 触及卖出分位即卖出」，不要再重新引入门槛 |
 | 改 as-of 回测窗口（近 10 年） | `appConfig.rsi.asOfWindowMonths`（默认 120 个月 = 10 年）；窗口按月数而非样本条数裁剪，周线/月线都按同一时间跨度滚动 |
 | 改月&季分位 as-of 口径 / 最小样本月数 | `createRollingPercentileReader` / `readMonthlyQuarterlyThresholds` / `appConfig.rsi.minSampleCount`（默认 60 个月，约 5 年）；**本项目不做买点缓存版本失效**：口径变更后旧缓存不会自动清理，需用户手动重新点「计算推荐买点」重新生成覆盖 |
 | 改周/月单周期分位 as-of 口径 / 最小样本数 | `analyzeSinglePeriodPercentile`（每期 push 当期 RSI 后读阈值）/ `appConfig.rsi.minSampleCount`（默认 60，与月&季共用）；同样不做缓存版本失效，口径变更后由用户手动重新计算覆盖 |
 | 改星级买入分位（★5/★3/★1） | `appConfig.rsi.monthlyQuarterly.levelRules`（默认 ★5 = 月2%/季2%、★3 = 月5%/季5%、★1 = 月10%/季10%；可分别设 `monthlyPercentile` / `quarterlyPercentile`） |
 | 改周/月单周期买入卖出分位 | `appConfig.rsi.singlePeriod.weekly`（默认 1 / 90）、`appConfig.rsi.singlePeriod.monthly`（默认 3 / 90），各自独立可调 |
-| 改月/季卖出分位 | `appConfig.rsi.monthlyQuarterly.monthlySellPercentile` / `quarterlySellPercentile`（默认均 90） |
+| 改月/季卖出星级分位 | `appConfig.rsi.monthlyQuarterly.sellLevelRules`（默认 ★1 = 月/季 90%、★3 = 95%、★5 = 98%）；★1 为卖出触发档，★3/★5 仅用于标注卖出强度（颜色/大小），不改变卖出动作 |
 | 改页面分位阈值展示方式 | `RsiFilterMark.tsx` 三处规则文案只展示分位秩、不写死数值；`stockUtils` 返回的阈值快照仅用于图表水平参考线，改展示时不要把快照当成历史各月通用阈值 |
 | 改 RSI6 周期口径 / 消除未来函数 / 周键与周期定位 | `stockUtils.ts`（`calculateQuarterlyRSI6`、`calculateAsOfPeriodRSI6`、`aggregateKLineByPeriod` 的周键、`getPeriodRSIValues`）与 `RsiFilterMark.tsx` 的 tooltip 查表键 |
 
@@ -340,16 +339,13 @@ description: 维护各行情页（A股/港股个股与指数、大宗商品、�
 - **定量策略不受 as-of 分位窗口约束**：`stockRsiRecommendationRules` / `indexRsiRecommendationRules` / `fundRsiRecommendationRules` / `commodityRsiRecommendationRules` 使用**硬编码绝对 RSI6 阈值**（条件组内 AND、组间 OR、取最高星级），不使用 `asOfWindowMonths` / `minSampleCount`；as-of 只作用于周/月/季 RSI 值的计算。`120 个月 / 60 个样本` 只适用于月&季共振与周/月单周期两类**百分位策略**。
 - **月&季 RSI6 共振买入分级** `appConfig.rsi.monthlyQuarterly.levelRules`（别名 `MQ_LEVEL_RULES`）：每条规则含 `monthlyPercentile` / `quarterlyPercentile`，判定为「月 RSI6 ≤ 月分位 **且** 季 RSI6 ≤ 季分位」；默认 ★5 = 月2%/季2%、★3 = 月5%/季5%、★1 = 月10%/季10%（月季默认相同，口径与旧版一致），从高到低取命中的最高级别。判定统一用 `<=` / `>=`（含等号）。
 - **月&季分位阈值 as-of（近 10 年滚动窗口，无未来函数）**：`analyzeMonthlyQuarterlyPercentile` 按月顺序遍历，**先把当月月/季 RSI6 push 进 `createRollingPercentileReader`（含当月自身），再读取阈值**判定该月买点与卖出；窗口只保留「该月及之前、近 `RSI_ASOF_WINDOW_MONTHS`(120 个月 = 10 年，可配置)」的样本。因此 2014-01 的判定只使用 2004-01～2014-01 的样本，既不包含 2014-01 之后的数据，也不使用 2004 年之前的更早历史。**历史不足 10 年但满 `MQ_MIN_SAMPLE_MONTHS`(60) 个月时，窗口自然退化为全部历史**（读取器至少保留 60 个样本，不因窗口裁剪把样本删到 60 以下）。分位口径与 `roundPercentile` 一致（最近秩 `sorted[ceil(p/100*n)-1]`，两位小数）；读取器用二分查找定位插入/删除点 + 数组 `splice` 保持有序（单次 O(n)、整体 O(n²)，数百个月样本下约 1ms 量级，可忽略），push 后按秩 O(1) 取任意分位。**月、季两个窗口都需满 `MQ_MIN_SAMPLE_MONTHS`(60) 个有效样本才产生买卖信号**；因季序列在 6 个已完成季度后才开始逐月产出，实际约需 6.5 年历史才出现首个信号。函数返回的 `thresholds` / `sellThresholds` 是**最新月近 10 年窗口快照**，仅用于图表水平参考线（最新月 ★1）；页面规则文案只展示分位秩（2%/5%/10%/90%），不写死数值，避免被误读为历史各月都用同一阈值。
-- **卖出分位也是 as-of**：`appConfig.rsi.monthlyQuarterly.monthlySellPercentile`(90) / `quarterlySellPercentile`(90) 只是分位秩，具体阈值同样取当月近 10 年滚动窗口快照；与买入阈值同源，不做全样本预计算。
-- **卖出条件**（`analyzeMonthlyQuarterlyPercentile`）：月 RSI6 ≥ 月卖出分位(90) **且** 季 RSI6 ≥ 季卖出分位(90) **且区间收益率达门槛** `appConfig.rsi.sellMinReturnPct`(15)；任一条件不满足则继续持有，等下一个同时满足「RSI 超买 + 区间收益率门槛」的信号。
-- **配对卖出最低收益率门槛**（`isPairSellReturnSatisfied`，两类配对共用同一判定函数与同一门槛 `appConfig.rsi.sellMinReturnPct`）：
-  - **一律按区间收益率判定**：`returnRate >= sellMinReturnPct`，不做年化折算（避免短持有期被复利年化放大）。
-  - 月&季共振与周/月单周期共用 `appConfig.rsi.sellMinReturnPct`（默认 15），不再各自独立。
-  - 页面规则文案（`BuyPointActionGroup.tsx` 四处、`RsiFilterMark.tsx` 月&季/月/周三处）直接读取 `appConfig` 插值，改配置即改文案。
-- **★5 持仓周期**：首笔 ★5 买入建仓 → 卖出（周期结束）→ 下一个 ★5 买入建仓…。持仓期间出现的后续 ★5 买入**不重复建仓**，但会记入当前周期；卖出时周期内全部 ★5 买入共用同一个卖出信号，各自按买入日/买入价独立计算收益率、持有天数、回撤与 MFE（**仅展示/报告口径，不改变交易状态机**）。**卖出必须同时满足「月/季 RSI6 双超买 + 区间收益率 ≥ 门槛」**，收益率不达标时 `holdingFiveStarBuy` 保持持仓、等待下一个满足条件的信号（不记录该次卖出）。卖出信号成立后按**卖出信号日收盘价一次性卖出**：`sellDate` / `sellPrice` / `sellMonthlyRsi` / `sellQuarterlyRsi` 均取信号当日；不再分批卖出、不再有批次列。
+- **卖出分位也是 as-of**：`appConfig.rsi.monthlyQuarterly.sellLevelRules`（★1 90%、★3 95%、★5 98%）只是分位秩，具体阈值同样取当月近 10 年滚动窗口快照；与买入阈值同源，不做全样本预计算。
+- **卖出条件**（`analyzeMonthlyQuarterlyPercentile`）：月 RSI6 ≥ ★1 卖出分位 **且** 季 RSI6 ≥ ★1 卖出分位即卖出；**收益率门槛已移除**（`appConfig.rsi.sellMinReturnPct` 与 `isPairSellReturnSatisfied` 均已删除）。卖出当月再按 ★3/★5 阈值判定 `sellLevel`（1/3/5），**仅标注卖出强度**，不改变卖出触发、配对与报告筛选。未同时满足 ★1 则继续持有，等待后续信号。
+- 页面规则文案（`BuyPointActionGroup.tsx`、`RsiFilterMark.tsx` 月&季/月/周三处）已同步为「RSI6 触及卖出分位即卖出、不设收益率门槛」；`RsiFilterMark` 卖出点按 `sellLevel` 着色：★1 `#69b1ff` 浅蓝 11、★3 `#1677ff` 中蓝 13、★5 `#0958d9` 深蓝+外发光 16。
+- **★5 持仓周期**：首笔 ★5 买入建仓 → 卖出（周期结束）→ 下一个 ★5 买入建仓…。持仓期间出现的后续 ★5 买入**不重复建仓**，但会记入当前周期；卖出时周期内全部 ★5 买入共用同一个卖出信号，各自按买入日/买入价独立计算收益率、持有天数、回撤与 MFE（**仅展示/报告口径，不改变交易状态机**）。**卖出只要求「月/季 RSI6 双超买」**；未同时满足时 `holdingFiveStarBuy` 保持持仓、等待后续信号。卖出信号成立后按**卖出信号日收盘价一次性卖出**：`sellDate` / `sellPrice` / `sellMonthlyRsi` / `sellQuarterlyRsi` 均取信号当日；不再分批卖出、不再有批次列。
   - **同月同时触发买入与卖出**：当前状态机顺序是「先判买、后判卖」，因此该月的 ★5 买入会先记入周期、随后才触发卖出。为避免产生「T+0 收益 0%」的买入行，这类同月买入**暂不纳入本次卖出周期**（保持原状态机行为，后续如需处理再单独确认）。
 - **季 RSI6 为「季初→当月」逐月序列**：季 RSI6 与月 K 线一一对应（每个自然月一条），键为 `YYYY-MM`。**「季初→当月」的实际口径**：当前季度只保留一根「部分季 K」，其收盘 = 当月最新收盘；季 RSI 的最后一次涨跌 = **当月收盘 − 上季度末收盘**，**不把季内前几个月的收盘各当成一根季 K**。例如 1 月：1 月收盘 − 上季末；2 月：2 月收盘 − 上季末；3 月：3 月收盘 − 上季末（此时为完整季度）。**不再**使用「整季口径 + 季度未走完回退已完成季度」的旧口径（详见下一节）。
-- **单周期策略**（周/月，`analyzeSinglePeriodPercentile`）：周 1/90、月 3/90（配置见 `appConfig.rsi.singlePeriod`，各自独立可调），同样是「≥ 卖出分位 **且收益率达门槛** `appConfig.rsi.sellMinReturnPct`(15)」才卖出，持仓期间重复买入记为加仓。
+- **单周期策略**（周/月，`analyzeSinglePeriodPercentile`）：周 1/90、月 3/90（配置见 `appConfig.rsi.singlePeriod`，各自独立可调），≥ 卖出分位即卖出（不再要求收益率门槛），持仓期间重复买入记为加仓。
   - **同样是 as-of 近 10 年滚动窗口**：每一期先把当期周/月 RSI6 push 进 `createRollingPercentileReader`（含当期自身），再用「当期及之前、近 `appConfig.rsi.asOfWindowMonths`(120 个月 = 10 年)」的样本读取买入/卖出阈值，不使用该期之后的数据；历史信号不重绘。历史不足 10 年但满 `appConfig.rsi.minSampleCount`(60) 个有效样本时使用全部历史；有效样本不足 60 时不产生信号（样本过少分位会退化为极值）。
   - 返回的 `threshold` 是**最新一期近 10 年窗口快照**，仅用于图表水平参考线；页面规则文案只展示分位秩（周 1%/90%、月 3%/90%）。
 - **预热点**：`appConfig.rsi.warmup = 6`（别名 `rsiWarmup`），且必须与 `calculateRSI` / `calculateAsOfPeriodRSI6` 中硬编码的 RSI period 6 保持一致；**不要单独修改 warmup**，否则 `slice(warmup)` 与内部 RSI 预热会错位。月序列在分位计算前必须 `slice(rsiWarmup)` 剔除前 6 个固定 50 的无效点；季序列由 `calculateQuarterlyRSI6` 内部已排除预热点（前缀不足 6 个已完成季度不出值），**不再重复 slice**。
@@ -434,7 +430,7 @@ description: 维护各行情页（A股/港股个股与指数、大宗商品、�
 - **月&季 RSI6 百分位策略已改为 as-of 近 10 年滚动窗口**：`analyzeMonthlyQuarterlyPercentile` 的买/卖阈值只依赖「当月及之前、近 `appConfig.rsi.asOfWindowMonths`(120) 个月」的样本，历史买点可复现、不含未来数据；历史不足 10 年但满 `appConfig.rsi.minSampleCount`(60) 时用全部历史，不足 60 不产生信号。分析结论见 `.trae/documents/月季RSI6分位阈值未来函数分析.md`。
 - **周/月单周期百分位策略也已改为 as-of 近 10 年滚动窗口**：`analyzeSinglePeriodPercentile` 每期只用当期及之前、近 120 个月的样本算阈值（含当期自身），历史不足 10 年时用全部历史，`appConfig.rsi.minSampleCount`(60) 前不产生信号；历史信号可复现、不含未来数据。口径变更后旧缓存不自动失效，需手动重新点「计算推荐买点」覆盖。
 - 当期未走完的月/周 K 会被当作已完成 K 线参与计算，最新一期信号为暂定值；回测/导出口径另有生存者偏差、选择偏差、无交易成本等问题。
-- **收益率门槛已统一为区间口径**：不再有「持有满 N 天 / 按年化判定」的分支，也不再有 ★5 最低持有天数；卖出只看「月/季 RSI6 双超买 + 区间收益率 ≥ 15%」。这样参数更少、短持有期不会被复利年化放大，但相对旧口径会更晚/更少卖出（需重新评估历史信号数量）。
+- **收益率门槛已移除（2026-11）**：不再有「持有满 N 天 / 按年化 / 区间收益率」门槛，也不再有 ★5 最低持有天数；卖出只要求「月/季 RSI6 双超买 ★1 触发档」。卖出星级 ★3/★5 只做强度标注（颜色/大小），不影响卖出时点；实测 4 个指数 15 年样本中旧门槛从未生效，移除对月&季历史信号无影响；周/月单周期卖出会变多，需重新评估信号数量。
 - **同一持仓周期的多笔 ★5 买入共享卖出是展示/报告口径**，不代表实际加仓或资金占用；同一卖出周期内的买入高度相关，汇总统计（平均值/方差）会把这些行当作独立样本，解读时需注意样本相关性。
 - **同月同时触发 ★5 买入与卖出的边界暂不纳入周期**：该月买入会保留为「无卖出的 ★5」，不进入买入&卖出报告；如需处理需先改为「先卖后买」并单独确认。
 - **MACD 最低柱月K标记为事后标记**：`findMacdBarReboundMarks` 以整段连续负值区间的最小值确定最低柱；同一区间后续出现更低柱时，最低柱与买入日期（下一周期）会整体后移。导出按「最低柱下一周期」买入计算收益/回撤，属**事后参考口径**，不是实时可交易信号。
@@ -443,8 +439,8 @@ description: 维护各行情页（A股/港股个股与指数、大宗商品、�
 ## 验证方法
 
 1. 类型检查：`cd Front-End && npx tsc --noEmit -p tsconfig.app.json`（仓库有大量历史遗留报错，只关注本次改动是否新增；`OutTrading.tsx` 等页面操作列 `render: (_, record)` 的 `TS7006` 属历史遗留）。
-2. 导出逻辑回归（推荐，可离线复现真实结果）：用 `npx esbuild <test.ts> --bundle --format=esm --platform=node --tsconfig=tsconfig.app.json --alias:@=./src` 打包临时脚本，在 Node 中 `import { runBuyPointTask } from '@/utils/buyPointCompute'`，喂入真实日线（腾讯 `ak.stock_zh_a_hist_tx(symbol, adjust='hfq')`），断言：`卖出收盘价 == sellPrice`、`卖出月/季RSI6 落在 0~100`、**每个已完成周期的首笔 `sellDate != null` 行 `returnRate >= MQ_SELL_MIN_RETURN_PCT`（区间收益率 ≥ 15%）**、`holdingDays == 买入日 → 卖出日` 的日历天。
-   构造合成数据断言门槛可配置性：持有 30 天、区间收益率 10% 时**不出**卖出；同样 30 天、区间收益率 20% 时应**立即**配对卖出（因为门槛只看区间收益率，不做年化折算）。**注意断言必须读取 `appConfig.rsi.sellMinReturnPct`，不要写死 15。**
+2. 导出逻辑回归（推荐，可离线复现真实结果）：用 `npx esbuild <test.ts> --bundle --format=esm --platform=node --tsconfig=tsconfig.app.json --alias:@=./src` 打包临时脚本，在 Node 中 `import { runBuyPointTask } from '@/utils/buyPointCompute'`，喂入真实日线（腾讯 `ak.stock_zh_a_hist_tx(symbol, adjust='hfq')`），断言：`卖出收盘价 == sellPrice`、`卖出月/季RSI6 落在 0~100`、**已配对 ★5 的 `sellDate` / `sellPrice` / `returnRate` 齐全且卖出日晚于买入日**、`holdingDays == 买入日 → 卖出日` 的日历天。
+   卖出不再有收益率门槛：构造「超买时区间收益率仅 10%」的合成数据，应**立即卖出**（回归用例 K1~K4 已覆盖）。
 3. 浏览器实测：切到对应 Tab（个股/指数/港股在「自选/分组」，基金在「自选基金」，大宗商品在页面顶部），确认按钮组渲染出**四行**（前三并排 + 第四整行「最低 MACD 柱下一周期月K标记」）、`itemLabel` 名词正确、`priceLineName` 只影响规则文案与导出列名、基金仅 3 条 RSI 规则文案（无周 RSI6 条）；勾选后点导出，用 `openpyxl` 或直接解压 `.xlsx` 检查文件名前缀、列名顺序与底部 6 行汇总（平均值 / 中位数 / 样本方差 / 样本标准差 / 总体方差 / 总体标准差）。
 4. RSI6 口径自测（验证消除未来函数）：喂入真实日线后，把数据**截断到某月末最后一个交易日**、重算周/月/季序列取末值作为 oracle，断言与 `calculateAsOfPeriodRSI6` / `calculateQuarterlyRSI6` 的同日值**逐点相等**；再把 `dailyData` **倒序 / 乱序**传入，断言按日期对齐的结果与升序**完全一致**（检验二分定位不依赖输入顺序）。
 5. 时间窗口实测：工作日点「计算推荐买点」应弹「非周末时间」确认框，取消则不动、确认则开始计算；非月底点三个导出应弹「非月底时间」确认框；周末 / 每月最后 3 个自然日则直接执行。可临时改系统日期或用 `moment` 注入验证边界（29/30/31、28/29/30、26/27/28）。
@@ -454,9 +450,9 @@ description: 维护各行情页（A股/港股个股与指数、大宗商品、�
 9. 周/月单周期 as-of 滚动窗口自测：对 `analyzeSinglePeriodPercentile` 的每笔买入/卖出，按成交日构造「当期及之前、近 `RSI_ASOF_WINDOW_MONTHS` 个月」的 RSI 切片并用 `roundPercentile` 重算阈值，断言买入 RSI ≤ 当期买入阈值、卖出 RSI ≥ 当期卖出阈值；注意周线按**日期**回推 120 个月（约 520 条周样本），月线约 120 条，不要按固定条数切。另断言：有效样本 < `SINGLE_PERIOD_MIN_SAMPLE_COUNT` 时 `trades` 为空；最新 `threshold` 为**最新窗口快照**（历史超 120 个月时 ≠ 全历史分位）；序列截断到中期日期重算，已完成交易的买入日/卖出日/收益率完全不变。
 10. as-of 窗口可配置性自测：临时把 `appConfig.rsi.asOfWindowMonths` 改为 60 与 240，断言同一标的的买点数量/日期随窗口变化，且窗口越小越贴近近期样本；恢复默认 120 后再跑一次，确认结果与改动前一致（确定性、无随机性）。
 11. 自动化回归：`cd Front-End && npm test`（根目录 `yarn test` 等价），执行 `Front-End/test/*.test.ts`：
-    - `asof-rolling.test.ts`：滚动窗口 / RSI6 数学 / 消除未来函数 / 月季共振 as-of / 单周期 as-of / 回撤口径 / 同一周期多笔 ★5 买入共享卖出且按各笔买入价独立计算（D7）。
+    - `asof-rolling.test.ts`：滚动窗口 / RSI6 数学 / 消除未来函数 / 月季共振 as-of / 单周期 as-of / 回撤口径 / 同一周期多笔 ★5 买入共享卖出且按各笔买入价独立计算（D7）/ 卖出星级 1/3/5 标注（D6、D7）。
     - `stockUtils-extra.test.ts`：通用工具函数、YYYYMMDD 日期兼容回归（单周期与月&季 ★5 均能正常配对卖出、`holdingDays` 非 NaN）。
-    - `buyPointCompute.test.ts`：个股/指数/大宗商品日线路径与基金累计收益率路径、★5「双超买 + 区间收益率门槛」卖出条件（每个周期首笔买入 ≥15%、后续买入可低于门槛）、回撤派生字段、确定性。
+    - `buyPointCompute.test.ts`：个股/指数/大宗商品日线路径与基金累计收益率路径、★5「双超买即卖出（无收益率门槛）」、已配对字段完整、回撤派生字段、确定性。
     - `buySellReportExport.test.ts`：买入&卖出报告 / 买入计划列构建与 ★5 配对筛选（同一卖出日的多笔 ★5 买入全部保留，A6/A7）、推荐买点 13 列（含回撤明细、不含当前价格/持有天数/收益/年化）、单元格对齐、排序/多买点去重边界、汇总排除列与数值统计、缺失值。
     - `macdBarMarkerExport.test.ts`：MACD 月K标记列构建（收盘价/累计收益率两种口径，22 列）、月度标记计算、MACD 预热门槛、负值柱数拆分、下一周期买入、持有至今收益、MFE、最大回撤、回本/修复天数、Calmar（区间收益 / 回撤）。
     通过标准：每个文件输出 `汇总：通过 N / 失败 0`，`npm test` 退出码为 0。

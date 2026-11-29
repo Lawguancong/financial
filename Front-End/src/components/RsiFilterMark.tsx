@@ -16,16 +16,39 @@ const {
   warmup: rsiWarmup,
   asOfWindowMonths: RSI_ASOF_WINDOW_MONTHS,
   minSampleCount: MQ_MIN_SAMPLE_MONTHS,
-  sellMinReturnPct: MQ_SELL_MIN_RETURN_PCT,
   monthlyQuarterly: {
     levelRules: MQ_LEVEL_RULES,
-    monthlySellPercentile: MONTHLY_RSI_SELL_PERCENTILE,
-    quarterlySellPercentile: QUARTERLY_RSI_SELL_PERCENTILE,
+    sellLevelRules: MQ_SELL_LEVEL_RULES,
   },
   singlePeriod: { weekly: WEEKLY_RSI_CONFIG, monthly: MONTHLY_RSI_CONFIG },
 } = appConfig.rsi;
-const SINGLE_PERIOD_SELL_MIN_RETURN_PCT = appConfig.rsi.sellMinReturnPct;
 const SINGLE_PERIOD_MIN_SAMPLE_COUNT = appConfig.rsi.minSampleCount;
+/** 星级分位文案：月/季分位相同时展示一个值，不同时展示「月x/季y」 */
+const formatLevelPercentile = (rule: { monthlyPercentile: number; quarterlyPercentile: number }): string =>
+  rule.monthlyPercentile === rule.quarterlyPercentile
+    ? `${rule.monthlyPercentile}%`
+    : `月${rule.monthlyPercentile}%/季${rule.quarterlyPercentile}%`;
+const buyLevelText = (level: number): string => {
+  const rule = MQ_LEVEL_RULES.find(item => item.level === level);
+  return rule ? formatLevelPercentile(rule) : '';
+};
+const sellLevelText = (level: number): string => {
+  const rule = MQ_SELL_LEVEL_RULES.find(item => item.level === level);
+  return rule ? formatLevelPercentile(rule) : '';
+};
+/**
+ * 卖出星级标记样式（蓝色三档）：★5 深蓝 + 外发光、★3 中蓝、★1 浅蓝。
+ * 仅用于图表标注着色，不改变卖出触发与交易口径。
+ */
+const SELL_LEVEL_STYLES: Record<
+  number,
+  { fill: string; fontSize: number; stroke: string; lineWidth: number; shadowColor: string; shadowBlur: number }
+> = {
+  5: { fill: '#0958d9', fontSize: 16, stroke: '#ffffff', lineWidth: 1.5, shadowColor: 'rgba(9, 88, 217, 0.65)', shadowBlur: 8 },
+  3: { fill: '#1677ff', fontSize: 13, stroke: '#ffffff', lineWidth: 1.2, shadowColor: 'rgba(22, 119, 255, 0.6)', shadowBlur: 6 },
+  1: { fill: '#69b1ff', fontSize: 11, stroke: '#ffffff', lineWidth: 1, shadowColor: 'rgba(105, 177, 255, 0.55)', shadowBlur: 4 },
+};
+const resolveSellStyle = (level?: number) => SELL_LEVEL_STYLES[level ?? 1] ?? SELL_LEVEL_STYLES[1];
 const WEEKLY_RSI_BUY_PERCENTILE = WEEKLY_RSI_CONFIG.buyPercentile;
 const WEEKLY_RSI_SELL_PERCENTILE = WEEKLY_RSI_CONFIG.sellPercentile;
 const MONTHLY_RSI_PCT_BUY_PERCENTILE = MONTHLY_RSI_CONFIG.buyPercentile;
@@ -240,8 +263,8 @@ const rsiPeriods: RsiPeriodMeta[] = [
   { periodKey: 'quarterly', fieldKey: '__quarterly__RSI6__', label: '季RSI6', color: '#7014faff' },
 ];
 
-// RSI 预热（rsiWarmup）、月&季共振分级（MQ_LEVEL_RULES）、月/季卖出分位
-// （MONTHLY_RSI_SELL_PERCENTILE / QUARTERLY_RSI_SELL_PERCENTILE）、周/月单周期买入卖出分位、
+// RSI 预热（rsiWarmup）、月&季共振买入分级（MQ_LEVEL_RULES）、月/季卖出星级
+// （MQ_SELL_LEVEL_RULES：★1 为触发档、★3/★5 仅标注卖出强度）、周/月单周期买入卖出分位、
 // 分位值（roundPercentile）等策略常量与工具统一从 stockUtils 引入，避免多处重复定义。
 
 // 周/月/季 RSI6 主题色（与 rsiPeriods 中对应周期颜色一致，用于百分位阈值文本与图表参考线着色）
@@ -1231,22 +1254,23 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
           },
         },
       ];
-      // 卖出点标注（蓝色●）：同一卖出日期只标一次（多笔买入共享同一卖出）
+      // 卖出点标注（蓝色三档）：★5 深蓝+外发光、★3 中蓝、★1 浅蓝；同一卖出日期只标一次
       if (point.sellDate && point.sellPrice != null && !markedSellDates.has(point.sellDate)) {
         markedSellDates.add(point.sellDate);
+        const sellStyle = resolveSellStyle(point.sellLevel);
         annos.push({
           type: 'text' as const,
           data: [new Date(point.sellDate), point.sellPrice],
           style: {
             text: '●',
-            fontSize: 14,
+            fontSize: sellStyle.fontSize,
             textAlign: 'center',
             textBaseline: 'middle',
-            fill: 'rgba(3, 96, 255, 1)',
-            stroke: '#ffffff',
-            lineWidth: 2.5,
-            shadowColor: 'rgba(3, 96, 255, 0.7)',
-            shadowBlur: 8,
+            fill: sellStyle.fill,
+            stroke: sellStyle.stroke,
+            lineWidth: sellStyle.lineWidth,
+            shadowColor: sellStyle.shadowColor,
+            shadowBlur: sellStyle.shadowBlur,
           },
         });
       }
@@ -2080,23 +2104,11 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               上文只展示分位秩，历史各月按各自的滚动阈值判定；图中月/季水平虚线仅表示最新月的 ★1 阈值。
             </div>
             <div style={{ marginTop: 4 }}>
-              卖出规则：月RSI6{' '}
-              <span style={{ color: monthlyRsiColor, fontWeight: 600 }}>
-                ≥ {MONTHLY_RSI_SELL_PERCENTILE}% 分位
-              </span>
-              且 季RSI6{' '}
-              <span style={{ color: quarterlyRsiColor, fontWeight: 600 }}>
-                ≥ {QUARTERLY_RSI_SELL_PERCENTILE}% 分位
-              </span>
-              （均按截至当月、近 {RSI_ASOF_WINDOW_YEARS} 年的滚动分位）、
-              且区间收益率达门槛（卖出价 vs 买入价{' '}
-              <span style={{ fontWeight: 600 }}>≥ {MQ_SELL_MIN_RETURN_PCT}%</span>）时视为可卖出点；
+              卖出规则：月RSI6 与 季RSI6 同时 ≥ 卖出分位时触发
+              （★1 ≥{sellLevelText(1)}、★3 ≥{sellLevelText(3)}、★5 ≥{sellLevelText(5)}，
+              均按截至当月、近 {RSI_ASOF_WINDOW_YEARS} 年的滚动分位）；
               <span style={{ color: '#595959' }}>
-                收益率未达门槛不卖出、继续持有，
-                等待下一次同时满足「RSI 超买 + 收益率门槛」的信号（阈值可配置）。
-              </span>
-              <span style={{ color: '#595959' }}>
-                触发卖出信号后按信号日收盘价一次性卖出；持有天数按卖出信号日计算。
+                ★1 为卖出触发档，★3/★5 仅标注卖出强度（颜色越深星级越高）；触发后按信号日收盘价一次性卖出。
               </span>
               <span style={{ color: '#595959' }}>
                 ★5 按持仓周期配对：首笔 ★5 买入建仓，卖出前出现的后续 ★5 买入也共用同一卖出信号
@@ -2135,12 +2147,24 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
             background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, fontSize: 12, color: '#595959' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', rowGap: 4, marginBottom: 8, fontSize: 12, color: '#595959' }}>
             <span>
-              <span style={{ color: '#00a800', fontWeight: 700 }}>●</span> 买点（月+季RSI6 共振超卖）
+              <span style={{ color: '#7ed957', fontWeight: 700 }}>●</span> ★1 买点（≤{buyLevelText(1)}）
             </span>
             <span>
-              <span style={{ color: 'rgba(3, 96, 255, 1)', fontWeight: 700 }}>●</span> 卖出点（月+季RSI6 共振超买）
+              <span style={{ color: '#3cbc3c', fontWeight: 700 }}>●</span> ★3 买点（≤{buyLevelText(3)}）
+            </span>
+            <span>
+              <span style={{ color: '#00a800', fontWeight: 700 }}>●</span> ★5 买点（≤{buyLevelText(5)}）
+            </span>
+            <span>
+              <span style={{ color: '#69b1ff', fontWeight: 700 }}>●</span> ★1 卖出（≥{sellLevelText(1)}）
+            </span>
+            <span>
+              <span style={{ color: '#1677ff', fontWeight: 700 }}>●</span> ★3 卖出（≥{sellLevelText(3)}）
+            </span>
+            <span>
+              <span style={{ color: '#0958d9', fontWeight: 700 }}>●</span> ★5 卖出（≥{sellLevelText(5)}）
             </span>
             <span>
               <span style={{ color: monthlyRsiColor, fontWeight: 700 }}>━</span> 月RSI6
@@ -2237,11 +2261,9 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
             <span style={{ color: monthlyRsiColor, fontWeight: 600 }}>
               ≥ {MONTHLY_RSI_PCT_SELL_PERCENTILE}% 分位
             </span>
-            （截至当月、近 {RSI_ASOF_WINDOW_YEARS} 年滚动）且相对
-            <span style={{ color: '#595959' }}>第一次买入价</span>的区间收益率达门槛（
-            <span style={{ fontWeight: 600 }}>≥ {SINGLE_PERIOD_SELL_MIN_RETURN_PCT}%</span>）时卖出，
+            （截至当月、近 {RSI_ASOF_WINDOW_YEARS} 年滚动）时卖出，
             <span style={{ color: '#595959' }}>持有天数与收益率仅按「卖出 − 第一次买入」配对计算，加仓行不展示收益；卖出必有对应的在先买入</span>
-            ；超买但收益率未达门槛时不卖出，继续持有等待下一次满足「RSI 超买 + 收益率门槛」的信号（阈值可配置）；末尾未卖出记为“持仓中”。
+            ；未触及卖出分位则继续持有等待后续信号；末尾未卖出记为“持仓中”。
             <div style={{ color: '#595959' }}>
               as-of 口径：每一期只用当期及之前、近{' '}
               <span style={{ fontWeight: 600 }}>{RSI_ASOF_WINDOW_MONTHS} 个月</span>（约 {RSI_ASOF_WINDOW_YEARS} 年，可配置）的月RSI6 样本滚动计算分位阈值；
@@ -2327,11 +2349,9 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               <span style={{ color: weeklyRsiColor, fontWeight: 600 }}>
                 ≥ {WEEKLY_RSI_SELL_PERCENTILE}% 分位
               </span>
-              （截至当周、近 {RSI_ASOF_WINDOW_YEARS} 年滚动）且相对
-              <span style={{ color: '#595959' }}>第一次买入价</span>的区间收益率达门槛（
-              <span style={{ fontWeight: 600 }}>≥ {SINGLE_PERIOD_SELL_MIN_RETURN_PCT}%</span>）时卖出，
+              （截至当周、近 {RSI_ASOF_WINDOW_YEARS} 年滚动）时卖出，
               <span style={{ color: '#595959' }}>持有天数与收益率仅按「卖出 − 第一次买入」配对计算，加仓行不展示收益；卖出必有对应的在先买入</span>
-              ；超买但收益率未达门槛时不卖出，继续持有等待下一次满足「RSI 超买 + 收益率门槛」的信号（阈值可配置）；末尾未卖出记为“持仓中”。
+              ；未触及卖出分位则继续持有等待后续信号；末尾未卖出记为“持仓中”。
               <div style={{ color: '#595959' }}>
                 as-of 口径：每一期只用当期及之前、近{' '}
                 <span style={{ fontWeight: 600 }}>{RSI_ASOF_WINDOW_MONTHS} 个月</span>（约 {RSI_ASOF_WINDOW_YEARS} 年，可配置）的周RSI6 样本滚动计算分位阈值；

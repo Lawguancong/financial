@@ -21,6 +21,7 @@ import {
 import type { BuySellReportItem } from '@/utils/buySellReportExport';
 import { exportMacdBarMarker } from '@/utils/macdBarMarkerExport';
 import { BuyPointActionGroup } from '@/components/BuyPointActionGroup';
+import { appConfig } from '@/config/appConfig';
 
 const { Search } = Input;
 
@@ -62,8 +63,9 @@ interface CustomTab {
   label: string;
 }
 
-const CUSTOM_TABS_STORAGE_KEY = 'OutTrading-customTabs';
-const CUSTOM_STOCKS_STORAGE_KEY = 'OutTrading-customStocks';
+const SELECTED_STOCKS_STORAGE_KEY = appConfig.favoriteGroups.aStock.selectedStorageKey;
+const CUSTOM_TABS_STORAGE_KEY = appConfig.favoriteGroups.aStock.customTabsStorageKey;
+const CUSTOM_STOCKS_STORAGE_KEY = appConfig.favoriteGroups.aStock.customItemsStorageKey;
 
 const numberSorter = (key: keyof StockData) => (a: StockData, b: StockData) => {
   const aValue = a[key] || 0;
@@ -170,7 +172,7 @@ const OutTrading: React.FC = () => {
   // 从 localStorage 加载自选股票
   useEffect(() => {
     try {
-      const savedStocks = localStorage.getItem('OutTrading-selectedStocks');
+      const savedStocks = localStorage.getItem(SELECTED_STOCKS_STORAGE_KEY);
       if (savedStocks) {
         setSelectedStocks(JSON.parse(savedStocks));
       }
@@ -452,7 +454,7 @@ const OutTrading: React.FC = () => {
 
   // 同步自选股票到 localStorage
   const saveSelectedStocks = (stocks: StockData[]) => {
-    localStorage.setItem('OutTrading-selectedStocks', JSON.stringify(stocks));
+    localStorage.setItem(SELECTED_STOCKS_STORAGE_KEY, JSON.stringify(stocks));
   };
 
   // 取个股日K「日期 + 收盘」序列（买点计算与 MACD 月K标记导出共用）
@@ -525,6 +527,7 @@ const OutTrading: React.FC = () => {
       items: exportItems,
       itemLabel: '股票',
       filePrefix: 'A股个股',
+      tabName: getGroupLabel(groupKey),
     });
   };
 
@@ -532,7 +535,7 @@ const OutTrading: React.FC = () => {
    * 导出「买入&卖出报告」：对勾选股票计算「月&季 RSI6 百分位策略」，
    * 仅保留 ★5 且已完成买卖配对的信号（★1/★3 不计入），汇总后生成 Excel 下载。
    */
-  const handleExportBuySellReport = () =>
+  const handleExportBuySellReport = (groupKey: string) =>
     exportBuySellReport<StockData>({
       targets: selectedRows,
       getCode: stock => String(stock['代码']),
@@ -542,6 +545,7 @@ const OutTrading: React.FC = () => {
       emptyWarn: '请选择股票',
       itemLabel: '股票',
       filePrefix: 'A股个股',
+      tabName: getGroupLabel(groupKey),
     });
 
   /**
@@ -549,7 +553,7 @@ const OutTrading: React.FC = () => {
    * 仅保留最近一次 ★5 配对卖出之后、尚未卖出的 ★5 买入（同一只可有多条），
    * 汇总后生成 Excel 下载。
    */
-  const handleExportBuyPlan = () =>
+  const handleExportBuyPlan = (groupKey: string) =>
     exportBuyPlan<StockData>({
       targets: selectedRows,
       getCode: stock => String(stock['代码']),
@@ -559,10 +563,11 @@ const OutTrading: React.FC = () => {
       emptyWarn: '请选择股票',
       itemLabel: '股票',
       filePrefix: 'A股个股',
+      tabName: getGroupLabel(groupKey),
     });
 
   /** 导出「最低 MACD 柱下一周期月K标记」：月K标记 + 持有/回撤指标 */
-  const handleExportMacdBarMarker = () =>
+  const handleExportMacdBarMarker = (groupKey: string) =>
     exportMacdBarMarker<StockData>({
       targets: selectedRows,
       getCode: stock => String(stock['代码']),
@@ -572,6 +577,7 @@ const OutTrading: React.FC = () => {
       emptyWarn: '请选择股票',
       itemLabel: '股票',
       filePrefix: 'A股个股',
+      tabName: getGroupLabel(groupKey),
     });
 
   // 判断股票是否已在某分组内
@@ -987,9 +993,9 @@ const OutTrading: React.FC = () => {
     <>
       <BuyPointActionGroup
         onCalculate={() => handleCalculateRecommendation(groupKey)}
-        onExportReport={handleExportBuySellReport}
-        onExportPlan={handleExportBuyPlan}
-        onExportMacdBarMarker={handleExportMacdBarMarker}
+        onExportReport={() => handleExportBuySellReport(groupKey)}
+        onExportPlan={() => handleExportBuyPlan(groupKey)}
+        onExportMacdBarMarker={() => handleExportMacdBarMarker(groupKey)}
         itemLabel="股票"
       />
       <Table

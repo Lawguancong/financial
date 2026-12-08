@@ -1,6 +1,6 @@
 ---
 name: "financial-feature"
-description: "按项目约定新增金融数据功能页（前端菜单/路由/页面/图表/表格 + 可选后端接口）。当用户要求新增金融数据页面、新增股票/基金/宏观等功能、添加 AKShare 数据展示页时调用。"
+description: "按项目约定新增金融数据功能页（前端菜单/路由/页面/图表/表格 + 可选后端接口）。当用户要求新增金融数据页面、新增股票/基金/宏观等功能、添加 AKShare 数据展示页，或在详情页接入列表页自选/自定义分组操作（加入自选、加入分组、移出分组）时调用。"
 ---
 
 # 新增金融数据功能页
@@ -421,6 +421,17 @@ const response = await apiClient.get<T>(url);
 - 详情/日线取数必须按 `数据源` 分流：中证行（含「中证+新浪」）走 `stock_zh_index_hist_csindex`（6 位代码，配合 `cleanCsindexHistory`）；`数据源 === '新浪'` 走 `stock_zh_index_daily`（必须带 `sh/sz` 前缀），返回 `date/close` 统一用 `stockUtils.normalizeSinaIndexDailyRows` 归一化为 `日期/收盘`（ISO 日期转 `YYYY-MM-DD`、过滤非正收盘）。详情页通过 `source=sina&name=...` 参数切换；`name` 由 `URLSearchParams.get` 自动解码，禁止再调用 `decodeURIComponent`（名称含 `%` 会抛 URIError）。
 - 自选/自定义分组刷新按「完整代码优先、去前缀同码回退」匹配，并保留 4 个买点字段。
 - 展示说明：`index/index.tsx` 顶部 `DATA_SOURCE_STYLES` 定义三种数据源配色（中证灰 / 中证+新浪金 / 新浪橙），「全部」Tab 用浅蓝信息条 + 彩色标签解释含义，表格「数据源」列复用同一套标签样式。
+
+### 详情页「加入自选 / 加入分组 / 移出分组」
+
+详情页首屏标题栏提供与列表页联动的自选/分组操作，直接复用列表页 localStorage，不另建存储：
+
+- **组件**：`Front-End/src/components/DetailFavoriteActions.tsx`（通用）。入参 `config` 取 `appConfig.favoriteGroups.<品类>`；`itemId` / `itemName` 来自 URL 参数或详情接口（基金名称需等 `fund_individual_basic_info_xq` 返回后再传入）。
+- **存储配置集中**：`appConfig.favoriteGroups` 统一定义每个品类的 `selectedStorageKey` / `customTabsStorageKey` / `customItemsStorageKey` / `idField` / `nameField` / `itemLabel`；对应列表页也引用同一配置，禁止在页面里重写字面量 storage key。
+- **纯逻辑**：`Front-End/src/utils/favoriteGroups.ts` 负责解析、成员判断、不可变增删、新建分组名称校验；Node 测试见 `Front-End/test/favoriteGroups.test.ts`。
+- **交互**：`加入自选`/`取消自选` 切换自选状态；`加入分组` 菜单列出尚未加入的自定义分组，并提供「新建分组」（创建后自动加入当前标的）；`移出分组` 只解除当前标的与分组的归属关系，**不删除分组本身**。自选与自定义分组都按「代码」等标识字段去重。
+- **写入字段**：详情页只写入标识/名称（A 股新浪指数额外写 `数据源: '新浪'`），行情字段由列表页刷新行情时按代码合并补齐；不覆盖分组内已有的买点字段。
+- **接入页面**：A 股个股详情、A 股指数详情、港股个股详情、港股指数详情、外盘期货详情、开放式基金详情（仅自选）。全球指数与大宗商品列表页本身没有自选/分组，因此这两个详情页不接入。
 
 ## 注意事项
 

@@ -13,11 +13,15 @@ import {
 } from '@/utils/buySellReportExport';
 import type { BuySellReportItem } from '@/utils/buySellReportExport';
 import { exportMacdBarMarker } from '@/utils/macdBarMarkerExport';
+import { appConfig } from '@/config/appConfig';
 import OpenFundPanel from './components/OpenFundPanel';
 import IndexFundPanel from './components/IndexFundPanel';
 import ExchangeFundPanel from './components/ExchangeFundPanel';
 
 const { TabPane } = Tabs;
+
+/** 自选基金 localStorage 键（与详情页「加入自选」共用） */
+const SELECTED_FUNDS_STORAGE_KEY = appConfig.favoriteGroups.fund.selectedStorageKey;
 
 interface FundData {
   [key: string]: string | number;
@@ -35,7 +39,7 @@ const FundOpen: React.FC = () => {
   // 自选基金操作
   const loadSelectedFunds = () => {
     try {
-      const savedFunds = localStorage.getItem('selectedFunds');
+      const savedFunds = localStorage.getItem(SELECTED_FUNDS_STORAGE_KEY);
       if (savedFunds) setSelectedFunds(JSON.parse(savedFunds));
     } catch (error) {
       console.log('加载自选基金失败:', error);
@@ -44,7 +48,7 @@ const FundOpen: React.FC = () => {
 
   const saveSelectedFunds = (funds: FundData[]) => {
     try {
-      localStorage.setItem('selectedFunds', JSON.stringify(funds));
+      localStorage.setItem(SELECTED_FUNDS_STORAGE_KEY, JSON.stringify(funds));
     } catch (error) {
       console.log('保存自选基金失败:', error);
     }
@@ -115,6 +119,7 @@ const FundOpen: React.FC = () => {
         items: exportItems,
         itemLabel: '基金',
         filePrefix: '开放式基金',
+        tabName: '自选基金',
       });
     } finally {
       setCalculating(false);
@@ -132,6 +137,7 @@ const FundOpen: React.FC = () => {
       emptyWarn: '请先勾选需要导出的基金',
       itemLabel: '基金',
       filePrefix: '开放式基金',
+      tabName: '自选基金',
     });
 
   /** 导出「买入计划」：仅导出尚未卖出的 ★5 买入信号 */
@@ -145,6 +151,7 @@ const FundOpen: React.FC = () => {
       emptyWarn: '请先勾选需要导出的基金',
       itemLabel: '基金',
       filePrefix: '开放式基金',
+      tabName: '自选基金',
     });
 
   /** 导出「最低 MACD 柱下一周期月K标记」：月K标记 + 持有/回撤指标（累计收益率口径） */
@@ -162,6 +169,7 @@ const FundOpen: React.FC = () => {
       emptyWarn: '请先勾选需要导出的基金',
       itemLabel: '基金',
       filePrefix: '开放式基金',
+      tabName: '自选基金',
     });
 
   useEffect(() => { loadSelectedFunds(); }, []);

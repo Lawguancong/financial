@@ -12,7 +12,7 @@
  *   D. 月&季共振 as-of（9）— 原有不变性 + 确定性 + 卖出三重条件
  *   E. 单周期 as-of（8）— 原有不变性 + 确定性
  *   F. 收益率口径（4）— 年化公式 + price vs cumulativeReturn + 负收益
- *   G. 分批卖出边界（5）— 无后续数据 + 非交易日顺延 + 严格递增 + 间隔兜底
+ *   G. 季度键（4）— getQuarterKey 边界
  */
 
 import moment from 'moment';
@@ -28,7 +28,6 @@ import {
   calculateRSI,
   calculateMonthlyRSI6,
   aggregateKLineByPeriod,
-  buildSellTranches,
   getQuarterKey,
   roundPercentile,
 } from '../src/utils/stockUtils';
@@ -403,7 +402,6 @@ const quarterlyRSI6 = calculateQuarterlyRSI6(synthetic);
 const fullResult = analyzeMonthlyQuarterlyPercentile({
   monthlyRSI6Data: monthlyRSI6,
   quarterlyRSI6Data: quarterlyRSI6,
-  priceSeries: synthetic,
   closeValueType: 'price',
 })!;
 
@@ -415,7 +413,6 @@ assert(fullResult.buyPoints.length > 0,
   const fullResult2 = analyzeMonthlyQuarterlyPercentile({
     monthlyRSI6Data: monthlyRSI6,
     quarterlyRSI6Data: quarterlyRSI6,
-    priceSeries: synthetic,
     closeValueType: 'price',
   })!;
   eq(fullResult.buyPoints.length, fullResult2.buyPoints.length, 'D1 重算买点数量完全一致');
@@ -431,16 +428,16 @@ assert(fullResult.buyPoints.length > 0,
 }
 
 {
-  // D2 卖出三重条件：已配对 ★5 均满足
+  // D2 卖出字段：已配对 ★5 卖点必须写入卖出日/卖出价/收益率，且卖出日晚于买入日
+  // （卖出已不再要求收益率门槛，因此这里不再断言首笔收益 ≥ 15%）
   const sold = fullResult.buyPoints.filter(p => p.level === 5 && p.sellDate);
-  let holdOk = true;
-  let annualOk = true;
+  let allOk = true;
   for (const p of sold) {
-    if ((p.holdingDays ?? 0) < 365) holdOk = false;
-    if ((p.annualizedReturn ?? 0) < 15) annualOk = false;
+    if (p.returnRate == null || p.sellPrice == null) { allOk = false; break; }
+    if (moment(String(p.sellDate)).valueOf() < moment(p.日期).valueOf()) { allOk = false; break; }
+    if (p.sellLevel == null || ![1, 3, 5].includes(p.sellLevel)) { allOk = false; break; }
   }
-  assert(sold.length === 0 || holdOk, `D2a 已配对 ★5 持有天数 >= 365（共 ${sold.length} 笔）`);
-  assert(sold.length === 0 || annualOk, `D2b 已配对 ★5 年化收益率 >= 15%（共 ${sold.length} 笔）`);
+  assert(sold.length === 0 || allOk, `D2 已配对 ★5 卖出字段完整且卖出星级为 1/3/5（共 ${sold.length} 笔）`);
 }
 
 {
@@ -454,7 +451,6 @@ assert(fullResult.buyPoints.length > 0,
   const cutResult = analyzeMonthlyQuarterlyPercentile({
     monthlyRSI6Data: cutMonthly,
     quarterlyRSI6Data: cutQuarterly,
-    priceSeries: synthetic,
     closeValueType: 'price',
   });
 
@@ -494,10 +490,12 @@ assert(fullResult.buyPoints.length > 0,
   // D5 thresholds 是快照：最新月窗口
   assert(fullResult.thresholds != null && fullResult.sellThresholds != null,
     'D5 返回了最新月的 thresholds / sellThresholds 快照');
+  assert(fullResult.sellLevelThresholds != null && fullResult.sellLevelThresholds[1] != null,
+    'D5 返回了卖出星级阈值快照（★1 触发档）');
 }
 
 {
-  // D6 构造序列：★5 买入 → 满 365 天后月/季双超买且年化 ≥15% → 配对卖出（非真空断言）
+  // D6 构造序列：★5 买入 → 月/季双超买 → 配对卖出（非真空断言；卖出已不要求收益率门槛）
   const months: string[] = [];
   const base = moment('2000-01-01');
   for (let i = 0; i < 80; i += 1) months.push(base.clone().add(i, 'months').format('YYYY-MM-DD'));
@@ -505,7 +503,7 @@ assert(fullResult.buyPoints.length > 0,
   const sellIdx = 79;
   const series = months.map((date, i) => ({
     日期: date,
-    // 价格在卖出信号月才跳到 120，之前保持 100：避免未满 365 天时因收益率提前卖出
+    // 买入价 100、卖出价 120，用于断言收益率按「卖出 vs 买入」计算
     收盘: i === sellIdx ? 120 : 100,
     // 买入前缓升（不触发低分位），买入月给极低值产生 ★5，卖出月给超买值
     __RSI6__: i < buyIdx ? 50 + i * 0.1 : i === buyIdx ? 20 : i === sellIdx ? 100 : 50,
@@ -513,15 +511,55 @@ assert(fullResult.buyPoints.length > 0,
   const crafted = analyzeMonthlyQuarterlyPercentile({
     monthlyRSI6Data: series,
     quarterlyRSI6Data: series,
-    priceSeries: series,
   });
   const fiveStar = crafted?.buyPoints.find(p => p.日期 === months[buyIdx]);
   eq(fiveStar?.level, 5, 'D6 构造序列在低分位月产生 ★5 买点');
-  eq(fiveStar?.sellDate, months[sellIdx], 'D6 满 365 天且月/季双超买 + 年化达标 → 配对卖出');
-  assert((fiveStar?.holdingDays ?? 0) >= 365, `D6 卖出持有天数 >= 365（实际 ${fiveStar?.holdingDays}）`);
-  assert((fiveStar?.annualizedReturn ?? 0) >= 15, `D6 卖出年化收益率 >= 15%（实际 ${fiveStar?.annualizedReturn}）`);
-  eq(fiveStar?.sellTranches?.length, 4, 'D6 分批卖出默认 4 批');
-  eq(fiveStar?.sellTranches?.[0]?.executed, true, 'D6 第 1 批已执行');
+  eq(fiveStar?.sellDate, months[sellIdx], 'D6 月/季双超买 → 配对卖出');
+  eq(fiveStar?.sellLevel, 5, 'D6 卖出月 RSI=100 → 卖出星级 ★5');
+  assert((fiveStar?.holdingDays ?? 0) > 0, `D6 卖出持有天数按信号日计算（实际 ${fiveStar?.holdingDays}）`);
+  approx(fiveStar?.returnRate ?? -1, 20, 'D6 卖出收益率 = 120/100-1', 0.01);
+}
+
+{
+  // D7 同一持仓周期内出现后续 ★5 买入：共用同一个卖出信号，但按各自买入价独立重算
+  const months: string[] = [];
+  const base = moment('2000-01-01');
+  for (let i = 0; i < 80; i += 1) months.push(base.clone().add(i, 'months').format('YYYY-MM-DD'));
+  const firstBuyIdx = 66;
+  const secondBuyIdx = 72;
+  const sellIdx = 79;
+  const series = months.map((date, i) => ({
+    日期: date,
+    // 首次买入 100、第二次买入 120、卖出 150
+    收盘: i < secondBuyIdx ? 100 : i < sellIdx ? 120 : 150,
+    __RSI6__:
+      i === firstBuyIdx || i === secondBuyIdx
+        ? 20
+        : i === sellIdx
+          ? 100
+          : i < firstBuyIdx
+            ? 50 + i * 0.1
+            : 50,
+  }));
+  const crafted = analyzeMonthlyQuarterlyPercentile({
+    monthlyRSI6Data: series,
+    quarterlyRSI6Data: series,
+  });
+  const firstBuy = crafted?.buyPoints.find(p => p.日期 === months[firstBuyIdx]);
+  const secondBuy = crafted?.buyPoints.find(p => p.日期 === months[secondBuyIdx]);
+
+  eq(firstBuy?.level, 5, 'D7a 首笔 ★5 买入成立');
+  eq(secondBuy?.level, 5, 'D7b 持仓期间第二笔 ★5 买入成立（不重复建仓，但记入周期）');
+  eq(firstBuy?.sellDate, months[sellIdx], 'D7c 首笔买入配对卖出');
+  eq(secondBuy?.sellDate, months[sellIdx], 'D7d 第二笔买入共用同一个卖出信号');
+  eq(firstBuy?.sellLevel, 5, 'D7c2 首笔卖出星级 ★5（卖出月 RSI=100）');
+  eq(secondBuy?.sellLevel, 5, 'D7d2 第二笔卖出星级 ★5（共用同一卖出信号）');
+  approx(firstBuy?.returnRate ?? -1, 50, 'D7e 首笔买入收益率 = 150/100-1', 0.01);
+  approx(secondBuy?.returnRate ?? -1, 25, 'D7f 第二笔买入收益率 = 150/120-1', 0.01);
+  assert(
+    (firstBuy?.holdingDays ?? 0) > (secondBuy?.holdingDays ?? 0),
+    `D7g 持有天数按各自买入日起算（${firstBuy?.holdingDays} > ${secondBuy?.holdingDays}）`,
+  );
 }
 
 // ============================================================
@@ -556,17 +594,14 @@ assert(singleResult.trades.length > 0, `E 至少有 ${singleResult.trades.length
 }
 
 {
+  // E2 已平仓交易字段完整，且卖出日晚于买入日（卖出已不再要求收益率门槛）
   const closed = singleResult.trades.filter(t => t.status === '已平仓');
-  const minDays = appConfig.rsi.annualizeMinHoldingDays;
   let allOk = true;
   for (const t of closed) {
-    const days = t.holdingDays ?? 0;
-    const rate = t.returnRate ?? 0;
-    const annualized = t.annualizedReturn;
-    const ok = days >= minDays ? (annualized ?? 0) >= 15 : rate >= 15;
-    if (!ok) allOk = false;
+    if (t.sellDate == null || t.returnRate == null) { allOk = false; break; }
+    if (moment(t.sellDate).valueOf() < moment(t.buyDate).valueOf()) { allOk = false; break; }
   }
-  assert(closed.length === 0 || allOk, `E2 已平仓均满足收益率门槛（共 ${closed.length} 笔）`);
+  assert(closed.length === 0 || allOk, `E2 已平仓交易字段完整且卖出日晚于买入日（共 ${closed.length} 笔）`);
 }
 
 {
@@ -634,87 +669,15 @@ console.log('\n── F. 收益率口径 ──');
 }
 
 // ============================================================
-// G. 分批卖出边界 — 5 个
+// G. 季度键 — 4 个
 // ============================================================
-console.log('\n── G. 分批卖出边界 ──');
+console.log('\n── G. 季度键 ──');
 
 {
-  // G1 第 1 批 = 信号当日
-  const tranches = buildSellTranches({
-    buyDate: '2020-01-01', buyClose: 100,
-    signalDate: '2021-01-01', signalClose: 120,
-    priceSeries: [{ 日期: '2021-01-01', 收盘: 120 }],
-  });
-  eq(tranches.length, 4, 'G1 默认分 4 批');
-  eq(tranches[0].sellDate, '2021-01-01', 'G1 第 1 批 = 信号当日');
-  eq(tranches[0].sellPrice, 120, 'G1 第 1 批价格 = 信号日收盘价');
-  assert(tranches[0].holdingDays! >= 365, 'G1 持有天数 >= 365');
-}
-
-{
-  // G2 后续批次按 7 天间隔 + 非交易日顺延
-  const dailySeries: KLineData[] = [];
-  const base = moment('2021-01-01');
-  // 信号日 + 14 天中间跳过几个，验证顺延
-  for (let i = 0; i < 30; i += 1) {
-    // 构造稀疏：只在 0, 3, 7, 10, 14, 17, 21 日有数据
-    if ([0, 3, 7, 10, 14, 17, 21, 28].includes(i)) {
-      dailySeries.push({
-        日期: base.clone().add(i, 'days').format('YYYYMMDD'),
-        收盘: 100 + i,
-      });
-    }
-  }
-  const tranches = buildSellTranches({
-    buyDate: '2020-01-01', buyClose: 100,
-    signalDate: '2021-01-01', signalClose: 100,
-    priceSeries: dailySeries,
-  });
-  // 批次 1 = 2021-01-01（有）
-  // 批次 2 目标 = 2021-01-08（无） → 顺延到 2021-01-11
-  // 批次 3 目标 = 2021-01-15（无，且需严格晚于上一批）→ 顺延到 2021-01-18
-  // 批次 4 目标 = 2021-01-22（无，且需严格晚于上一批）→ 顺延到 2021-01-29
-  assert(tranches[1].sellDate != null, 'G2 第 2 批有卖出日（顺延）');
-  assert(tranches[2].sellDate != null, 'G2 第 3 批有卖出日（顺延）');
-  assert(tranches[3].sellDate != null, 'G2 第 4 批有卖出日（顺延）');
-  // 严格递增
-  let increasing = true;
-  for (let i = 1; i < tranches.length; i += 1) {
-    const prev = tranches[i - 1].sellDate!;
-    const cur = tranches[i].sellDate!;
-    if (cur <= prev) { increasing = false; break; }
-  }
-  assert(increasing, 'G2 各批卖出日严格递增（无重复取价）');
-}
-
-{
-  // G3 卖出信号日之后没有数据 → 后续批次 executed=false
-  const tranches = buildSellTranches({
-    buyDate: '2020-01-01', buyClose: 100,
-    signalDate: '2021-01-01', signalClose: 120,
-    priceSeries: [{ 日期: '2021-01-01', 收盘: 120 }],
-  });
-  assert(tranches[0].executed === true, 'G3 第 1 批 executed=true');
-  assert(tranches[1].executed === false, 'G3 第 2 批 executed=false（无后续数据）');
-  assert(tranches[3].executed === false, 'G3 第 4 批 executed=false');
-}
-
-{
-  // G4 买入当天卖出（holdingDays >= 1）
-  const tranches = buildSellTranches({
-    buyDate: '2021-01-01', buyClose: 100,
-    signalDate: '2021-01-02', signalClose: 110,
-    priceSeries: [{ 日期: '2021-01-02', 收盘: 110 }],
-  });
-  eq(tranches[0].holdingDays, 1, 'G4 holdingDays 至少为 1');
-}
-
-{
-  // G5 getQuarterKey 正确性
-  eq(getQuarterKey('20240115'), '2024-Q1', 'G5a 1月 → Q1');
-  eq(getQuarterKey('20240331'), '2024-Q1', 'G5b 3月 → Q1');
-  eq(getQuarterKey('20240401'), '2024-Q2', 'G5c 4月 → Q2');
-  eq(getQuarterKey('20241231'), '2024-Q4', 'G5d 12月 → Q4');
+  eq(getQuarterKey('20240115'), '2024-Q1', 'G1a 1月 → Q1');
+  eq(getQuarterKey('20240331'), '2024-Q1', 'G1b 3月 → Q1');
+  eq(getQuarterKey('20240401'), '2024-Q2', 'G1c 4月 → Q2');
+  eq(getQuarterKey('20241231'), '2024-Q4', 'G1d 12月 → Q4');
 }
 
 // ============================================================
@@ -821,6 +784,46 @@ console.log('\n── J. calculateMaxDrawdown 口径 ──');
   const record = rows[0] as unknown as Record<string, unknown>;
   assert(Number.isFinite(record[key15] as number), 'J4 percentKey 15% 分位字段有值');
   assert(Number.isFinite(record[key85] as number), 'J4 percentKey 85% 分位字段有值');
+}
+
+// ============================================================
+// K. 卖出不再受收益率门槛约束（回归：10% 收益也应卖出）
+// ============================================================
+{
+  const buildRows = (): (KLineData & { __RSI6__: number })[] => {
+    const start = moment('2010-01-31');
+    const rows: (KLineData & { __RSI6__: number })[] = [];
+    for (let i = 0; i < 68; i += 1) {
+      rows.push({
+        日期: start.clone().add(i, 'months').endOf('month').format('YYYY-MM-DD'),
+        收盘: 100,
+        __RSI6__: i % 2 === 0 ? 45 : 55,
+      });
+    }
+    // 第 67 个月（预热后第 61 个样本）首次买入：RSI=1、价格 100
+    rows[66] = { ...rows[66], 收盘: 100, __RSI6__: 1 };
+    // 下个月超买卖出：RSI=99、价格 110（区间收益 10%，低于原 15% 门槛）
+    rows[67] = { ...rows[67], 收盘: 110, __RSI6__: 99 };
+    return rows;
+  };
+
+  const single = analyzeSinglePeriodPercentile({
+    rsiData: buildRows(),
+    buyPercentile: 3,
+    sellPercentile: 90,
+  });
+  const closed = single.trades.filter(t => t.status === '已平仓');
+  eq(closed.length, 1, 'K1 单周期策略：收益 10% 时超买仍卖出（收益率门槛已移除）');
+  approx(closed[0]?.returnRate ?? -1, 10, 'K2 单周期策略卖出收益率为 10%', 0.01);
+
+  const mqRows = buildRows();
+  const mq = analyzeMonthlyQuarterlyPercentile({
+    monthlyRSI6Data: mqRows,
+    quarterlyRSI6Data: mqRows.map(row => ({ ...row })),
+  });
+  const sold = (mq?.buyPoints ?? []).filter(p => p.level === 5 && p.sellDate);
+  eq(sold.length, 1, 'K3 月&季策略：收益 10% 时双超买仍卖出（收益率门槛已移除）');
+  approx(sold[0]?.returnRate ?? -1, 10, 'K4 月&季策略卖出收益率为 10%', 0.01);
 }
 
 // ============================================================

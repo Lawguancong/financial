@@ -6,7 +6,7 @@ import type { KLineData } from '@/utils/stockUtils';
 import IndexMetrics from '@/components/IndexMetrics';
 import { appConfig } from '@/config/appConfig';
 
-// RSI·推荐级别：与 /stock/us/index 统一复用同一组件（路由层提供 Suspense 边界）
+// RSI·信号强度：与 /stock/us/index 统一复用同一组件（路由层提供 Suspense 边界）
 const RsiFilterMark = React.lazy(() => import('@/components/RsiFilterMark'));
 const MacdFilterMark = React.lazy(() => import('@/components/MacdFilterMark'));
 
@@ -17,7 +17,7 @@ interface HogSpotPriceItem {
 }
 
 /**
- * 生猪指数：复用 IndexMetrics（行情/年化收益率/回撤率/波动率）与 RsiFilterMark（RSI·推荐级别）
+ * 生猪指数：复用 IndexMetrics（行情/年化收益率/回撤率/波动率）与 RsiFilterMark（RSI·信号强度）
  * 数据来源 /api/public/index_hog_spot_price（无入参，周频），取「指数」作为收盘序列
  */
 const HogIndex: React.FC = () => {

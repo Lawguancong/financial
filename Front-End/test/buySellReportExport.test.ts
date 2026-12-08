@@ -20,11 +20,7 @@ import {
   pickOpenFiveStarBuys,
   pickPairedFiveStarBuys,
 } from '../src/utils/buySellReportExport';
-import {
-  getSellTrancheColumnTitle,
-  getSellTrancheCount,
-} from '../src/utils/stockUtils';
-import { SUMMARY_DEFS, buildSummaryRow } from '../src/utils/reportExportStyle';
+import { SUMMARY_DEFS, buildSummaryRow, buildTabNameSegment, classifyColumn } from '../src/utils/reportExportStyle';
 import type { MonthlyQuarterlyPercentileBuyPoint } from '../src/utils/stockUtils';
 import { assert, eq, summary } from './testUtils';
 
@@ -61,6 +57,18 @@ console.log('\n── A. pickPairedFiveStarBuys ──');
   eq(picked[1].日期, '2020-05-01', 'A3 保持买入顺序（第 2 条）');
   assert(picked.every(point => point.level === 5 && point.sellDate != null), 'A4 过滤后全部满足 ★5 + 已卖出');
   eq(pickPairedFiveStarBuys([]).length, 0, 'A5 空列表 → 空结果');
+}
+{
+  // 同一持仓周期内：首笔 ★5 + 卖出前的后续 ★5 共用同一个卖出日，应全部保留
+  const points = [
+    makePoint('2020-01-01', 5, '2021-01-01'),
+    makePoint('2020-06-01', 5, '2021-01-01'),
+    makePoint('2020-09-01', 5, '2021-01-01'),
+    makePoint('2021-02-01', 5),
+  ];
+  const picked = pickPairedFiveStarBuys(points);
+  eq(picked.length, 3, 'A6 同一卖出周期的多笔 ★5 买入全部保留');
+  eq(new Set(picked.map(point => point.sellDate)).size, 1, 'A7 多笔买入共用同一个卖出日');
 }
 
 // ============================================================
@@ -113,7 +121,10 @@ console.log('\n── C. buildReportColumns ──');
   // 基础列顺序保持不变（除插入点外）
   const withoutCurrent = titles.filter(title => title !== CURRENT_PRICE_TITLE);
   eq(withoutCurrent.join('|'), baseTitles.join('|'), 'C5 除「当前价格」外基础列顺序与定义完全一致');
-  assert(baseTitles.includes('平均收益率') && baseTitles.includes('年化收益率'), 'C6 基础列含收益与年化列');
+  assert(
+    baseTitles.includes('收益率') && baseTitles.includes('Calmar比率（区间收益 / 最大回撤）'),
+    'C6 基础列含收益与区间收益 Calmar 列',
+  );
   assert(baseTitles.includes('买入后最大浮盈率'), 'C7 基础列含买入后最大浮盈率');
 }
 
@@ -122,47 +133,22 @@ console.log('\n── C. buildReportColumns ──');
 // ============================================================
 console.log('\n── D. buildBuyPlanColumns ──');
 {
-  const trancheCount = getSellTrancheCount();
-  const trancheTitles = trancheCount > 1
-    ? Array.from({ length: trancheCount }, (_, index) => getSellTrancheColumnTitle(index + 1))
-    : [];
   const columns = buildBuyPlanColumns(CURRENT_PRICE_TITLE);
   const titles = columns.map(column => column.title);
 
   eq(
     columns.length,
-    BUY_SELL_REPORT_COLUMNS.length - trancheTitles.length - 1 + 1,
-    'D1 买入计划列数 = 基础列 − 分批列 − 最大浮盈列 + 当前价格列',
+    BUY_SELL_REPORT_COLUMNS.length,
+    'D1 买入计划列数 = 基础列 − 最大浮盈列 + 当前价格列',
   );
-  assert(trancheTitles.every(title => !titles.includes(title)), 'D2 不含分批卖出收益率列');
   assert(!titles.includes('买入后最大浮盈率'), 'D8 买入计划不含「买入后最大浮盈率」列');
-  assert(titles.includes('持有至今收益率'), 'D3「平均收益率」改名为「持有至今收益率」');
+  assert(titles.includes('持有至今收益率'), 'D3「收益率」改名为「持有至今收益率」');
   assert(!titles.includes('平均收益率'), 'D4 旧「平均收益率」列已移除');
-  assert(titles.includes('持有至今年化收益率'), 'D5「年化收益率」改名为「持有至今年化收益率」');
-  assert(!titles.includes('年化收益率'), 'D6 旧「年化收益率」列已移除');
+  assert(!titles.includes('年化收益率'), 'D5 已移除「年化收益率」列');
+  assert(!titles.includes('持有至今年化收益率'), 'D6 已移除「持有至今年化收益率」列');
 
   const sellQuarterlyIndex = titles.indexOf('卖出季RSI6');
   eq(titles[sellQuarterlyIndex + 1], CURRENT_PRICE_TITLE, 'D7「当前价格」插入位置与报告一致');
-}
-
-// ============================================================
-// E. 分批列标题 — 3
-// ============================================================
-console.log('\n── E. 分批列标题 ──');
-{
-  const trancheCount = getSellTrancheCount();
-  const titles = Array.from({ length: trancheCount }, (_, index) => getSellTrancheColumnTitle(index + 1));
-  eq(new Set(titles).size, trancheCount, 'E1 同一配置下分批列标题互不重复');
-  if (trancheCount > 1) {
-    assert(
-      titles.every(title => BUY_SELL_REPORT_COLUMNS.some(column => column.title === title)),
-      'E2 分批列已包含在报告基础列中',
-    );
-    eq(getSellTrancheColumnTitle(1), titles[0], 'E3 列标题生成函数可重复调用且稳定');
-  } else {
-    assert(true, 'E2 分批数为 1 时不生成分批列');
-    assert(true, 'E3 分批数为 1 时跳过标题一致性断言');
-  }
 }
 
 // ============================================================
@@ -170,7 +156,6 @@ console.log('\n── E. 分批列标题 ──');
 // ============================================================
 console.log('\n── F. buildReportCells 列/单元格对齐 ──');
 {
-  const trancheCount = getSellTrancheCount();
   const point: MonthlyQuarterlyPercentileBuyPoint = {
     日期: '2020-01-01',
     收盘: 100,
@@ -183,16 +168,6 @@ console.log('\n── F. buildReportCells 列/单元格对齐 ──');
     sellQuarterlyRsi: 90,
     holdingDays: 366,
     returnRate: 20,
-    annualizedReturn: 20,
-    sellTranches: Array.from({ length: trancheCount }, (_, index) => ({
-      index: index + 1,
-      targetDate: '2021-01-01',
-      executed: true,
-      returnRate: 20,
-      holdingDays: 366,
-      sellPrice: 120,
-      sellDate: '2021-01-01',
-    })),
     latestDate: '2026-10-16',
     latestClose: 130,
     holdingDaysToNow: 2000,
@@ -249,7 +224,7 @@ console.log('\n── G. RECOMMENDATION_BUY_POINT_COLUMNS ──');
   const expected = [
     '代码',
     '名称',
-    '推荐级别',
+    '信号强度',
     '买入日期',
     '买入收盘价',
     '买入月RSI6',
@@ -266,8 +241,8 @@ console.log('\n── G. RECOMMENDATION_BUY_POINT_COLUMNS ──');
   assert(!titles.includes('数据源'), 'G3 不含「数据源」列');
   assert(!titles.some(title => /当前.*价格/.test(title)), 'G4 不含当前价格列');
   assert(
-    !titles.includes('持有天数') && !titles.includes('平均收益率') && !titles.includes('年化收益率'),
-    'G5 不含持有天数/平均收益率/年化收益率列',
+    !titles.includes('持有天数') && !titles.includes('收益率') && !titles.includes('年化收益率'),
+    'G5 不含持有天数/收益率/年化收益率列',
   );
 }
 
@@ -286,7 +261,6 @@ console.log('\n── H. buildRecommendationCells ──');
     sellDate: '2021-06-01',
     holdingDays: 517,
     returnRate: 20,
-    annualizedReturn: 13.5,
     latestDate: '2026-10-16',
     latestClose: 130,
     holdingDaysToNow: 2000,
@@ -300,7 +274,7 @@ console.log('\n── H. buildRecommendationCells ──');
   };
   const cells = buildRecommendationCells({ code: 'TEST', name: '测试', point });
   eq(cells.length, columns.length, 'H1 单元格数量 = 列数量');
-  eq(cells[2], '★★★★★', 'H2 推荐级别按 level 生成星号');
+  eq(cells[2], '★★★★★', 'H2 信号强度按 level 生成星号');
   eq(cells[4], 100, 'H3 买入收盘价');
   eq(cells[5], 8, 'H4 买入月RSI6');
   eq(cells[6], 9, 'H5 买入季RSI6');
@@ -412,7 +386,7 @@ console.log('\n── J. 推荐买点汇总统计 ──');
   );
   eq(averageRow[0], '平均值', 'J1 首列为汇总标签');
   eq(averageRow[1], '', 'J2 名称列不参与统计');
-  eq(averageRow[2], '', 'J3 推荐级别不参与统计');
+  eq(averageRow[2], '', 'J3 信号强度不参与统计');
   eq(averageRow[3], '', 'J4 买入日期不参与统计');
   eq(averageRow[4], '', 'J5 买入收盘价不参与统计');
   eq(averageRow[5], 9, 'J6 买入月RSI6 平均值');
@@ -432,6 +406,18 @@ console.log('\n── J. 推荐买点汇总统计 ──');
     RECOMMENDATION_SUMMARY_EXCLUDED_TITLES,
   );
   eq(sampleVarianceRow[5], 2, 'J14 买入月RSI6 8/10 的样本方差 = 2');
+}
+
+// ============================================================
+// K. 文件名 Tab 名片段 — 5
+// ============================================================
+console.log('\n── K. 文件名 Tab 名片段 ──');
+{
+  eq(buildTabNameSegment('自选'), '_自选', 'K1 普通 Tab 名追加下划线前缀');
+  eq(buildTabNameSegment('我的/白马股'), '_我的白马股', 'K2 去掉文件名非法字符');
+  eq(buildTabNameSegment(''), '', 'K3 空字符串不追加');
+  eq(buildTabNameSegment(undefined), '', 'K4 未传 Tab 名不追加');
+  eq(classifyColumn('信号强度'), 'level', 'K5 信号强度列按星级样式渲染');
 }
 
 summary();

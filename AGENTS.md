@@ -47,7 +47,7 @@ npm run lint         # ESLint
 npx tsc --noEmit -p tsconfig.app.json   # 仅类型检查（注意：仓库存在历史遗留报错，只看本次改动是否新增）
 ```
 
-在仓库根目录也可直接执行 `yarn test`（根 `package.json` 已代理到 `Front-End` 的 `npm test`）。无需 `sudo`，用普通用户执行即可。
+在仓库根目录也可直接执行 `yarn test`（根 `package.json` 已代理到 `Front-End` 的 `npm test`）。无需 `sudo`，用普通用户执行即可。安装 Front-End 依赖可在根目录执行 `npm run install:front`（等价于 `cd Front-End && npm install`）。
 
 ## 开发约定（必须遵守）
 
@@ -64,7 +64,7 @@ npx tsc --noEmit -p tsconfig.app.json   # 仅类型检查（注意：仓库存�
 | 技能 | 何时使用 | 详文 |
 |------|----------|------|
 | `rsi6-buypoint-report` | 新增/调整 RSI6 买点计算、计算完成后自动导出推荐买点 Excel、导出买入&卖出报告 / 买入计划 / 最低 MACD 柱月K标记、修改报告列或买卖规则、调整分位口径/回撤指标/Excel 样式 | [SKILL.md](./.trae/skills/rsi6-buypoint-report/SKILL.md) |
-| `financial-feature` | 按项目约定新增金融数据功能页（菜单/路由/页面/图表/表格 + 可选后端接口），或在已有行情详情页新增技术指标 tab（如 MACD 日/周/月/季多周期图表、DEA-DIF/DEA÷DIF 派生线、as-of 峰值买点表、样本区间、type/visiblePeriods 适配），或合并多数据源指数列表（中证 + 新浪，字段映射/同码去重/详情接口分流） | [SKILL.md](./.trae/skills/financial-feature/SKILL.md) |
+| `financial-feature` | 按项目约定新增金融数据功能页（菜单/路由/页面/图表/表格 + 可选后端接口），或在已有行情详情页新增技术指标 tab（如 MACD 日/周/月/季多周期图表、DEA-DIF/DEA÷DIF 派生线、as-of 峰值买点表、样本区间、type/visiblePeriods 适配），或合并多数据源指数列表（中证 + 新浪，字段映射/同码去重/详情接口分流），或在详情页接入列表页自选/自定义分组操作（加入自选、加入分组、移出分组） | [SKILL.md](./.trae/skills/financial-feature/SKILL.md) |
 | `g2-crossfreq-tooltip` | G2 v5 DualAxes 跨频率主图、周/月/季低频指标 tooltip 补齐与光滑处理 | [SKILL.md](./.trae/skills/g2-crossfreq-tooltip/SKILL.md) |
 | `market-temp-compare-chart` | 在 `/stock/a/market-temp` 新增/调整双指标对比 tab（指数比值、年化收益率差），复用 `IndexComparisonChart` | [SKILL.md](./.trae/skills/market-temp-compare-chart/SKILL.md) |
 | `code-change-skill-sync` | 每次代码改动收尾、提交前，检查并同步技能、使用手册、用户可见文案与索引；公共方法/计算内核改动时补测试并跑通 | [SKILL.md](./.trae/skills/code-change-skill-sync/SKILL.md) |
@@ -78,8 +78,8 @@ npx tsc --noEmit -p tsconfig.app.json   # 仅类型检查（注意：仓库存�
 | 文档 | 内容 |
 |------|------|
 | [月季RSI6分位阈值未来函数分析.md](./.trae/documents/月季RSI6分位阈值未来函数分析.md) | 全历史分位导致未来函数的分析与 as-of 改造结论 |
-| [月季RSI6分批卖出方案.md](./.trae/documents/月季RSI6分批卖出方案.md) | ★5 配对分批卖出（4 批 / 7 天）方案 |
-| [配对卖出最低收益率门槛.md](./.trae/documents/配对卖出最低收益率门槛.md) | 15% 收益率门槛的两段口径说明 |
+| [月季RSI6分批卖出方案.md](./.trae/documents/月季RSI6分批卖出方案.md) | 历史方案：分批卖出已移除，当前按卖出信号日收盘价一次性卖出 |
+| [配对卖出最低收益率门槛.md](./.trae/documents/配对卖出最低收益率门槛.md) | 历史文档：该收益率门槛已于 2026-11 移除，仅作历史记录 |
 | [买入卖出配对策略偏差审计与参数清单.md](./.trae/documents/买入卖出配对策略偏差审计与参数清单.md) | 配对策略偏差审计与可配置参数清单 |
 | [rsi-filter-mark-worker/spec.md](./.trae/documents/rsi-filter-mark-worker/spec.md) | 详情页 RSI 计算 Worker 化方案 |
 | [rsi-filter-mark-worker/tasks.md](./.trae/documents/rsi-filter-mark-worker/tasks.md) | 上述方案的任务拆解 |

@@ -64,7 +64,7 @@ tooltip: {
 
 ### 4. 周期查表键必须与项目计算口径一致
 
-tooltip 补齐值的归属周期要和推荐级别计算 `getPeriodRSIValues`（`Front-End/src/utils/stockUtils.ts`）一致，否则同一天两处数值对不上：
+tooltip 补齐值的归属周期要和信号强度计算 `getPeriodRSIValues`（`Front-End/src/utils/stockUtils.ts`）一致，否则同一天两处数值对不上：
 
 | 周期 | 键（用 moment） |
 |------|----------------|

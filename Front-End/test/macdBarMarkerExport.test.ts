@@ -77,7 +77,6 @@ console.log('\n── A. buildMacdBarMarkerColumns ──');
     CURRENT_PRICE_TITLE,
     '持有天数',
     '持有至今收益率',
-    '持有至今年化收益率',
     '买入后最大浮盈率',
     '被套最大回撤率',
     '被套最大回撤最低点日期',
@@ -86,9 +85,9 @@ console.log('\n── A. buildMacdBarMarkerColumns ──');
     '回本日期',
     '最大回本持有天数',
     '被套回撤修复天数',
-    'Calmar比率（年化收益 / 最大回撤）',
+    'Calmar比率（区间收益 / 最大回撤）',
   ];
-  eq(titles.length, expected.length, 'A1 列数量为 23');
+  eq(titles.length, expected.length, 'A1 列数量为 22');
   assert(
     titles.every((title, index) => title === expected[index]),
     'A2 列顺序与导出单元格严格对齐',
@@ -99,7 +98,7 @@ console.log('\n── A. buildMacdBarMarkerColumns ──');
   const titles = buildMacdBarMarkerColumns('累计收益率', CURRENT_PRICE_TITLE).map(column => column.title);
   eq(titles[4], '最低柱累计收益率', 'A3 基金口径：最低柱列为累计收益率');
   eq(titles[8], '买入累计收益率', 'A4 基金口径：买入列为累计收益率');
-  eq(titles[17], '被套最大回撤的收盘价', 'A5 被套回撤低点列标题保持「收盘价」');
+  eq(titles[16], '被套最大回撤的收盘价', 'A5 被套回撤低点列标题保持「收盘价」');
 }
 
 // ============================================================
@@ -156,11 +155,11 @@ assert(rows.length > 0, 'B3 合成行情产生最低柱标记', { count: rows.le
       'B19 被套回撤修复天数为非负数值',
       row.drawdownRepairDays,
     );
-    if (row.calmarRatio != null && row.annualizedReturn != null) {
+    if (row.calmarRatio != null) {
       approx(
         row.calmarRatio,
-        Number((row.annualizedReturn / row.maxDrawdown!).toFixed(2)),
-        'B22 Calmar = 年化收益率 / 最大回撤率',
+        Number((row.returnRateToNow / row.maxDrawdown!).toFixed(2)),
+        'B22 Calmar = 持有至今收益率 / 最大回撤率',
         0.02,
       );
     }
@@ -247,9 +246,9 @@ console.log('\n── E. buildMacdBarMarkerCells ──');
   eq(cells[7], sampleRow.buyDate, 'E3 买入日期单元格对齐');
   eq(cells[8], sampleRow.buyClose, 'E4 买入价单元格对齐');
   eq(cells[9], sampleRow.buyBar, 'E5 买入 MACD 单元格对齐');
-  eq(cells[14], sampleRow.maxFavorableReturn ?? '', 'E6 买入后最大浮盈率单元格对齐（≤0 时为空）');
-  eq(cells[15], sampleRow.maxDrawdown ?? '-', 'E7 最大回撤率单元格对齐');
-  eq(cells[22], sampleRow.calmarRatio ?? '-', 'E8 Calmar 单元格对齐');
+  eq(cells[13], sampleRow.maxFavorableReturn ?? '', 'E6 买入后最大浮盈率单元格对齐（≤0 时为空）');
+  eq(cells[14], sampleRow.maxDrawdown ?? '-', 'E7 最大回撤率单元格对齐');
+  eq(cells[21], sampleRow.calmarRatio ?? '-', 'E8 Calmar 单元格对齐');
 }
 
 // ============================================================
@@ -310,11 +309,11 @@ console.log('\n── F. 独立校验 ──');
     independentDrawdown?.maxDrawdown ?? undefined,
     'F10 最大回撤率 = 独立 computeHoldingDrawdown',
   );
-  if (row.maxDrawdown != null && row.annualizedReturn != null) {
+  if (row.maxDrawdown != null) {
     approx(
       row.calmarRatio!,
-      Number((row.annualizedReturn / row.maxDrawdown).toFixed(2)),
-      'F11 Calmar = 年化收益率 / 最大回撤率',
+      Number((row.returnRateToNow / row.maxDrawdown).toFixed(2)),
+      'F11 Calmar = 持有至今收益率 / 最大回撤率',
       0.02,
     );
   }
@@ -344,7 +343,7 @@ console.log('\n── G. 表头与汇总排除 ──');
   );
   assert(
     !excluded.has('买入后最大浮盈率') &&
-      !excluded.has('Calmar比率（年化收益 / 最大回撤）'),
+      !excluded.has('Calmar比率（区间收益 / 最大回撤）'),
     'G5 数值列参与汇总统计',
   );
 

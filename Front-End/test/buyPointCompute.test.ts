@@ -2,7 +2,7 @@
  * buyPointCompute（Worker 纯计算内核）测试
  *
  * 覆盖：个股/指数日线路径、基金累计收益率路径、空数据、结构完整性、
- * ★5 卖出三重条件与分批卖出一致性、回撤派生字段、确定性。
+ * ★5 卖出三重条件与一次性卖出收益率、回撤派生字段、确定性。
  *
  * 运行：cd Front-End && npm test
  */
@@ -10,8 +10,6 @@
 import moment from 'moment';
 import { computeHoldingMaxFavorable, runBuyPointTask } from '../src/utils/buyPointCompute';
 import type { BuyPointFundItem, BuyPointKLineItem, BuyPointResult } from '../src/utils/buyPointCompute';
-import { getMinSellHoldingDays, getSellTrancheCount, summarizeSellTranches } from '../src/utils/stockUtils';
-import type { SellTrancheDetail } from '../src/utils/stockUtils';
 import { assert, eq, summary } from './testUtils';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -126,28 +124,16 @@ const stockResult = runBuyPointTask({ type: 'stock', rawData: dailyData });
 
   const soldFiveStar = fiveStar.filter(point => point.sellDate != null);
   assert(soldFiveStar.length > 0, 'B7 合成数据完成至少一次 ★5 买卖配对（非真空）');
+  // 卖出不再要求收益率门槛：已配对 ★5 买入只需有卖出价与收益率
+  const pairedOk = soldFiveStar.every(point => point.returnRate != null && point.sellPrice != null);
+  assert(pairedOk, `B9 已配对 ★5 买入均有卖出价与收益率（共 ${soldFiveStar.length} 笔）`);
+
   soldFiveStar.forEach(point => {
     const sellDate = moment(point.sellDate).format('YYYY-MM-DD');
     const buyDate = moment(point.日期).format('YYYY-MM-DD');
     assert(sellDate >= buyDate, `B8 卖出日晚于买入日（${buyDate} → ${sellDate}）`);
-    assert(
-      (point.holdingDays ?? 0) >= getMinSellHoldingDays(),
-      `B9 ★5 卖出满足最低持有天数（${point.holdingDays} ≥ ${getMinSellHoldingDays()}）`,
-    );
-    assert(point.returnRate != null, 'B10 ★5 卖出有平均收益率');
-    const tranches: SellTrancheDetail[] = point.sellTranches ?? [];
-    eq(tranches.length, getSellTrancheCount(), 'B11 分批卖出批次数与配置一致');
-    const executed = tranches.filter(tranche => tranche.executed);
-    assert(executed.length > 0, 'B12 至少第 1 批已执行');
-    let strictlyIncreasing = true;
-    for (let i = 1; i < executed.length; i += 1) {
-      if ((executed[i].sellDate ?? '') <= (executed[i - 1].sellDate ?? '')) strictlyIncreasing = false;
-    }
-    assert(strictlyIncreasing, 'B13 已执行批次卖出日严格递增');
-    if (point.returnRate != null) {
-      eq(point.returnRate, summarizeSellTranches(tranches) ?? point.returnRate, 'B14 平均收益率 = 已执行批次算术平均');
-    }
-    assert(point.annualizedReturn != null, 'B15 满最低持有天数后年化收益率已计算');
+    assert(point.returnRate != null, 'B10 ★5 卖出有收益率');
+    assert(point.sellPrice != null, 'B11 ★5 卖出价已写入');
     assert(
       point.maxFavorableReturn == null || point.maxFavorableReturn > 0,
       'B24 买入后最大浮盈率仅在 >0 时提供',
@@ -197,17 +183,16 @@ const fundResult = runBuyPointTask({ type: 'fund', rawData: fundData });
   const fiveStar = fundResult.mqBuyPoints.filter(point => point.level === 5);
   assert(fiveStar.length > 0, 'C3 基金合成数据产生 ★5 买点（非真空）');
   const sold = fiveStar.filter(point => point.sellDate != null);
+  // 卖出不再要求收益率门槛：已配对 ★5 买入只需有卖出价与收益率
+  const fundPairedOk = sold.every(point => point.returnRate != null && point.sellPrice != null);
+  assert(fundPairedOk, `C4 基金已配对 ★5 买入均有卖出价与收益率（共 ${sold.length} 笔）`);
+
   sold.forEach(point => {
-    assert(
-      (point.holdingDays ?? 0) >= getMinSellHoldingDays(),
-      `C4 基金 ★5 卖出满足最低持有天数（${point.holdingDays}）`,
-    );
-    eq((point.sellTranches ?? []).length, getSellTrancheCount(), 'C5 基金分批卖出批次与配置一致');
+    assert(point.returnRate != null, 'C4b 基金 ★5 卖出有收益率');
     if (point.maxDrawdown != null) {
       assert(point.maxDrawdown > 0, 'C6 基金最大回撤为正数百分比');
       assert((point.maxDrawdownClose ?? Number.POSITIVE_INFINITY) < point.收盘, 'C7 基金回撤低点按净值口径低于买入值');
     }
-    assert(point.annualizedReturn != null, 'C8 基金满最低持有天数后年化收益率已计算');
     assert(
       point.maxFavorableReturn == null || point.maxFavorableReturn > 0,
       'C9 基金买入后最大浮盈率仅在 >0 时提供',
@@ -231,7 +216,7 @@ console.log('\n── D. 类型分支 ──');
   const commodityResult = runBuyPointTask({ type: 'commodity', rawData: dailyData });
   assert(Array.isArray(indexResult.mqBuyPoints), 'D1 index 分支返回完整结构');
   assert(Array.isArray(commodityResult.mqBuyPoints), 'D2 commodity 分支返回完整结构');
-  // 三类 K 线路径共用同一内核，仅推荐级别规则不同；结构字段必须齐全
+  // 三类 K 线路径共用同一内核，仅信号强度规则不同；结构字段必须齐全
   const keys: (keyof BuyPointResult)[] = ['quantitative', 'percentile', 'monthlyPercentile', 'weeklyPercentile', 'mqBuyPoints'];
   keys.forEach(key => {
     assert(indexResult[key] !== undefined && commodityResult[key] !== undefined, `D3 ${key} 字段存在`);

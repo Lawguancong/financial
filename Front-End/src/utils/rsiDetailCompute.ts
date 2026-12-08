@@ -40,12 +40,12 @@ export type RsiFieldKey =
   | '__monthly__RSI6__'
   | '__quarterly__RSI6__';
 
-/** 带各周期 RSI6 与推荐级别的日 K 行 */
+/** 带各周期 RSI6 与信号强度的日 K 行 */
 export type RsiChartRow = KLineData & {
   __recommendationLevel__: number | null;
 } & Record<RsiFieldKey, number | null>;
 
-/** 推荐买点行（推荐级别必不为 null） */
+/** 推荐买点行（信号强度必不为 null） */
 export type RsiBuyPointRow = RsiChartRow & { __recommendationLevel__: number };
 
 /** 详情计算统一结果（全部为可结构化克隆的纯数据） */
@@ -71,7 +71,7 @@ export interface RsiDetailResult {
   monthlyTrades: SinglePeriodPercentileTrade[];
   /** 月&季 RSI6 共振买点 */
   mqBuyPoints: MonthlyQuarterlyPercentileBuyPoint[];
-  /** 月&季 各级别买入阈值（最新月窗口快照，仅用于图表参考线） */
+  /** 月&季 各信号强度买入阈值（最新月窗口快照，仅用于图表参考线） */
   mqThresholds: Record<number, { monthly: number; quarterly: number }> | null;
   /** 月&季 卖出阈值（最新月窗口快照） */
   mqSellThresholds: { monthly: number; quarterly: number } | null;
@@ -101,7 +101,7 @@ export const runRsiDetailTask = (task: RsiDetailTask): RsiDetailResult => {
   // 1) 日/周/月/季 RSI6
   const periodRSI = calculatePeriodRSI(rawData);
 
-  // 2) 日 K 映射各周期 RSI6 + 推荐级别
+  // 2) 日 K 映射各周期 RSI6 + 信号强度
   const chartData = computeRSIRecommendations(periodRSI, type) as unknown as RsiChartRow[];
 
   // 3) 推荐买点；指数/基金按月折叠为每月最晚一条
@@ -133,7 +133,6 @@ export const runRsiDetailTask = (task: RsiDetailTask): RsiDetailResult => {
   const mqAnalysis = analyzeMonthlyQuarterlyPercentile({
     monthlyRSI6Data: periodRSI.monthlyRSI,
     quarterlyRSI6Data: periodRSI.quarterlyRSI,
-    priceSeries: rawData,
     closeValueType,
   });
 

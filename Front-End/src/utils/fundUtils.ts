@@ -32,7 +32,7 @@ export const fetchFundReturnSeries = async (fundCode: string): Promise<BuyPointF
 /**
  * 计算单只基金的推荐买点日期（定量策略）
  * 规则：基于「累计收益率走势」生成月/季 K 线，分别计算 RSI6，
- * 取推荐等级为 5/3/1 的日期；返回逗号分隔的日期字符串（无买点返回 ''）
+ * 取信号强度为 5/3/1 的日期；返回逗号分隔的日期字符串（无买点返回 ''）
  */
 export const fetchFundRecommendationPoints = async (fundCode: string): Promise<string> => {
   try {

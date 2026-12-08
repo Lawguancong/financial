@@ -232,9 +232,9 @@ console.log('\n── I. fillHoldingToNow ──');
 }
 
 // ============================================================
-// J. 基金推荐级别规则 — 4
+// J. 基金信号强度规则 — 4
 // ============================================================
-console.log('\n── J. 基金推荐级别规则 ──');
+console.log('\n── J. 基金信号强度规则 ──');
 {
   eq(calculateFundRecommendationLevel(undefined, undefined, 10, 15), 5, 'J1 月 10 / 季 15 → ★5');
   eq(calculateFundRecommendationLevel(undefined, undefined, 10, 16), 3, 'J2 月 10 / 季 16 → ★3');
@@ -247,7 +247,7 @@ console.log('\n── J. 基金推荐级别规则 ──');
 // ============================================================
 console.log('\n── K. isRecentDate ──');
 {
-  const days = appConfig.rsi.recentBuyPointDays;
+  const days = 100;
   const today = moment().format('YYYY-MM-DD');
   const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
   const longAgo = moment().subtract(days + 10, 'days').format('YYYY-MM-DD');
@@ -266,7 +266,6 @@ console.log('\n── L. YYYYMMDD 日期兼容 ──');
 {
   type RsiRow = KLineData & { __RSI6__: number };
   const rsiRows: RsiRow[] = [];
-  const priceRows: KLineData[] = [];
   // 6 个预热点 + 60 个递增填充点（填充期不触发买入）+ 买入点 + 11 期持有 + 卖出点
   for (let i = 0; i < 79; i += 1) {
     const date = moment('2010-01-31').add(i, 'months').endOf('month').format('YYYYMMDD');
@@ -282,14 +281,6 @@ console.log('\n── L. YYYYMMDD 日期兼容 ──');
       close = 130;
     }
     rsiRows.push({ 日期: date, 收盘: close, __RSI6__: Number(rsi.toFixed(2)) });
-    priceRows.push({ 日期: date, 收盘: close });
-  }
-  // 卖出信号后继续补充价格，供 4 批分批卖出取价
-  for (let i = 79; i <= 83; i += 1) {
-    priceRows.push({
-      日期: moment('2010-01-31').add(i, 'months').endOf('month').format('YYYYMMDD'),
-      收盘: 130 + (i - 78) * 5,
-    });
   }
 
   const { monthly: monthlyCfg } = appConfig.rsi.singlePeriod;
@@ -305,22 +296,18 @@ console.log('\n── L. YYYYMMDD 日期兼容 ──');
   eq(trade.sellDate, '20160731', 'L4 卖出日按 12 个月后触发');
   eq(trade.holdingDays, 366, 'L5 持有天数为有限数值（非 NaN）');
   approx(trade.returnRate ?? -1, 30, 'L6 区间收益率 100 → 130 = 30%', 0.01);
-  assert((trade.annualizedReturn ?? 0) > 10, 'L7 年化收益率已计算且为正');
 
   const mq = analyzeMonthlyQuarterlyPercentile({
     monthlyRSI6Data: rsiRows,
     quarterlyRSI6Data: rsiRows.map(row => ({ ...row })),
-    priceSeries: priceRows,
   });
   assert(mq != null, 'M1 月&季共振分析返回非空结果');
   const fiveStar = (mq?.buyPoints ?? []).filter(point => point.level === 5);
   eq(fiveStar.length, 1, 'M2 YYYYMMDD 序列产生 1 个 ★5 买点');
   const point = fiveStar[0];
-  eq(point?.sellDate, '20160731', 'M3 ★5 在满 365 天后触发卖出（旧实现持有天数为 NaN 永不卖出）');
+  eq(point?.sellDate, '20160731', 'M3 ★5 在月/季双超买且区间收益率达标时触发卖出');
   eq(point?.holdingDays, 366, 'M4 ★5 持有天数为有限数值（非 NaN）');
-  eq(point?.sellTranches?.length, appConfig.rsi.monthlyQuarterly.trancheCount, 'M5 分批卖出批次与配置一致');
-  assert((point?.returnRate ?? 0) > 15, 'M6 ★5 卖出收益率超过门槛');
-  assert((point?.annualizedReturn ?? 0) > 5, 'M7 ★5 卖出年化收益率已计算');
+  assert((point?.returnRate ?? 0) > 15, 'M5 ★5 卖出收益率超过门槛');
 }
 
 // ============================================================

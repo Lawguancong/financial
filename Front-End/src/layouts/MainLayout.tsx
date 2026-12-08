@@ -65,7 +65,7 @@ const MainLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const {
-    token: { colorBgContainer, borderRadiusLG },
+    token: { colorBgContainer, borderRadiusLG, colorTextSecondary },
   } = theme.useToken();
 
   // 监听屏幕尺寸变化
@@ -186,7 +186,7 @@ const MainLayout: React.FC = () => {
           <div
             style={{
               padding: 24,
-              minHeight: 'calc(100vh - 64px - 32px)',
+              minHeight: 'calc(100vh - 64px - 32px - 40px)',
               background: colorBgContainer,
               borderRadius: borderRadiusLG,
             }}
@@ -194,6 +194,17 @@ const MainLayout: React.FC = () => {
             <Outlet />
           </div>
         </Content>
+        <div
+          style={{
+            height: 40,
+            lineHeight: '40px',
+            textAlign: 'center',
+            fontSize: 12,
+            color: colorTextSecondary,
+          }}
+        >
+          2026 luoguancong. All rights reserved.
+        </div>
       </Layout>
     </Layout>
   );

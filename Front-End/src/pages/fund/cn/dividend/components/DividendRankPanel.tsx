@@ -248,7 +248,7 @@ const DividendRankPanel: React.FC = () => {
             }}
           >
             <Statistic
-              title={<span style={{ color: '#666' }}>有分红记录基金数</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>有分红记录基金数</span>}
               value={stats.totalFunds}
               prefix={<TrophyOutlined style={{ color: '#1890ff' }} />}
               valueStyle={{ color: '#1890ff', fontWeight: 600 }}
@@ -263,7 +263,7 @@ const DividendRankPanel: React.FC = () => {
             }}
           >
             <Statistic
-              title={<span style={{ color: '#666' }}>累计分红次数</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>累计分红次数</span>}
               value={stats.totalDividendCount}
               prefix={<CalendarOutlined style={{ color: '#52c41a' }} />}
               valueStyle={{ color: '#52c41a', fontWeight: 600 }}
@@ -278,7 +278,7 @@ const DividendRankPanel: React.FC = () => {
             }}
           >
             <Statistic
-              title={<span style={{ color: '#666' }}>累计分红总额</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>累计分红总额</span>}
               value={stats.totalDividendAmount}
               prefix={<DollarOutlined style={{ color: '#f5222d' }} />}
               valueStyle={{ color: '#f5222d', fontWeight: 600 }}
@@ -295,7 +295,7 @@ const DividendRankPanel: React.FC = () => {
             }}
           >
             <Statistic
-              title={<span style={{ color: '#666' }}>平均每只分红</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>平均每只分红</span>}
               value={stats.avgDividendPerFund}
               valueStyle={{ color: '#fa8c16', fontWeight: 600 }}
               suffix="元/份"
@@ -352,14 +352,14 @@ const DividendRankPanel: React.FC = () => {
 
       <style>{`
         .table-row-even {
-          background-color: #fafafa;
+          background-color: var(--app-surface-muted);
         }
         .table-row-odd {
-          background-color: #ffffff;
+          background-color: var(--app-surface);
         }
         .table-row-even:hover,
         .table-row-odd:hover {
-          background-color: #e6f7ff !important;
+          background-color: var(--app-tint-blue) !important;
         }
       `}</style>
     </div>

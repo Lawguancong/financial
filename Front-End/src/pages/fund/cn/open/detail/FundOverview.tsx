@@ -123,7 +123,7 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
           alignItems: 'flex-start',
           gap: '12px',
           padding: '12px',
-          background: '#fafafa',
+          background: 'var(--app-surface-muted)',
           borderRadius: '8px',
         }}
       >
@@ -142,8 +142,8 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
           {React.cloneElement(icon as React.ReactElement, { style: { fontSize: '18px', color } })}
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: '12px', color: '#999', marginBottom: '2px' }}>{label}</div>
-          <div style={{ fontSize: '14px', color: '#333', wordBreak: 'break-all' }}>{value}</div>
+          <div style={{ fontSize: '12px', color: 'var(--app-text-tertiary)', marginBottom: '2px' }}>{label}</div>
+          <div style={{ fontSize: '14px', color: 'var(--app-text)', wordBreak: 'break-all' }}>{value}</div>
         </div>
       </div>
     );
@@ -184,7 +184,7 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* 基本信息区 */}
           <div>
-            <div style={{ fontSize: '14px', fontWeight: 500, color: '#333', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--app-text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <FundOutlined />
               <span>基本信息</span>
             </div>
@@ -206,7 +206,7 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
 
           {/* 规模信息区 */}
           <div>
-            <div style={{ fontSize: '14px', fontWeight: 500, color: '#333', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--app-text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <DollarOutlined />
               <span>规模信息</span>
             </div>
@@ -227,7 +227,7 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
 
           {/* 机构信息区 */}
           <div>
-            <div style={{ fontSize: '14px', fontWeight: 500, color: '#333', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--app-text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <BankOutlined />
               <span>机构信息</span>
             </div>
@@ -249,7 +249,7 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
                       alignItems: 'flex-start',
                       gap: '12px',
                       padding: '12px',
-                      background: '#fafafa',
+                      background: 'var(--app-surface-muted)',
                       borderRadius: '8px',
                       textDecoration: 'none',
                     }}
@@ -258,7 +258,7 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
                       <UserOutlined style={{ fontSize: '18px', color: '#13c2c2' }} />
                     </div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '12px', color: '#999', marginBottom: '2px' }}>基金经理人</div>
+                      <div style={{ fontSize: '12px', color: 'var(--app-text-tertiary)', marginBottom: '2px' }}>基金经理人</div>
                       <div style={{ fontSize: '14px', color: '#13c2c2', fontWeight: 500, wordBreak: 'break-all' }}>
                         {data.基金经理人} →
                       </div>
@@ -275,7 +275,7 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
           <Spin spinning={tradingLoading}>
             {tradingRuleData.length > 0 && (
               <div>
-                <div style={{ fontSize: '14px', fontWeight: 500, color: '#333', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--app-text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <TransactionOutlined />
                   <span>交易规则</span>
                 </div>
@@ -327,7 +327,7 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
 
           {/* 费率信息区 */}
           <div>
-            <div style={{ fontSize: '14px', fontWeight: 500, color: '#333', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--app-text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <SafetyOutlined />
               <span>费率信息</span>
             </div>
@@ -351,7 +351,7 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
 
 
           <div>
-            <div style={{ fontSize: '14px', fontWeight: 500, color: '#333', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--app-text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <SafetyOutlined />
               <span>分红信息</span>
             </div>
@@ -366,7 +366,7 @@ const FundOverview: React.FC<FundOverviewProps> = ({ symbol }) => {
 
           {/* 业绩与跟踪 */}
           {/* <div>
-            <div style={{ fontSize: '14px', fontWeight: 500, color: '#333', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--app-text)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <InfoCircleOutlined />
               <span>业绩与跟踪</span>
             </div>

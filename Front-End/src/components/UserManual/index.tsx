@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Button, Drawer, Input, Collapse, Tag, Empty } from 'antd';
+import { Button, Drawer, Input, Collapse, Tag, Empty, theme } from 'antd';
 import {
   BookOutlined,
   SearchOutlined,
@@ -78,6 +78,7 @@ const UserManual: React.FC<UserManualProps> = ({ trigger }) => {
   const [open, setOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [activeKeys, setActiveKeys] = useState<string[]>([]);
+  const { token: themeVars } = theme.useToken();
 
   const groups = useMemo(() => groupedByTopLevel(), []);
 
@@ -107,7 +108,7 @@ const UserManual: React.FC<UserManualProps> = ({ trigger }) => {
     key: group.label,
     label: (
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
-        <span style={{ color: '#1677ff' }}>{group.icon}</span>
+        <span style={{ color: themeVars.colorPrimary }}>{group.icon}</span>
         <span>{group.label}</span>
         <Tag color="blue" style={{ marginLeft: 8 }}>
           {group.items.length} 个页面
@@ -121,9 +122,9 @@ const UserManual: React.FC<UserManualProps> = ({ trigger }) => {
             key={item.menuKey}
             style={{
               padding: '12px 16px',
-              background: '#fafafa',
+              background: themeVars.colorFillQuaternary,
               borderRadius: 8,
-              border: '1px solid #f0f0f0',
+              border: `1px solid ${themeVars.colorBorderSecondary}`,
             }}
           >
             <div
@@ -137,7 +138,7 @@ const UserManual: React.FC<UserManualProps> = ({ trigger }) => {
               <span
                 style={{
                   fontWeight: 500,
-                  color: '#1677ff',
+                  color: themeVars.colorPrimary,
                   fontSize: 14,
                   cursor: 'pointer',
                 }}
@@ -154,7 +155,7 @@ const UserManual: React.FC<UserManualProps> = ({ trigger }) => {
                 前往页面
               </Button>
             </div>
-            <ul style={{ margin: '8px 0 0 0', paddingLeft: 20, color: '#555', lineHeight: 1.9 }}>
+            <ul style={{ margin: '8px 0 0 0', paddingLeft: 20, color: themeVars.colorTextSecondary, lineHeight: 1.9 }}>
               {item.features.map((feat, i) => (
                 <li key={i}>{feat}</li>
               ))}
@@ -169,6 +170,7 @@ const UserManual: React.FC<UserManualProps> = ({ trigger }) => {
     <Button
       type="primary"
       icon={<BookOutlined />}
+      aria-label="使用手册"
       onClick={() => setOpen(true)}
       style={{
         background: 'linear-gradient(135deg, #fa8c16 0%, #faad14 100%)',
@@ -178,7 +180,8 @@ const UserManual: React.FC<UserManualProps> = ({ trigger }) => {
         animation: 'userManualPulse 2s ease-in-out infinite',
       }}
     >
-      使用手册
+      <BookOutlined />
+      <span className="manual-trigger-text" style={{ marginLeft: 6 }}>使用手册</span>
       <style>{`
         @keyframes userManualPulse {
           0%, 100% { box-shadow: 0 2px 10px rgba(250, 140, 22, 0.4); }
@@ -199,9 +202,9 @@ const UserManual: React.FC<UserManualProps> = ({ trigger }) => {
           </span>
         }
         placement="right"
-        width={640}
         open={open}
         onClose={() => setOpen(false)}
+        styles={{ wrapper: { width: 'min(640px, 100vw)' } }}
         extra={
           <Tag color="orange" style={{ fontSize: 13 }}>
             共 {manualTree.length} 个功能页
@@ -236,10 +239,11 @@ const UserManual: React.FC<UserManualProps> = ({ trigger }) => {
           style={{
             marginTop: 24,
             padding: '12px 16px',
-            background: '#fff7e6',
+            background: themeVars.colorWarningBg,
+            border: `1px solid ${themeVars.colorWarningBorder}`,
             borderRadius: 8,
             fontSize: 13,
-            color: '#d46b08',
+            color: themeVars.colorWarningText,
             lineHeight: 1.8,
           }}
         >

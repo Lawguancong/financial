@@ -1,8 +1,7 @@
-import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './main.css'
 import AppRoutes from "@/routers/index";
-// import { ConfigProvider } from '@ant-design/charts';
+import { ThemeProvider } from '@/theme/ThemeProvider';
 
 createRoot(document.getElementById('root')!).render(
   <>
@@ -12,11 +11,9 @@ createRoot(document.getElementById('root')!).render(
     2.立即卸载：模拟销毁组件 -> 触发 useEffect 的 cleanup (清理函数)。
     3.第二次挂载：再次执行组件渲染 -> 再次触发 useEffect。 */}
     {/* <StrictMode> */}
-    {/* todo 定制主题 */}
-    {/* <ConfigProvider common={{ theme: 'dark' }}> */}
-    <AppRoutes />
-    {/* </ConfigProvider> */}
+    <ThemeProvider>
+      <AppRoutes />
+    </ThemeProvider>
     {/* </StrictMode> */}
   </>
 )
-

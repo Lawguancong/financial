@@ -443,7 +443,7 @@ const FundManagerTable: React.FC<FundManagerTableProps> = ({
           <div style={{
             marginBottom: '16px',
             padding: '12px 16px',
-            background: '#e6f7ff',
+            background: 'var(--app-tint-blue)',
             borderRadius: '8px',
             display: 'flex',
             alignItems: 'center',

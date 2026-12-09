@@ -216,7 +216,7 @@ const StockUpwardBreakthrough: React.FC = () => {
             value={selectedMA}
             onChange={(v) => setSelectedMA(v as string[])}
           />
-          <span style={{ marginLeft: 16, color: '#999' }}>
+          <span style={{ marginLeft: 16, color: 'var(--app-text-tertiary)' }}>
             {selectedMA.length} 个
           </span>
         </div>
@@ -227,7 +227,7 @@ const StockUpwardBreakthrough: React.FC = () => {
             value={excludedMA}
             onChange={(v) => setExcludedMA(v as string[])}
           />
-          <span style={{ marginLeft: 16, color: '#999' }}>
+          <span style={{ marginLeft: 16, color: 'var(--app-text-tertiary)' }}>
             {excludedMA.length} 个
           </span>
         </div>

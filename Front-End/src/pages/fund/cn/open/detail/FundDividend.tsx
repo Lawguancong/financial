@@ -114,7 +114,7 @@ const FundDividend: React.FC<FundDividendProps> = ({ symbol }) => {
       width: 110,
       align: 'center' as const,
       render: (date: string) => (
-        <span style={{ color: '#666' }}>{date}</span>
+        <span style={{ color: 'var(--app-text-secondary)' }}>{date}</span>
       ),
     },
     {
@@ -124,7 +124,7 @@ const FundDividend: React.FC<FundDividendProps> = ({ symbol }) => {
       width: 110,
       align: 'center' as const,
       render: (date: string) => (
-        <span style={{ color: '#666' }}>{date}</span>
+        <span style={{ color: 'var(--app-text-secondary)' }}>{date}</span>
       ),
     },
     {
@@ -134,7 +134,7 @@ const FundDividend: React.FC<FundDividendProps> = ({ symbol }) => {
       width: 110,
       align: 'center' as const,
       render: (date: string) => (
-        <span style={{ color: '#666' }}>{date}</span>
+        <span style={{ color: 'var(--app-text-secondary)' }}>{date}</span>
       ),
     },
     {
@@ -168,7 +168,7 @@ const FundDividend: React.FC<FundDividendProps> = ({ symbol }) => {
       width: 110,
       align: 'center' as const,
       render: (date: string) => (
-        <span style={{ color: '#999', fontSize: '12px' }}>{date}</span>
+        <span style={{ color: 'var(--app-text-tertiary)', fontSize: '12px' }}>{date}</span>
       ),
     },
   ];
@@ -182,7 +182,7 @@ const FundDividend: React.FC<FundDividendProps> = ({ symbol }) => {
           <span style={{ fontSize: '18px' }}>💰</span>
           <span style={{ fontWeight: 'bold', fontSize: '16px' }}>分红信息</span>
           {data.length > 0 && (
-            <span style={{ color: '#999', fontSize: '14px', marginLeft: '8px' }}>
+            <span style={{ color: 'var(--app-text-tertiary)', fontSize: '14px', marginLeft: '8px' }}>
               (累计分红总额: ¥{totalDividend.toFixed(4)})
             </span>
           )}

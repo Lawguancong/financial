@@ -226,7 +226,7 @@ const Home = () => {
     <div className="hfm-root">
       {/* 作用域样式 */}
       <style>{`
-        .hfm-root { margin: -24px; overflow: hidden; border-radius: inherit; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+        .hfm-root { margin: calc(-1 * var(--app-content-padding, 24px)); overflow: hidden; border-radius: inherit; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
         .hfm-root * { box-sizing: border-box; }
 
         /* ---------- Hero ---------- */
@@ -286,30 +286,30 @@ const Home = () => {
         @keyframes hfm-fadeup { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
 
         /* ---------- 统计条 ---------- */
-        .hfm-stats { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; }
+        .hfm-stats { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--app-surface); }
         .hfm-stat { padding: 26px 16px; text-align: center; position: relative; }
-        .hfm-stat + .hfm-stat::before { content: ''; position: absolute; left: 0; top: 22%; height: 56%; width: 1px; background: #eef1f6; }
+        .hfm-stat + .hfm-stat::before { content: ''; position: absolute; left: 0; top: 22%; height: 56%; width: 1px; background: var(--app-border); }
         .hfm-stat .num { font-size: 34px; font-weight: 800; background: linear-gradient(135deg, #1d5cff, #9254de); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
         .hfm-stat .num small { font-size: 15px; font-weight: 600; margin-left: 2px; }
-        .hfm-stat .lab { margin-top: 6px; font-size: 13px; color: #8a94a6; }
+        .hfm-stat .lab { margin-top: 6px; font-size: 13px; color: var(--app-text-secondary); }
 
         /* ---------- 通用区块 ---------- */
         .hfm-section { padding: 40px 48px 8px; }
-        .hfm-section.alt { background: linear-gradient(180deg, #f5f8ff 0%, #eef3ff 100%); }
+        .hfm-section.alt { background: var(--app-surface-muted); }
         .hfm-sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
         .hfm-sec-head .bar { width: 5px; height: 22px; border-radius: 3px; background: linear-gradient(180deg, #4f8cff, #9254de); }
-        .hfm-sec-head h2 { margin: 0; font-size: 22px; font-weight: 700; color: #1c2b4a; }
-        .hfm-sec-head .en { font-size: 12px; color: #a0abc0; letter-spacing: 2px; text-transform: uppercase; }
+        .hfm-sec-head h2 { margin: 0; font-size: 22px; font-weight: 700; color: var(--app-text); }
+        .hfm-sec-head .en { font-size: 12px; color: var(--app-text-tertiary); letter-spacing: 2px; text-transform: uppercase; }
 
         /* ---------- 功能宫格 ---------- */
         .hfm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
         .hfm-card {
           position: relative; padding: 22px 20px; border-radius: 16px; cursor: pointer;
-          background: #fff; border: 1px solid #edf0f6; overflow: hidden;
+          background: var(--app-surface); border: 1px solid var(--app-border); overflow: hidden;
           transition: transform .28s cubic-bezier(.2,.7,.3,1), box-shadow .28s, border-color .28s;
           animation: hfm-fadeup .6s both;
         }
-        .hfm-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(30,60,140,.14); border-color: #cfe0ff; }
+        .hfm-card:hover { transform: translateY(-6px); box-shadow: var(--app-shadow-md); border-color: var(--app-primary); }
         .hfm-card::after {
           content: ''; position: absolute; right: -30px; top: -30px; width: 90px; height: 90px;
           border-radius: 50%; opacity: 0; transition: opacity .28s;
@@ -320,41 +320,55 @@ const Home = () => {
           font-size: 24px; color: #fff; margin-bottom: 14px; transition: transform .28s;
         }
         .hfm-card:hover .icon { transform: scale(1.1) rotate(-6deg); }
-        .hfm-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: #1c2b4a; }
-        .hfm-card p { margin: 0; font-size: 12.5px; line-height: 1.7; color: #8a94a6; min-height: 42px; }
-        .hfm-card .go { position: absolute; right: 16px; bottom: 14px; font-size: 13px; color: #b4bfd4; opacity: 0; transform: translateX(-6px); transition: all .25s; }
-        .hfm-card:hover .go { opacity: 1; transform: translateX(0); }
+        .hfm-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--app-text); }
+        .hfm-card p { margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--app-text-secondary); min-height: 42px; }
+        .hfm-go { position: absolute; right: 16px; bottom: 14px; font-size: 13px; color: var(--app-text-tertiary); opacity: 0; transform: translateX(-6px); transition: all .25s; }
+        .hfm-card:hover .hfm-go { opacity: 1; transform: translateX(0); }
 
         /* ---------- 能力卡片 ---------- */
         .hfm-caps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding-bottom: 36px; }
-        .hfm-cap { padding: 26px 24px; border-radius: 16px; background: #fff; border: 1px solid #e8edf7; transition: transform .28s, box-shadow .28s; }
-        .hfm-cap:hover { transform: translateY(-5px); box-shadow: 0 16px 38px rgba(30,60,140,.12); }
+        .hfm-cap { padding: 26px 24px; border-radius: 16px; background: var(--app-surface); border: 1px solid var(--app-border); transition: transform .28s, box-shadow .28s; }
+        .hfm-cap:hover { transform: translateY(-5px); box-shadow: var(--app-shadow-md); }
         .hfm-cap .ci { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; margin-bottom: 16px; }
-        .hfm-cap h3 { margin: 0 0 12px; font-size: 16px; color: #1c2b4a; }
+        .hfm-cap h3 { margin: 0 0 12px; font-size: 16px; color: var(--app-text); }
         .hfm-cap ul { margin: 0; padding: 0; list-style: none; }
-        .hfm-cap li { position: relative; padding-left: 16px; margin-bottom: 8px; font-size: 13px; line-height: 1.7; color: #6b768c; }
+        .hfm-cap li { position: relative; padding-left: 16px; margin-bottom: 8px; font-size: 13px; line-height: 1.7; color: var(--app-text-secondary); }
         .hfm-cap li::before { content: ''; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent, #4f8cff); }
 
         /* ---------- 更多入口 ---------- */
         .hfm-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-        .hfm-chip { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; background: #fff; border: 1px solid #e3e9f4; color: #46536b; transition: all .2s; }
+        .hfm-chip { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--app-surface); border: 1px solid var(--app-border); color: var(--app-text-secondary); transition: all .2s; }
         .hfm-chip.link { cursor: pointer; }
         .hfm-chip.link:hover { background: #1d5cff; border-color: #1d5cff; color: #fff; transform: translateY(-2px); }
 
         .hfm-foot { padding: 26px 48px 30px; text-align: center; background: #0b1530; color: rgba(220,230,255,.6); font-size: 12.5px; line-height: 1.9; }
         .hfm-foot .warn { color: #ffc53d; font-weight: 600; }
 
-        @media (max-width: 1100px) { .hfm-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 1100px) { .hfm-grid { grid-template-columns: repeat(3, 1fr); } .hfm-clock { display: none; } }
         @media (max-width: 860px) {
-          .hfm-hero { padding: 40px 24px 60px; }
+          .hfm-hero { padding: 40px 24px 44px; }
           .hfm-title { font-size: 32px; }
-          .hfm-clock { right: 24px; bottom: 14px; }
           .hfm-section { padding-left: 24px; padding-right: 24px; }
           .hfm-grid { grid-template-columns: repeat(2, 1fr); }
           .hfm-caps { grid-template-columns: 1fr; }
           .hfm-stats { grid-template-columns: repeat(2, 1fr); }
           .hfm-stat:nth-child(3)::before { display: none; }
           .hfm-foot { padding-left: 24px; padding-right: 24px; }
+        }
+        @media (max-width: 560px) {
+          .hfm-hero { padding: 30px 18px 34px; }
+          .hfm-title { font-size: 25px; }
+          .hfm-sub { font-size: 14px; line-height: 1.8; }
+          .hfm-actions { gap: 10px; flex-direction: column; }
+          .hfm-btn { width: 100%; justify-content: center; }
+          .hfm-section { padding: 28px 16px 4px; }
+          .hfm-grid { grid-template-columns: 1fr; gap: 12px; }
+          .hfm-card p { min-height: 0; }
+          .hfm-caps { gap: 12px; padding-bottom: 24px; }
+          .hfm-cap { padding: 20px 18px; }
+          .hfm-stat { padding: 18px 12px; }
+          .hfm-stat .num { font-size: 26px; }
+          .hfm-foot { padding: 20px 16px; }
         }
       `}</style>
 

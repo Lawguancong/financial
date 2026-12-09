@@ -67,7 +67,8 @@ const IndexFundPanel: React.FC<IndexFundPanelProps> = ({
         params: { symbol, indicator },
       });
       console.log('指数型基金 -> response', response);
-      setData(response?.data || []);
+      // 接口异常时可能返回 HTML/对象，非数组统一回退为空列表
+      setData(Array.isArray(response?.data) ? response.data : []);
     } catch (error) {
       console.log('error', error);
     } finally {
@@ -294,7 +295,7 @@ const IndexFundPanel: React.FC<IndexFundPanelProps> = ({
       title: '推荐买点', dataIndex: '__推荐买点__', key: '__推荐买点__', width: 120,
       sorter: stringSorter<IndexFundData>('__推荐买点__'),
       render: (value: string) => {
-        if (!value) return <span style={{ color: '#999' }}>-</span>;
+        if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
         const dates = value.split(',')?.reverse()?.filter(d => d.trim());
         return (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
@@ -302,7 +303,7 @@ const IndexFundPanel: React.FC<IndexFundPanelProps> = ({
               <span
                 key={index}
                 style={{
-                  backgroundColor: '#e6f7ff',
+                  backgroundColor: 'var(--app-tint-blue)',
                   color: '#1890ff',
                   padding: '2px 8px',
                   borderRadius: '4px',

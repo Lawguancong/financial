@@ -305,13 +305,13 @@ const IndexComparisonChart: React.FC<IndexComparisonChartProps> = (props) => {
           marginTop: 12,
           marginBottom: 12,
           padding: '12px 20px',
-          background: 'linear-gradient(135deg, #fff7e6 0%, #ffe7ba 100%)',
+          background: 'var(--cmp-note-bg)',
           borderRadius: 8,
-          border: '1px solid #ffd591',
+          border: '1px solid var(--cmp-note-border)',
           boxShadow: '0 2px 8px rgba(250, 140, 22, 0.15)',
         }}
       >
-        <div style={{ fontSize: 13, color: '#8c5d1f', lineHeight: 1.6, marginBottom: 10 }}>
+        <div style={{ fontSize: 13, color: 'var(--cmp-note-text)', lineHeight: 1.6, marginBottom: 10 }}>
           <strong>说明：</strong>{props.note}
           <br />
           右轴面积图按分位分区高亮：<strong>近十年</strong>的{derivedNoun}低于近十年 <strong>{RATIO_LOW_PERCENTILE}% 分位</strong>、或高于近十年 <strong>{RATIO_HIGH_PERCENTILE}% 分位</strong>时改变填充色；
@@ -325,8 +325,8 @@ const IndexComparisonChart: React.FC<IndexComparisonChartProps> = (props) => {
               style={{
                 minWidth: 120,
                 flex: '1 1 120px',
-                background: 'rgba(255, 255, 255, 0.65)',
-                border: '1px solid #ffd591',
+                background: 'var(--cmp-card-bg)',
+                border: '1px solid var(--cmp-note-border)',
                 borderRadius: 8,
                 padding: '8px 16px',
                 display: 'flex',
@@ -334,8 +334,8 @@ const IndexComparisonChart: React.FC<IndexComparisonChartProps> = (props) => {
                 justifyContent: 'center',
               }}
             >
-              <div style={{ fontSize: 12, color: '#8c5d1f' }}>{props.derivedCurrentLabel ?? '当前比值'}</div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: '#d46b08', lineHeight: 1.3 }}>
+              <div style={{ fontSize: 12, color: 'var(--cmp-note-text)' }}>{props.derivedCurrentLabel ?? '当前比值'}</div>
+              <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--cmp-note-value)', lineHeight: 1.3 }}>
                 {ratioStats.current.toFixed(derivedDigits)}
               </div>
             </div>
@@ -346,8 +346,8 @@ const IndexComparisonChart: React.FC<IndexComparisonChartProps> = (props) => {
                   style={{
                     minWidth: 120,
                     flex: '1 1 120px',
-                    background: 'rgba(255, 255, 255, 0.65)',
-                    border: '1px solid #ffe0b0',
+                    background: 'var(--cmp-card-bg)',
+                    border: '1px solid var(--cmp-card-border)',
                     borderRadius: 8,
                     padding: '8px 16px',
                     display: 'flex',
@@ -355,7 +355,7 @@ const IndexComparisonChart: React.FC<IndexComparisonChartProps> = (props) => {
                     justifyContent: 'center',
                   }}
                 >
-                  <div style={{ fontSize: 12, color: '#8c5d1f' }}>{left.name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--cmp-note-text)' }}>{left.name}</div>
                   <div style={{ fontSize: 20, fontWeight: 700, color: left.color, lineHeight: 1.3 }}>
                     {latestValues.left.toFixed(derivedDigits)}{props.valueSuffix}
                   </div>
@@ -364,8 +364,8 @@ const IndexComparisonChart: React.FC<IndexComparisonChartProps> = (props) => {
                   style={{
                     minWidth: 120,
                     flex: '1 1 120px',
-                    background: 'rgba(255, 255, 255, 0.65)',
-                    border: '1px solid #ffe0b0',
+                    background: 'var(--cmp-card-bg)',
+                    border: '1px solid var(--cmp-card-border)',
                     borderRadius: 8,
                     padding: '8px 16px',
                     display: 'flex',
@@ -373,7 +373,7 @@ const IndexComparisonChart: React.FC<IndexComparisonChartProps> = (props) => {
                     justifyContent: 'center',
                   }}
                 >
-                  <div style={{ fontSize: 12, color: '#8c5d1f' }}>{right.name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--cmp-note-text)' }}>{right.name}</div>
                   <div style={{ fontSize: 20, fontWeight: 700, color: right.color, lineHeight: 1.3 }}>
                     {latestValues.right.toFixed(derivedDigits)}{props.valueSuffix}
                   </div>
@@ -385,16 +385,16 @@ const IndexComparisonChart: React.FC<IndexComparisonChartProps> = (props) => {
               style={{
                 minWidth: 150,
                 flex: '1 1 150px',
-                background: 'rgba(255, 255, 255, 0.65)',
-                border: '1px solid #ffe0b0',
+                background: 'var(--cmp-card-bg)',
+                border: '1px solid var(--cmp-card-border)',
                 borderRadius: 8,
                 padding: '8px 14px',
               }}
             >
-              <div style={{ fontSize: 12, fontWeight: 600, color: '#ad6800', marginBottom: 4 }}>全历史分位</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--cmp-note-strong)', marginBottom: 4 }}>全历史分位</div>
               {ratioStats.fullPercentiles.map((item) => (
-                <div key={item.percentile} style={{ fontSize: 13, color: '#8c5d1f', lineHeight: 1.7 }}>
-                  {item.percentile}%：<b style={{ color: '#ad6800' }}>{item.value.toFixed(derivedDigits)}</b>
+                <div key={item.percentile} style={{ fontSize: 13, color: 'var(--cmp-note-text)', lineHeight: 1.7 }}>
+                  {item.percentile}%：<b style={{ color: 'var(--cmp-note-strong)' }}>{item.value.toFixed(derivedDigits)}</b>
                 </div>
               ))}
             </div>
@@ -404,16 +404,16 @@ const IndexComparisonChart: React.FC<IndexComparisonChartProps> = (props) => {
                 style={{
                   minWidth: 150,
                   flex: '1 1 150px',
-                  background: 'rgba(255, 255, 255, 0.65)',
-                  border: '1px solid #ffe0b0',
+                  background: 'var(--cmp-card-bg)',
+                  border: '1px solid var(--cmp-card-border)',
                   borderRadius: 8,
                   padding: '8px 14px',
                 }}
               >
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#ad6800', marginBottom: 4 }}>近十年分位</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--cmp-note-strong)', marginBottom: 4 }}>近十年分位</div>
                 {ratioStats.recentPercentiles.map((item) => (
-                  <div key={item.percentile} style={{ fontSize: 13, color: '#8c5d1f', lineHeight: 1.7 }}>
-                    {item.percentile}%：<b style={{ color: '#ad6800' }}>{item.value.toFixed(derivedDigits)}</b>
+                  <div key={item.percentile} style={{ fontSize: 13, color: 'var(--cmp-note-text)', lineHeight: 1.7 }}>
+                    {item.percentile}%：<b style={{ color: 'var(--cmp-note-strong)' }}>{item.value.toFixed(derivedDigits)}</b>
                   </div>
                 ))}
               </div>

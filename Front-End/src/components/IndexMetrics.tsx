@@ -172,7 +172,7 @@ const IndexMetrics: React.FC<IndexMetricsProps> = ({ data, closeValueType = 'pri
             y: {
               position: 'right' as const,
               title: '百分比(%)',
-              style: { titleFill: '#6c6868ff' },
+              style: { titleFill: '#8c8c8c' },
             },
           },
         },

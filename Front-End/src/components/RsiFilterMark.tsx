@@ -117,7 +117,7 @@ const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
           <RightOutlined
             style={{
               fontSize: 12,
-              color: '#8c8c8c',
+              color: 'var(--app-text-secondary)',
               transition: 'transform 0.2s ease',
               transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
             }}
@@ -181,17 +181,17 @@ interface PercentileTradeRow {
 
 // 样式常量
 const chartContainerStyle: React.CSSProperties = {
-  background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
-  border: '1px solid #e8e8e8',
+  background: 'var(--chart-panel-bg)',
+  border: '1px solid var(--chart-panel-border)',
   borderRadius: 8,
   padding: '12px 16px',
-  boxShadow: '0 1px 4px rgba(0, 0, 0, 0.04)',
+  boxShadow: 'var(--chart-panel-shadow)',
 };
 const chartLabelStyle: React.CSSProperties = {
   fontWeight: 600,
   fontSize: 14,
   marginBottom: 8,
-  color: '#262626',
+  color: 'var(--chart-panel-text)',
   display: 'flex',
   alignItems: 'center',
   gap: 8,
@@ -208,7 +208,7 @@ const sectionAccentStyle = (color: string): React.CSSProperties => ({
 /** 分类标题副标题样式（12px 灰色，用于补充说明该分类的策略口径） */
 const sectionSubStyle: React.CSSProperties = {
   fontSize: 12,
-  color: '#8c8c8c',
+  color: 'var(--chart-panel-subtext)',
   fontWeight: 400,
   marginLeft: 4,
 };
@@ -235,13 +235,13 @@ const rsiLineBaseConfig = {
   xAxis: {
     type: 'time' as const,
     tickFormatter: (value: string) => moment(value).format('YYYYMMDD'),
-    label: { style: { fill: '#595959', fontSize: 11 } },
+    label: { style: { fontSize: 11 } },
   },
   yAxis: {
     min: 0,
     max: 100,
-    grid: { line: { style: { stroke: '#e8e8e8', lineDash: [3, 3] } } },
-    label: { style: { fill: '#595959', fontSize: 11 } },
+    grid: { line: { style: { lineDash: [3, 3] } } },
+    label: { style: { fontSize: 11 } },
   },
   legend: false as const,
   tooltip: {
@@ -529,9 +529,9 @@ const ruleNoteStyle: React.CSSProperties = {
   padding: '8px 12px',
   fontSize: 12,
   lineHeight: 1.8,
-  color: '#8c8c8c',
-  background: '#fafafa',
-  borderBottom: '1px solid #f0f0f0',
+  color: 'var(--app-text-secondary)',
+  background: 'var(--app-surface-muted)',
+  borderBottom: '1px solid var(--app-border)',
 };
 
 /** 规则说明中的星级标签样式（橙色加粗） */
@@ -581,13 +581,13 @@ const QuantRuleNote: React.FC<{ type: 'stock' | 'index' | 'fund' | 'commodity' }
           </div>
         );
       })}
-      <div style={{ color: '#595959', marginTop: 4 }}>
+      <div style={{ color: 'var(--app-text-secondary)', marginTop: 4 }}>
         定量策略使用固定绝对 RSI6 阈值，<b>不受 as-of 分位窗口约束</b>（不依赖近 {RSI_ASOF_WINDOW_YEARS} 年 / 至少 {MQ_MIN_SAMPLE_MONTHS} 个样本）；as-of 仅用于周/月/季 RSI 值的计算。
       </div>
-      <div style={{ color: '#595959', marginTop: 4 }}>
+      <div style={{ color: 'var(--app-text-secondary)', marginTop: 4 }}>
         价格口径：优先使用<b>后复权或全收益</b>序列，避免分红/拆股造成的价格缺口 —— 个股为后复权，基金为累计收益率（全收益口径）；指数/商品/期货按各自行情序列计算。
       </div>
-      <div style={{ color: '#595959' }}>不满足以上任一条件则不构成买点，表格仅展示命中的买点记录。</div>
+      <div style={{ color: 'var(--app-text-secondary)' }}>不满足以上任一条件则不构成买点，表格仅展示命中的买点记录。</div>
     </div>
   );
 };
@@ -1698,8 +1698,8 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
         borderRadius: 10,
         background: hasSampleRange
           ? `linear-gradient(90deg, ${withAlpha('#722ed1', 0.09)} 0%, ${withAlpha('#1890ff', 0.05)} 100%)`
-          : 'linear-gradient(90deg, #fafbfc 0%, #f2f5f9 100%)',
-        border: `1px solid ${hasSampleRange ? withAlpha('#722ed1', 0.3) : '#e6eaf1'}`,
+          : 'var(--app-surface-muted)',
+        border: `1px solid ${hasSampleRange ? withAlpha('#722ed1', 0.3) : 'var(--app-border)'}`,
         boxShadow: hasSampleRange ? `0 2px 10px ${withAlpha('#722ed1', 0.08)}` : 'none',
         transition: 'background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease',
       }}
@@ -1715,17 +1715,18 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               height: 28,
               borderRadius: 8,
               fontSize: 14,
-              color: hasSampleRange ? '#fff' : '#8c8c8c',
+              color: hasSampleRange ? '#fff' : 'var(--app-text-secondary)',
               background: hasSampleRange
                 ? 'linear-gradient(135deg, #722ed1 0%, #1890ff 100%)'
-                : '#eceff4',
+                : 'var(--app-surface-muted)',
+              border: hasSampleRange ? 'none' : '1px solid var(--app-border)',
               boxShadow: hasSampleRange ? `0 2px 6px ${withAlpha('#722ed1', 0.25)}` : 'none',
             }}
           >
             <CalendarOutlined />
           </span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: '#262626' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--app-text)' }}>
               样本区间
               <Tag
                 color={hasSampleRange ? 'purple' : undefined}
@@ -1734,7 +1735,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
                 {hasSampleRange ? '已启用' : '全部数据'}
               </Tag>
             </span>
-            <span style={{ fontSize: 11.5, color: '#8c8c8c', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: 11.5, color: 'var(--app-text-secondary)', whiteSpace: 'nowrap' }}>
               {sampleRangeStats
                 ? `${sampleRangeStats.count.toLocaleString()} 个样本点 · ${sampleRangeStats.first} ~ ${sampleRangeStats.last}`
                 : '暂无可用样本'}
@@ -1748,7 +1749,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
             size="small"
             value={sampleRange}
             placeholder={['开始日期', '结束日期']}
-            style={{ width: 280 }}
+            style={{ width: 'min(280px, 100%)' }}
             onChange={(dates) => setSampleRange(dates ?? null)}
             disabledDate={(current) => {
               if (!current || !dataDateBounds) return false;
@@ -1786,12 +1787,12 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
           borderTop: `1px dashed ${withAlpha('#722ed1', 0.18)}`,
           fontSize: 12,
           lineHeight: 1.7,
-          color: '#5c6b82',
+          color: 'var(--app-text-secondary)',
         }}
       >
         <InfoCircleOutlined style={{ color: '#722ed1', marginTop: 3 }} />
         <span>
-          选择区间后执行<span style={{ color: '#262626', fontWeight: 600 }}>「先筛选样本，再重新计算」</span>：先按区间裁剪数据，
+          选择区间后执行<span style={{ color: 'var(--app-text)', fontWeight: 600 }}>「先筛选样本，再重新计算」</span>：先按区间裁剪数据，
           <span style={{ color: '#1890ff', fontWeight: 600 }}>再基于筛选结果重算 RSI6、历史分位与买卖点</span>
           （不使用区间外数据，避免未来信息干扰）；可用于对比标的在不同年份的策略表现。支持三种区间：
           <span style={{ color: '#722ed1', fontWeight: 600 }}>同时选择开始与结束</span>（按所选闭区间裁剪）、
@@ -1822,12 +1823,12 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
           gap: 12,
           padding: '48px 0',
           borderRadius: 8,
-          background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
-          border: '1px solid #e8e8e8',
+          background: 'var(--chart-panel-bg)',
+          border: '1px solid var(--app-border)',
         }}
       >
         <Spin size="large" />
-        <span style={{ fontSize: 13, color: '#8c8c8c' }}>RSI6 多周期指标与买卖点计算中，请稍候…</span>
+        <span style={{ fontSize: 13, color: 'var(--app-text-secondary)' }}>RSI6 多周期指标与买卖点计算中，请稍候…</span>
       </div>
     );
   }
@@ -1848,12 +1849,12 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
         }}
       >
         <InfoCircleOutlined style={{ color: '#1890ff', fontSize: 15, marginTop: 2 }} />
-        <span style={{ fontSize: 12.5, lineHeight: 1.8, color: '#46536b' }}>
+        <span style={{ fontSize: 12.5, lineHeight: 1.8, color: 'var(--app-text-secondary)' }}>
           <span style={{ color: '#fa541c', fontWeight: 600 }}>长期上涨(标的/指数)才有效</span>：多周期 RSI6 同步进入 <span style={{ color: '#1890ff', fontWeight: 600 }}>历史极端底部</span>时，为
           <span style={{ color: '#1890ff', fontWeight: 600 }}>高胜率分批布局信号</span>
           ；
           <span style={{ color: '#fa541c', fontWeight: 600 }}>非买入即涨</span>
-          ，宜<span style={{ color: '#262626', fontWeight: 600 }}>分批建仓</span>、<span style={{ color: '#fa541c', fontWeight: 600 }}>勿一次性重仓</span>。
+          ，宜<span style={{ color: 'var(--app-text)', fontWeight: 600 }}>分批建仓</span>、<span style={{ color: '#fa541c', fontWeight: 600 }}>勿一次性重仓</span>。
         </span>
       </div>
       <CollapsibleCard
@@ -1889,7 +1890,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', marginBottom: 4 }}>
-                    <span style={{ fontSize: 14, color: '#595959', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ fontSize: 14, color: 'var(--app-text-secondary)', display: 'flex', alignItems: 'center', gap: 6 }}>
                       <span
                         style={{
                           display: 'inline-block',
@@ -1924,7 +1925,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
                       gridTemplateColumns: RSI_PERCENTILE_GRID_TEMPLATE,
                       columnGap: 4,
                       fontSize: 11,
-                      color: '#8c8c8c',
+                      color: 'var(--app-text-secondary)',
                       fontVariantNumeric: 'tabular-nums',
                       lineHeight: 1.6,
                     }}
@@ -1955,7 +1956,7 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
                     >
                       位置
                       <Tooltip title={RSI_POSITION_TIP}>
-                        <InfoCircleOutlined style={{ fontSize: 10, color: '#bfbfbf', cursor: 'help' }} />
+                        <InfoCircleOutlined style={{ fontSize: 10, color: 'var(--app-text-tertiary)', cursor: 'help' }} />
                       </Tooltip>
                     </span>
                   </div>
@@ -1972,18 +1973,18 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
-                      <span style={{ color: index === 0 ? '#595959' : '#8c8c8c', fontWeight: index === 0 ? 600 : 400, whiteSpace: 'nowrap' }}>
+                      <span style={{ color: index === 0 ? 'var(--app-text)' : 'var(--app-text-tertiary)', fontWeight: index === 0 ? 600 : 400, whiteSpace: 'nowrap' }}>
                         {win.label}
                       </span>
                       {win.percentiles.map((value, colIndex) => (
                         <span
                           key={RSI_PERCENTILE_REFS[colIndex]}
-                          style={{ textAlign: 'right', color: '#595959', fontWeight: 600, whiteSpace: 'nowrap' }}
+                          style={{ textAlign: 'right', color: 'var(--app-text-secondary)', fontWeight: 600, whiteSpace: 'nowrap' }}
                         >
                           {value != null ? value.toFixed(2) : '--'}
                         </span>
                       ))}
-                      <span style={{ textAlign: 'right', color: '#595959', whiteSpace: 'nowrap' }}>
+                      <span style={{ textAlign: 'right', color: 'var(--app-text-secondary)', whiteSpace: 'nowrap' }}>
                         {win.position != null ? `${win.position}%` : '--'}
                       </span>
                     </div>
@@ -1996,16 +1997,16 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
             style={{
               marginTop: 10,
               paddingTop: 8,
-              borderTop: '1px dashed #e8e8e8',
+              borderTop: '1px dashed var(--app-border)',
               display: 'flex',
               alignItems: 'flex-start',
               gap: 6,
               fontSize: 11.5,
               lineHeight: 1.7,
-              color: '#8c8c8c',
+              color: 'var(--app-text-secondary)',
             }}
           >
-            <InfoCircleOutlined style={{ fontSize: 12, color: '#bfbfbf', marginTop: 3, flexShrink: 0 }} />
+            <InfoCircleOutlined style={{ fontSize: 12, color: 'var(--app-text-tertiary)', marginTop: 3, flexShrink: 0 }} />
             <span>{RSI_BOUNDARY_NOTE}</span>
           </div>
         </CollapsibleCard>
@@ -2078,9 +2079,9 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               padding: '8px 12px',
               fontSize: 12,
               lineHeight: 1.8,
-              color: '#8c8c8c',
-              background: '#fafafa',
-              borderBottom: '1px solid #f0f0f0',
+              color: 'var(--app-text-secondary)',
+              background: 'var(--app-surface-muted)',
+              borderBottom: '1px solid var(--app-border)',
             }}
           >
             规则：月RSI6 与 季RSI6 同时触及（≤）对应「截至当月、近 {RSI_ASOF_WINDOW_MONTHS} 个月（约 {RSI_ASOF_WINDOW_YEARS} 年，可配置）」的滚动分位时记为买点，按分位严度分级（星级越高共振越强）。
@@ -2090,13 +2091,13 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
                 <span style={{ color: monthlyRsiColor, fontWeight: 600 }}>≤ {monthlyPercentile}% 分位</span>
                 且 季RSI6{' '}
                 <span style={{ color: quarterlyRsiColor, fontWeight: 600 }}>≤ {quarterlyPercentile}% 分位</span>
-                <span style={{ color: '#8c8c8c' }}>（均按近 {RSI_ASOF_WINDOW_YEARS} 年滚动分位）</span>
+                <span style={{ color: 'var(--app-text-secondary)' }}>（均按近 {RSI_ASOF_WINDOW_YEARS} 年滚动分位）</span>
               </div>
             ))}
-            <div style={{ color: '#595959' }}>
+            <div style={{ color: 'var(--app-text-secondary)' }}>
               按月扫描，季度值取当月「季初→当月」截断口径的季 RSI6（1 月只用 1 月数据、2 月用 1～2 月数据，不使用未来的季末数据回填，与图中季RSI6 折线一致）；同一月份命中多个信号强度档位时取最高星级展示。
             </div>
-            <div style={{ color: '#595959' }}>
+            <div style={{ color: 'var(--app-text-secondary)' }}>
               as-of 口径：判定某月时，分位阈值只用该月及之前、近{' '}
               <span style={{ fontWeight: 600 }}>{RSI_ASOF_WINDOW_MONTHS} 个月</span>（约 {RSI_ASOF_WINDOW_YEARS} 年，可配置）的月/季 RSI6 样本滚动计算（含当月），
               不使用该月之后的数据；历史不足 {RSI_ASOF_WINDOW_YEARS} 年但满 {MQ_MIN_SAMPLE_MONTHS} 个月时使用全部历史；月、季两个窗口均满{' '}
@@ -2107,10 +2108,10 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               卖出规则：月RSI6 与 季RSI6 同时 ≥ 卖出分位时触发
               （★1 ≥{sellLevelText(1)}、★3 ≥{sellLevelText(3)}、★5 ≥{sellLevelText(5)}，
               均按截至当月、近 {RSI_ASOF_WINDOW_YEARS} 年的滚动分位）；
-              <span style={{ color: '#595959' }}>
+              <span style={{ color: 'var(--app-text-secondary)' }}>
                 ★1 为卖出触发档，★3/★5 仅标注卖出强度（颜色越深星级越高）；触发后按信号日收盘价一次性卖出。
               </span>
-              <span style={{ color: '#595959' }}>
+              <span style={{ color: 'var(--app-text-secondary)' }}>
                 ★5 按持仓周期配对：首笔 ★5 买入建仓，卖出前出现的后续 ★5 买入也共用同一卖出信号
                 （每笔按自身买入价独立计算收益与持有天数）；★1/★3买点及未配对的★5买点卖出列留空。
               </span>
@@ -2144,10 +2145,10 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
             </span>
           }
           cardStyle={{
-            background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
+            background: 'var(--chart-panel-bg)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', rowGap: 4, marginBottom: 8, fontSize: 12, color: '#595959' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', rowGap: 4, marginBottom: 8, fontSize: 12, color: 'var(--app-text-secondary)' }}>
             <span>
               <span style={{ color: '#7ed957', fontWeight: 700 }}>●</span> ★1 买点（≤{buyLevelText(1)}）
             </span>
@@ -2218,10 +2219,10 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
             </span>
           }
           cardStyle={{
-            background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
+            background: 'var(--chart-panel-bg)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, fontSize: 12, color: '#595959' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, fontSize: 12, color: 'var(--app-text-secondary)' }}>
             <span>
               <span style={{ color: '#00a800', fontWeight: 700 }}>●</span> 买点（星级越高颜色越深）
             </span>
@@ -2246,9 +2247,9 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               padding: '8px 12px',
               fontSize: 12,
               lineHeight: 1.8,
-              color: '#8c8c8c',
-              background: '#fafafa',
-              borderBottom: '1px solid #f0f0f0',
+              color: 'var(--app-text-secondary)',
+              background: 'var(--app-surface-muted)',
+              borderBottom: '1px solid var(--app-border)',
             }}
           >
             规则：空仓时月RSI6{' '}
@@ -2256,15 +2257,15 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               ≤ {MONTHLY_RSI_PCT_BUY_PERCENTILE}% 分位
             </span>
             （截至当月、近 {RSI_ASOF_WINDOW_YEARS} 年滚动）第一次买入建仓；
-            <span style={{ color: '#595959' }}>持仓期间每月月RSI6 触及（≤）该分位即重复买入（加仓），表格中逐笔列出全部买入</span>
+            <span style={{ color: 'var(--app-text-secondary)' }}>持仓期间每月月RSI6 触及（≤）该分位即重复买入（加仓），表格中逐笔列出全部买入</span>
             ；月RSI6{' '}
             <span style={{ color: monthlyRsiColor, fontWeight: 600 }}>
               ≥ {MONTHLY_RSI_PCT_SELL_PERCENTILE}% 分位
             </span>
             （截至当月、近 {RSI_ASOF_WINDOW_YEARS} 年滚动）时卖出，
-            <span style={{ color: '#595959' }}>持有天数与收益率仅按「卖出 − 第一次买入」配对计算，加仓行不展示收益；卖出必有对应的在先买入</span>
+            <span style={{ color: 'var(--app-text-secondary)' }}>持有天数与收益率仅按「卖出 − 第一次买入」配对计算，加仓行不展示收益；卖出必有对应的在先买入</span>
             ；未触及卖出分位则继续持有等待后续信号；末尾未卖出记为“持仓中”。
-            <div style={{ color: '#595959' }}>
+            <div style={{ color: 'var(--app-text-secondary)' }}>
               as-of 口径：每一期只用当期及之前、近{' '}
               <span style={{ fontWeight: 600 }}>{RSI_ASOF_WINDOW_MONTHS} 个月</span>（约 {RSI_ASOF_WINDOW_YEARS} 年，可配置）的月RSI6 样本滚动计算分位阈值；
               历史不足 {RSI_ASOF_WINDOW_YEARS} 年但满 <span style={{ fontWeight: 600 }}>{SINGLE_PERIOD_MIN_SAMPLE_COUNT} 个</span>有效样本时使用全部历史，满该样本数后才开始产生信号；
@@ -2299,10 +2300,10 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
             </span>
           }
           cardStyle={{
-            background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
+            background: 'var(--chart-panel-bg)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, fontSize: 12, color: '#595959' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, fontSize: 12, color: 'var(--app-text-secondary)' }}>
             <span>
               <span style={{ color: '#00a800', fontWeight: 700 }}>●</span> 第一次买入
             </span>
@@ -2334,9 +2335,9 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
                 padding: '8px 12px',
                 fontSize: 12,
                 lineHeight: 1.8,
-                color: '#8c8c8c',
-                background: '#fafafa',
-                borderBottom: '1px solid #f0f0f0',
+                color: 'var(--app-text-secondary)',
+                background: 'var(--app-surface-muted)',
+                borderBottom: '1px solid var(--app-border)',
               }}
             >
               规则：空仓时周RSI6{' '}
@@ -2344,15 +2345,15 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
                 ≤ {WEEKLY_RSI_BUY_PERCENTILE}% 分位
               </span>
               （截至当周、近 {RSI_ASOF_WINDOW_YEARS} 年滚动）第一次买入建仓；
-              <span style={{ color: '#595959' }}>持仓期间每一周周RSI6 触及（≤）该分位即重复买入（加仓），表格中逐笔列出全部买入</span>
+              <span style={{ color: 'var(--app-text-secondary)' }}>持仓期间每一周周RSI6 触及（≤）该分位即重复买入（加仓），表格中逐笔列出全部买入</span>
               ；周RSI6{' '}
               <span style={{ color: weeklyRsiColor, fontWeight: 600 }}>
                 ≥ {WEEKLY_RSI_SELL_PERCENTILE}% 分位
               </span>
               （截至当周、近 {RSI_ASOF_WINDOW_YEARS} 年滚动）时卖出，
-              <span style={{ color: '#595959' }}>持有天数与收益率仅按「卖出 − 第一次买入」配对计算，加仓行不展示收益；卖出必有对应的在先买入</span>
+              <span style={{ color: 'var(--app-text-secondary)' }}>持有天数与收益率仅按「卖出 − 第一次买入」配对计算，加仓行不展示收益；卖出必有对应的在先买入</span>
               ；未触及卖出分位则继续持有等待后续信号；末尾未卖出记为“持仓中”。
-              <div style={{ color: '#595959' }}>
+              <div style={{ color: 'var(--app-text-secondary)' }}>
                 as-of 口径：每一期只用当期及之前、近{' '}
                 <span style={{ fontWeight: 600 }}>{RSI_ASOF_WINDOW_MONTHS} 个月</span>（约 {RSI_ASOF_WINDOW_YEARS} 年，可配置）的周RSI6 样本滚动计算分位阈值；
                 历史不足 {RSI_ASOF_WINDOW_YEARS} 年但满 <span style={{ fontWeight: 600 }}>{SINGLE_PERIOD_MIN_SAMPLE_COUNT} 个</span>有效样本时使用全部历史，满该样本数后才开始产生信号；
@@ -2387,10 +2388,10 @@ const RsiFilterMark: React.FC<RsiFilterMarkProps> = ({ data, type, visiblePeriod
               </span>
             }
             cardStyle={{
-              background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
+              background: 'var(--chart-panel-bg)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, fontSize: 12, color: '#595959' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 8, fontSize: 12, color: 'var(--app-text-secondary)' }}>
               <span>
                 <span style={{ color: '#00a800', fontWeight: 700 }}>●</span> 第一次买入
               </span>

@@ -65,7 +65,8 @@ const OpenFundPanel: React.FC<OpenFundPanelProps> = ({
         params: { symbol: fundType },
       });
       console.log('开放式基金 -> response', response);
-      setData(response?.data || []);
+      // 接口异常时可能返回 HTML/对象，非数组统一回退为空列表，避免表格渲染崩溃
+      setData(Array.isArray(response?.data) ? response.data : []);
     } catch (error) {
       console.log('error', error);
     } finally {

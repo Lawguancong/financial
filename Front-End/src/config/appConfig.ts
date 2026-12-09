@@ -34,6 +34,27 @@ export const appConfig = {
   },
 
   /**
+   * 全局主题与响应式布局配置。
+   * 主题模式支持浅色 / 暗黑两档，用户选择持久化到 localStorage。
+   */
+  theme: {
+    /** 主题模式持久化键（index.html 首屏脚本需与之一致，避免刷新闪白） */
+    storageKey: 'financial-workbench-theme',
+    /** 默认主题模式：light = 浅色 */
+    defaultMode: 'light' as 'light' | 'dark',
+    /** 品牌主色 */
+    primaryColor: '#2f6bff',
+    /** 全局卡片圆角 */
+    borderRadius: 10,
+    /** 侧边栏展开宽度（px） */
+    siderWidth: 232,
+    /** 侧边栏收起宽度（px） */
+    siderCollapsedWidth: 80,
+    /** 移动端断点（px）：小于该值使用抽屉式导航 */
+    mobileBreakpoint: 768,
+  },
+
+  /**
    * 列表页「自选 / 自定义分组」存储配置：列表页负责读写，详情页「加入自选 / 加入分组 / 移出分组」
    * 复用同一份 localStorage 数据，保证两处完全互通。
    */

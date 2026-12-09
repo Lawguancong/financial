@@ -28,7 +28,8 @@ const FundAchievement: React.FC<FundAchievementProps> = ({ symbol }) => {
         params: { symbol },
       });
       console.log('基金业绩 -> response', response);
-      setData(response?.data || []);
+      // 接口异常时可能返回 HTML/对象，非数组统一回退为空列表
+      setData(Array.isArray(response?.data) ? response.data : []);
     } catch (error) {
       console.error('获取基金业绩数据失败:', error);
     } finally {

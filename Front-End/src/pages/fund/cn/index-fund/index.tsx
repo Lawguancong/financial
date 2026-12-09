@@ -38,7 +38,8 @@ const IndexFund: React.FC = () => {
         params: { symbol, indicator },
       });
       console.log('指数型基金 -> response', response);
-      setData(response?.data || []);
+      // 接口异常时可能返回 HTML/对象，非数组统一回退为空列表
+      setData(Array.isArray(response?.data) ? response.data : []);
     } catch (error) {
       console.log('error', error);
     } finally {

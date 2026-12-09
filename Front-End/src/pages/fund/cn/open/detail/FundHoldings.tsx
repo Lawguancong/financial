@@ -108,7 +108,7 @@ const FundHoldings: React.FC<FundHoldingsProps> = ({ symbol }) => {
       render: (name: string, record: StockHolding) => (
         <Link
           to={`/stock/a/stock/detail?symbol=${record.股票代码}&name=${encodeURIComponent(record.股票名称 || '')}`}
-          style={{ color: '#333', fontWeight: 600 }}
+          style={{ color: 'var(--app-text)', fontWeight: 600 }}
         >
           {name}
         </Link>
@@ -131,7 +131,7 @@ const FundHoldings: React.FC<FundHoldingsProps> = ({ symbol }) => {
             format={(percent) => `${percent?.toFixed(2)}%`}
             style={{ width: '100px', margin: 0 }}
           />
-          <span style={{ color: value > 5 ? '#f5222d' : '#666', fontWeight: 'bold', minWidth: '60px' }}>
+          <span style={{ color: value > 5 ? '#f5222d' : 'var(--app-text-secondary)', fontWeight: 'bold', minWidth: '60px' }}>
             {value.toFixed(2)}%
           </span>
         </div>
@@ -144,7 +144,7 @@ const FundHoldings: React.FC<FundHoldingsProps> = ({ symbol }) => {
       width: 120,
       align: 'right' as const,
       render: (value: number) => (
-        <span style={{ color: '#666' }}>
+        <span style={{ color: 'var(--app-text-secondary)' }}>
           {value > 10000 ? `${(value / 10000).toFixed(2)}万` : value.toLocaleString()}
         </span>
       ),

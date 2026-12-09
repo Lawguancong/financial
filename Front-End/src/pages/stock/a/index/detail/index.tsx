@@ -167,7 +167,7 @@ const IndexDetail: React.FC = () => {
             y: {
               position: 'right',
               title: chartName,
-              style: { titleFill: '#6c6868ff' },
+              style: { titleFill: '#8c8c8c' },
             },
           },
         },
@@ -190,7 +190,7 @@ const IndexDetail: React.FC = () => {
         />
       </div>
 
-      <div style={{ marginBottom: '16px', padding: '16px', background: '#f5f5f5', borderRadius: '8px' }}>
+      <div style={{ marginBottom: '16px', padding: '16px', background: 'var(--app-surface-muted)', borderRadius: '8px' }}>
         <p><strong>时间范围：</strong></p>
         <Radio.Group value={timeRange} onChange={(e) => setTimeRange(e.target.value)}>
           <Radio.Button value="上市以来">上市以来</Radio.Button>

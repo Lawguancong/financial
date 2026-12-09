@@ -83,7 +83,7 @@ const RulePopover: React.FC<{
       content: { padding: '10px 12px' },
     }}
     content={
-      <div style={{ maxWidth: 470, maxHeight: 420, overflowY: 'auto', fontSize: 12, color: '#46536b', lineHeight: 1.75 }}>
+      <div style={{ maxWidth: 470, maxHeight: 420, overflowY: 'auto', fontSize: 12, color: 'var(--app-text-secondary)', lineHeight: 1.75 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color, fontWeight: 600 }}>
           <span style={{ display: 'inline-flex', fontSize: 12 }}>{icon}</span>
           {heading}
@@ -319,13 +319,8 @@ export const BuyPointActionGroup: React.FC<BuyPointActionGroupProps> = ({
 
   return (
   <div
-    style={{
-      display: 'grid',
-      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-      columnGap: 12,
-      rowGap: 12,
-      marginBottom: 12,
-    }}
+    className="buy-point-action-group"
+    style={{ marginBottom: 12 }}
   >
     <ActionButton
       icon={<CalculatorOutlined />}

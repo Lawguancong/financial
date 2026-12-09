@@ -164,7 +164,7 @@ const FundIndustryAllocation: React.FC<FundIndustryAllocationProps> = ({ symbol 
                   alignItems: 'center',
                   gap: '16px',
                   padding: '16px',
-                  background: '#fafafa',
+                  background: 'var(--app-surface-muted)',
                   borderRadius: '8px',
                   borderLeft: `4px solid ${getColorByRank(index)}`,
                   transition: 'all 0.3s ease',
@@ -200,7 +200,7 @@ const FundIndustryAllocation: React.FC<FundIndustryAllocationProps> = ({ symbol 
                     format={() => ''}
                     style={{ marginBottom: '4px' }}
                   />
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#999' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--app-text-tertiary)' }}>
                     <span>截止时间: {item.截止时间}</span>
                     <span>
                       {item.市值 >= 10000 
@@ -215,7 +215,7 @@ const FundIndustryAllocation: React.FC<FundIndustryAllocationProps> = ({ symbol 
               display: 'flex',
               justifyContent: 'space-between',
               padding: '16px',
-              background: '#f0f5ff',
+              background: 'var(--app-tint-blue)',
               borderRadius: '8px',
               marginTop: '8px',
             }}>

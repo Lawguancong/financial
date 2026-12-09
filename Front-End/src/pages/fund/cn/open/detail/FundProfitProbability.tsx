@@ -111,7 +111,7 @@ const FundProfitProbability: React.FC<FundProfitProbabilityProps> = ({ symbol })
                   <div
                     style={{
                       padding: '20px',
-                      background: '#fafafa',
+                      background: 'var(--app-surface-muted)',
                       borderRadius: '12px',
                       borderLeft: `4px solid ${getProbabilityColor(item.盈利概率)}`,
                       transition: 'all 0.3s ease',
@@ -132,7 +132,7 @@ const FundProfitProbability: React.FC<FundProfitProbabilityProps> = ({ symbol })
                         <ClockCircleOutlined style={{ fontSize: '20px', color: getProbabilityColor(item.盈利概率) }} />
                       </div>
                       <div>
-                        <div style={{ fontSize: '14px', fontWeight: 500, color: '#333' }}>{item.持有时长}</div>
+                        <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--app-text)' }}>{item.持有时长}</div>
                         <Tag color={getProbabilityColor(item.盈利概率)} style={{ marginTop: '4px' }}>
                           {getProbabilityLevel(item.盈利概率)}概率
                         </Tag>
@@ -142,7 +142,7 @@ const FundProfitProbability: React.FC<FundProfitProbabilityProps> = ({ symbol })
                     {/* 盈利概率 */}
                     <div style={{ marginBottom: '12px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                        <span style={{ fontSize: '12px', color: '#666' }}>
+                        <span style={{ fontSize: '12px', color: 'var(--app-text-secondary)' }}>
                           <TrophyOutlined style={{ marginRight: '4px' }} />
                           盈利概率
                         </span>
@@ -154,14 +154,13 @@ const FundProfitProbability: React.FC<FundProfitProbabilityProps> = ({ symbol })
                         percent={item.盈利概率}
                         showInfo={false}
                         strokeColor={getProbabilityColor(item.盈利概率)}
-                        trailColor="#e8e8e8"
                       />
                     </div>
 
                     {/* 平均收益 */}
                     <div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                        <span style={{ fontSize: '12px', color: '#666' }}>
+                        <span style={{ fontSize: '12px', color: 'var(--app-text-secondary)' }}>
                           <RiseOutlined style={{ marginRight: '4px' }} />
                           平均收益
                         </span>
@@ -173,7 +172,6 @@ const FundProfitProbability: React.FC<FundProfitProbabilityProps> = ({ symbol })
                         percent={Math.min(item.平均收益, 100)}
                         showInfo={false}
                         strokeColor={getReturnColor(item.平均收益)}
-                        trailColor="#e8e8e8"
                       />
                     </div>
                   </div>
@@ -185,13 +183,13 @@ const FundProfitProbability: React.FC<FundProfitProbabilityProps> = ({ symbol })
             <div
               style={{
                 padding: '16px',
-                background: '#f6ffed',
+                background: 'var(--app-tint-green)',
                 borderRadius: '8px',
                 border: '1px solid #b7eb8f',
               }}
             >
               <div style={{ fontWeight: 500, color: '#52c41a', marginBottom: '8px' }}>💡 投资建议</div>
-              <div style={{ fontSize: '13px', color: '#666', lineHeight: 1.8 }}>
+              <div style={{ fontSize: '13px', color: 'var(--app-text-secondary)', lineHeight: 1.8 }}>
                 {data.length > 0 && (
                   <>
                     根据历史数据，持有该基金

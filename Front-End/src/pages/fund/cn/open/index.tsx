@@ -209,7 +209,7 @@ const FundOpen: React.FC = () => {
       key: '__推荐买点百分位__',
       width: 120,
       render: (value: string) => {
-        if (!value) return <span style={{ color: '#999' }}>-</span>;
+        if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
         const dates = value.split(',').reverse().filter(d => d.trim());
         return (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -221,7 +221,7 @@ const FundOpen: React.FC = () => {
                   title={recent ? '近期买点（100天内）' : undefined}
                   style={recent
                     ? {
-                      backgroundColor: '#fff7e6',
+                      backgroundColor: 'var(--app-tint-orange)',
                       color: '#d46b08',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -230,7 +230,7 @@ const FundOpen: React.FC = () => {
                       border: '2px solid #fa8c16',
                     }
                     : {
-                      backgroundColor: '#f6ffed',
+                      backgroundColor: 'var(--app-tint-green)',
                       color: '#52c41a',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -252,7 +252,7 @@ const FundOpen: React.FC = () => {
       key: '__推荐买点定量__',
       width: 120,
       render: (value: string) => {
-        if (!value) return <span style={{ color: '#999' }}>-</span>;
+        if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
         const dates = value.split(',').reverse().filter(d => d.trim());
         return (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -264,7 +264,7 @@ const FundOpen: React.FC = () => {
                   title={recent ? '近期买点（100天内）' : undefined}
                   style={recent
                     ? {
-                      backgroundColor: '#fff7e6',
+                      backgroundColor: 'var(--app-tint-orange)',
                       color: '#d46b08',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -273,7 +273,7 @@ const FundOpen: React.FC = () => {
                       border: '2px solid #fa8c16',
                     }
                     : {
-                      backgroundColor: '#e6f7ff',
+                      backgroundColor: 'var(--app-tint-blue)',
                       color: '#1890ff',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -296,7 +296,7 @@ const FundOpen: React.FC = () => {
       key: '__月RSI6百分位__',
       width: 120,
       render: (value: string) => {
-        if (!value) return <span style={{ color: '#999' }}>-</span>;
+        if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
         const dates = value.split(',').reverse().filter(d => d.trim());
         return (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -308,7 +308,7 @@ const FundOpen: React.FC = () => {
                   title={recent ? '近期买点（100天内）' : undefined}
                   style={recent
                     ? {
-                      backgroundColor: '#fff7e6',
+                      backgroundColor: 'var(--app-tint-orange)',
                       color: '#d46b08',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -317,7 +317,7 @@ const FundOpen: React.FC = () => {
                       border: '2px solid #fa8c16',
                     }
                     : {
-                      backgroundColor: '#f9f0ff',
+                      backgroundColor: 'var(--app-tint-purple)',
                       color: '#722ed1',
                       padding: '2px 8px',
                       borderRadius: 4,

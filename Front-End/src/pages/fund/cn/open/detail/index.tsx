@@ -94,7 +94,7 @@ const FundOpenDetail: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px', minHeight: '100vh', background: '#f5f5f5' }}>
+    <div style={{ padding: '24px', minHeight: '100vh', background: 'var(--app-bg)' }}>
       <Spin spinning={loading}>
         {/* 基金标题卡片 */}
         <Card 
@@ -152,7 +152,7 @@ const FundOpenDetail: React.FC = () => {
                     alignItems: 'center', 
                     gap: '12px',
                     padding: '16px',
-                    background: '#fafafa',
+                    background: 'var(--app-surface-muted)',
                     borderRadius: '8px',
                     borderLeft: `3px solid ${item.color}`,
                     transition: 'all 0.3s ease',
@@ -164,7 +164,7 @@ const FundOpenDetail: React.FC = () => {
                     e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.background = '#fafafa';
+                    e.currentTarget.style.background = 'var(--app-surface-muted)';
                     e.currentTarget.style.transform = 'translateY(0)';
                     e.currentTarget.style.boxShadow = 'none';
                   }}
@@ -182,8 +182,8 @@ const FundOpenDetail: React.FC = () => {
                       {React.cloneElement(item.icon, { style: { fontSize: '20px', color: item.color } })}
                     </div>
                     <div style={{ flex: 1 }}>
-                      <p style={{ margin: 0, fontSize: '12px', color: '#888' }}>{item.label}</p>
-                      <p style={{ margin: '4px 0 0 0', fontSize: '14px', fontWeight: '500', color: '#333' }}>
+                      <p style={{ margin: 0, fontSize: '12px', color: 'var(--app-text-tertiary)' }}>{item.label}</p>
+                      <p style={{ margin: '4px 0 0 0', fontSize: '14px', fontWeight: '500', color: 'var(--app-text)' }}>
                         {item.key === '基金经理' && value ? (
                           <a href={`/fund/cn/manager?name=${encodeURIComponent(value)}`} style={{ color: item.color }}>
                             {value}
@@ -220,7 +220,7 @@ const FundOpenDetail: React.FC = () => {
                     alignItems: 'center', 
                     gap: '12px',
                     padding: '16px',
-                    background: '#fafafa',
+                    background: 'var(--app-surface-muted)',
                     borderRadius: '8px',
                     borderLeft: `3px solid ${item.color}`
                   }}>
@@ -237,8 +237,8 @@ const FundOpenDetail: React.FC = () => {
                       {React.cloneElement(item.icon, { style: { fontSize: '20px', color: item.color } })}
                     </div>
                     <div style={{ flex: 1 }}>
-                      <p style={{ margin: 0, fontSize: '12px', color: '#888' }}>{item.label}</p>
-                      <p style={{ margin: '4px 0 0 0', fontSize: '14px', fontWeight: '500', color: '#333' }}>
+                      <p style={{ margin: 0, fontSize: '12px', color: 'var(--app-text-tertiary)' }}>{item.label}</p>
+                      <p style={{ margin: '4px 0 0 0', fontSize: '14px', fontWeight: '500', color: 'var(--app-text)' }}>
                         {value || '-'}
                       </p>
                     </div>
@@ -272,15 +272,15 @@ const FundOpenDetail: React.FC = () => {
                       justifyContent: 'center',
                       width: '40px',
                       height: '40px',
-                      background: '#fffbe6',
+                      background: 'var(--app-tint-gold)',
                       borderRadius: '8px',
                       flexShrink: 0
                     }}>
                       {React.cloneElement(item.icon, { style: { fontSize: '20px', color: '#faad14' } })}
                     </div>
                     <div style={{ flex: 1 }}>
-                      <p style={{ margin: 0, fontSize: '12px', color: '#888', marginBottom: '8px' }}>{item.label}</p>
-                      <p style={{ margin: 0, fontSize: '14px', color: '#333', lineHeight: '1.8' }}>
+                      <p style={{ margin: 0, fontSize: '12px', color: 'var(--app-text-tertiary)', marginBottom: '8px' }}>{item.label}</p>
+                      <p style={{ margin: 0, fontSize: '14px', color: 'var(--app-text)', lineHeight: '1.8' }}>
                         {value}
                       </p>
                     </div>

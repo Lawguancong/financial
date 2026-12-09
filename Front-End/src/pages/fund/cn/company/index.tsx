@@ -141,7 +141,7 @@ const FundCompany: React.FC = () => {
         return String(record.基金公司).toLowerCase().includes(String(value).toLowerCase());
       },
       render: (text: string) => (
-        <span style={{ fontWeight: 500, color: '#333' }}>{text}</span>
+        <span style={{ fontWeight: 500, color: 'var(--app-text)' }}>{text}</span>
       ),
     },
     {
@@ -157,7 +157,7 @@ const FundCompany: React.FC = () => {
         return new Date(a.成立时间).getTime() - new Date(b.成立时间).getTime();
       },
       render: (text: string) => (
-        <span style={{ color: '#666', fontFamily: 'monospace' }}>{text}</span>
+        <span style={{ color: 'var(--app-text-secondary)', fontFamily: 'monospace' }}>{text}</span>
       ),
     },
     {
@@ -170,7 +170,7 @@ const FundCompany: React.FC = () => {
       sortOrder: 'descend' as const,
       ...createRangeFilter<FundCompany>('全部管理规模'),
       render: (value: number | null) => {
-        if (value === null) return <span style={{ color: '#999' }}>-</span>;
+        if (value === null) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
         return (
           <span style={{ color: value > 5000 ? '#f5222d' : value > 1000 ? '#fa8c16' : '#52c41a', fontWeight: 600 }}>
             {value.toFixed(2)}
@@ -214,13 +214,13 @@ const FundCompany: React.FC = () => {
       align: 'center' as const,
       sorter: (a: FundCompany, b: FundCompany) => a.更新日期.localeCompare(b.更新日期),
       render: (text: string) => (
-        <span style={{ color: '#999', fontSize: '12px' }}>{text}</span>
+        <span style={{ color: 'var(--app-text-tertiary)', fontSize: '12px' }}>{text}</span>
       ),
     },
   ];
 
   return (
-    <div style={{ padding: '24px', minHeight: '100vh', background: '#f5f5f5' }}>
+    <div style={{ padding: '24px', minHeight: '100vh', background: 'var(--app-bg)' }}>
       {/* 页面标题 */}
       <Card
         style={{
@@ -249,7 +249,7 @@ const FundCompany: React.FC = () => {
         <Col span={6}>
           <Card style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
             <Statistic
-              title={<span style={{ color: '#666' }}>基金公司数量</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>基金公司数量</span>}
               value={stats.totalCompanies}
               suffix="家"
               prefix={<FundOutlined style={{ color: '#1890ff' }} />}
@@ -260,7 +260,7 @@ const FundCompany: React.FC = () => {
         <Col span={6}>
           <Card style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
             <Statistic
-              title={<span style={{ color: '#666' }}>管理基金总数</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>管理基金总数</span>}
               value={stats.totalFunds}
               suffix="只"
               prefix={<FundOutlined style={{ color: '#52c41a' }} />}
@@ -271,7 +271,7 @@ const FundCompany: React.FC = () => {
         <Col span={6}>
           <Card style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
             <Statistic
-              title={<span style={{ color: '#666' }}>基金经理总数</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>基金经理总数</span>}
               value={stats.totalManagers}
               suffix="人"
               prefix={<TeamOutlined style={{ color: '#722ed1' }} />}
@@ -282,7 +282,7 @@ const FundCompany: React.FC = () => {
         <Col span={6}>
           <Card style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
             <Statistic
-              title={<span style={{ color: '#666' }}>管理总规模</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>管理总规模</span>}
               value={Math.ceil(stats.totalScale >= 10000 ? stats.totalScale / 10000 : stats.totalScale)}
               suffix={stats.totalScale >= 10000 ? '万亿' : '亿'}
               prefix={<BankOutlined style={{ color: '#f5222d' }} />}
@@ -304,7 +304,7 @@ const FundCompany: React.FC = () => {
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             <Input
               placeholder="搜索基金公司名称..."
-              prefix={<SearchOutlined style={{ color: '#999' }} />}
+              prefix={<SearchOutlined style={{ color: 'var(--app-text-tertiary)' }} />}
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               style={{ width: 240, borderRadius: '8px' }}

@@ -390,7 +390,7 @@ const AssetTypeCard = ({ item }: { item: AssetType }) => (
   <Card
     variant="borderless"
     hoverable
-    style={{ height: '100%', borderTop: '3px solid #2f54eb', background: '#fbfcff' }}
+    style={{ height: '100%', borderTop: '3px solid #2f54eb', background: 'var(--app-surface-muted)' }}
     styles={{ body: { padding: 20 } }}
   >
     <Space align="center" size={10} style={{ marginBottom: 12 }}>
@@ -474,7 +474,7 @@ const RsiKnowledgePage = () => {
           { label: '核心前提', value: '长生不老，长期上涨', hint: '均值回归', icon: <SafetyCertificateOutlined /> },
         ].map((item) => (
           <Col xs={24} sm={12} md={6} key={item.label}>
-            <Card variant="borderless" style={{ background: '#f7f8fc', height: '100%' }}>
+            <Card variant="borderless" style={{ background: 'var(--app-surface-muted)', height: '100%' }}>
               <Space orientation="vertical" size={2}>
                 <Text type="secondary" style={{ fontSize: 13 }}>
                   <Space size={6}>
@@ -506,7 +506,7 @@ const RsiKnowledgePage = () => {
             <Col xs={24} sm={12} key={item.key}>
               <Card
                 variant="borderless"
-                style={{ background: '#f7f8fc', height: '100%' }}
+                style={{ background: 'var(--app-surface-muted)', height: '100%' }}
                 styles={{ body: { padding: 18 } }}
               >
                 <Tag color="processing" style={{ marginBottom: 10 }}>
@@ -517,7 +517,7 @@ const RsiKnowledgePage = () => {
                     margin: '0 0 8px',
                     fontFamily: 'Menlo, Consolas, monospace',
                     fontSize: 13,
-                    color: '#1f1f1f',
+                    color: 'var(--app-text)',
                   }}
                 >
                   {item.formula}
@@ -550,7 +550,7 @@ const RsiKnowledgePage = () => {
             <Col xs={12} sm={6} key={item.key}>
               <Card
                 variant="borderless"
-                style={{ background: '#f7f8fc', height: '100%', textAlign: 'center' }}
+                style={{ background: 'var(--app-surface-muted)', height: '100%', textAlign: 'center' }}
                 styles={{ body: { padding: 16 } }}
               >
                 <Text strong style={{ color: item.color, fontSize: 15 }}>
@@ -651,7 +651,7 @@ const RsiKnowledgePage = () => {
             <Col xs={24} sm={12} md={8} key={tip.title}>
               <Card
                 variant="borderless"
-                style={{ background: '#f7f8fc', height: '100%', transition: 'transform 0.2s, box-shadow 0.2s' }}
+                style={{ background: 'var(--app-surface-muted)', height: '100%', transition: 'transform 0.2s, box-shadow 0.2s' }}
                 styles={{ body: { padding: 18 } }}
                 hoverable
               >

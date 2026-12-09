@@ -251,7 +251,7 @@ const FundNewIssue: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: '24px', minHeight: '100vh', background: '#f5f5f5' }}>
+    <div style={{ padding: '24px', minHeight: '100vh', background: 'var(--app-bg)' }}>
       {/* 页面标题 */}
       <Card
         style={{
@@ -278,7 +278,7 @@ const FundNewIssue: React.FC = () => {
       {/* 基金类型选择 */}
       <Card style={{ marginBottom: '16px', borderRadius: '12px' }} bodyStyle={{ padding: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ color: '#666', fontWeight: 500 }}>新发基金类型：</span>
+          <span style={{ color: 'var(--app-text-secondary)', fontWeight: 500 }}>新发基金类型：</span>
           <Select
             value={fundType}
             onChange={setFundType}
@@ -293,7 +293,7 @@ const FundNewIssue: React.FC = () => {
         <Col span={6}>
           <Card style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
             <Statistic
-              title={<span style={{ color: '#666' }}>新发基金总数</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>新发基金总数</span>}
               value={stats.totalFunds}
               suffix="只"
               prefix={<FundOutlined style={{ color: '#1890ff' }} />}
@@ -303,7 +303,7 @@ const FundNewIssue: React.FC = () => {
         <Col span={6}>
           <Card style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
             <Statistic
-              title={<span style={{ color: '#666' }}>募集总金额</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>募集总金额</span>}
               value={(stats.totalAmount / 100000000).toFixed(2)}
               suffix="亿元"
               prefix={<PieChartOutlined style={{ color: '#52c41a' }} />}
@@ -313,7 +313,7 @@ const FundNewIssue: React.FC = () => {
         <Col span={6}>
           <Card style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
             <Statistic
-              title={<span style={{ color: '#666' }}>月均募集金额</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>月均募集金额</span>}
               value={(stats.avgAmount / 100000000).toFixed(2)}
               suffix="亿元"
               prefix={<CalendarOutlined style={{ color: '#fa8c16' }} />}
@@ -323,7 +323,7 @@ const FundNewIssue: React.FC = () => {
         <Col span={6}>
           <Card style={{ borderRadius: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
             <Statistic
-              title={<span style={{ color: '#666' }}>单月最高新发</span>}
+              title={<span style={{ color: 'var(--app-text-secondary)' }}>单月最高新发</span>}
               value={stats.maxMonthlyFunds}
               suffix="只"
               prefix={<FundOutlined style={{ color: '#f5222d' }} />}
@@ -354,13 +354,13 @@ const FundNewIssue: React.FC = () => {
       {/* 数据说明 */}
       <Card
         title={
-          <div style={{ fontWeight: 'bold', fontSize: '14px', color: '#666' }}>
+          <div style={{ fontWeight: 'bold', fontSize: '14px', color: 'var(--app-text-secondary)' }}>
             数据说明
           </div>
         }
         style={{ marginTop: '16px', borderRadius: '12px' }}
       >
-        <ul style={{ color: '#999', fontSize: '13px', margin: 0, paddingLeft: '20px' }}>
+        <ul style={{ color: 'var(--app-text-tertiary)', fontSize: '13px', margin: 0, paddingLeft: '20px' }}>
           <li>数据来源于新浪财经基金规模数据</li>
           <li>总募集金额 = 1.00 元 / 份 × 总募集规模</li>
           <li>可通过顶部时间范围选择器筛选不同时间段</li>

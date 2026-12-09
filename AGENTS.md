@@ -69,6 +69,7 @@ npx tsc --noEmit -p tsconfig.app.json   # 仅类型检查（注意：仓库存�
 | `g2-crossfreq-tooltip` | G2 v5 DualAxes 跨频率主图、周/月/季低频指标 tooltip 补齐与光滑处理 | [SKILL.md](./.trae/skills/g2-crossfreq-tooltip/SKILL.md) |
 | `market-temp-compare-chart` | 在 `/stock/a/market-temp` 新增/调整双指标对比 tab（指数比值、年化收益率差），复用 `IndexComparisonChart` | [SKILL.md](./.trae/skills/market-temp-compare-chart/SKILL.md) |
 | `code-change-skill-sync` | 每次代码改动收尾、提交前，检查并同步技能、使用手册、用户可见文案与索引；公共方法/计算内核改动时补测试并跑通 | [SKILL.md](./.trae/skills/code-change-skill-sync/SKILL.md) |
+| `ui-theme-responsive` | 调整全局主题（浅色/暗黑两档）、MainLayout 布局、暗黑配色、移动端抽屉导航/单列布局/表格横向滚动、图表主题 | [SKILL.md](./.trae/skills/ui-theme-responsive/SKILL.md) |
 | `agent-confirm` | 执行中遇到不明确的参数/边界/口径/路径/需求冲突，必须停下来向用户确认，不能猜测 | [SKILL.md](./.trae/skills/agent-confirm/SKILL.md) |
 | `dependency-install-safe` | 安装第三方依赖时严格锁定已有版本号，npm/pnpm/yarn 任何操作后必须 diff 验证，禁止 peerDependencies 被顺手改写 | [SKILL.md](./.trae/skills/dependency-install-safe/SKILL.md) |
 | `production-build-deploy` | 维护前端生产构建与环境地址：`.env.production`、`build:prod`、Nginx 同域 `/api` 反代与 HTTPS（luoguancong.online）、排查生产产物接口地址错误 | [SKILL.md](./.trae/skills/production-build-deploy/SKILL.md) |

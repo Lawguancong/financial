@@ -125,7 +125,7 @@ const Macro_china_gdp = ({ key }: { key: number }) => {
           y: {
             position: 'right',
             title: chartName,
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },
@@ -239,7 +239,7 @@ const Index_pmi_com_cx = ({ keyName, path, key }: { keyName: string; path: strin
           y: {
             position: 'right',
             title: chartName,
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },
@@ -453,7 +453,7 @@ const Macro_china_lpr = ({ key }: { key: number }) => {
           y: {
             position: 'right',
             title: chartName,
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },

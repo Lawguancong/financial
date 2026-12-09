@@ -1,69 +1,577 @@
+/* ==========================================================================
+   全局基础样式 + 主题变量
+   - 浅色 / 暗黑两套变量由 <html data-theme="light|dark"> 切换
+   - 变量统一以 --app- 开头，业务页面可直接引用，避免散落硬编码颜色
+   ========================================================================== */
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --app-bg: #f3f6fc;
+  --app-bg-gradient:
+    radial-gradient(1200px 600px at 0% -10%, #e8f0ff 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #efe9ff 0%, transparent 50%),
+    #f3f6fc;
+  --app-surface: #ffffff;
+  --app-surface-elevated: #ffffff;
+  --app-surface-muted: #f7f9fd;
+  --app-border: #e6ecf7;
+  --app-border-strong: #d7e0f0;
+  --app-text: #16233d;
+  --app-text-secondary: #5f6b83;
+  --app-text-tertiary: #97a2b8;
+  --app-primary: #2f6bff;
+  --app-primary-soft: rgba(47, 107, 255, 0.1);
+  --app-header-bg: rgba(255, 255, 255, 0.78);
+  --app-sider-bg: linear-gradient(180deg, #0c1730 0%, #101d3d 55%, #0a1226 100%);
+  --app-shadow-sm: 0 2px 8px rgba(23, 43, 99, 0.06);
+  --app-shadow-md: 0 10px 30px rgba(23, 43, 99, 0.1);
+  --app-scrollbar: #cdd7e8;
+
+  /* 双指数比值对比图说明卡片（IndexComparisonChart） */
+  --cmp-note-bg: linear-gradient(135deg, #fff7e6 0%, #ffe7ba 100%);
+  --cmp-note-border: #ffd591;
+  --cmp-note-text: #8c5d1f;
+  --cmp-note-strong: #ad6800;
+  --cmp-note-value: #d46b08;
+  --cmp-card-bg: rgba(255, 255, 255, 0.65);
+  --cmp-card-border: #ffe0b0;
+
+  /* 日涨跌幅分析卡片（DailyReturnAnalysis） */
+  --dr-card-bg: linear-gradient(135deg, #f0f8ff 0%, #e6f4ff 100%);
+  --dr-card-border: #bae0ff;
+  --dr-header-bg: linear-gradient(90deg, #e6f4ff 0%, #f0f8ff 100%);
+  --dr-text: #595959;
+  --dr-note-text: #46536b;
+  --dr-sep: #d9d9d9;
+
+  /* 详情页 RSI / MACD 图表容器 */
+  --chart-panel-bg: linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%);
+  --chart-panel-border: #e8e8e8;
+  --chart-panel-text: #262626;
+  --chart-panel-subtext: #8c8c8c;
+  --chart-panel-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+
+  /* 列表/详情页状态底色（原名淡色系，暗黑模式改为低饱和透明色） */
+  --app-tint-orange: #fff7e6;
+  --app-tint-gold: #fffbe6;
+  --app-tint-blue: #e6f7ff;
+  --app-tint-green: #f6ffed;
+  --app-tint-purple: #f9f0ff;
+  --app-tint-cyan: #e6fffb;
+  --app-warning-border: #ffd591;
+  --app-warning-text: #8c5d1f;
+  --app-warning-strong: #ad6800;
+  --app-neutral-tag-bg: #fafafa;
+  --app-neutral-tag-border: #d9d9d9;
+
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+html[data-theme='dark'] {
+  --app-bg: #0b0f17;
+  --app-bg-gradient:
+    radial-gradient(1200px 600px at 0% -10%, #13203b 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #1b1636 0%, transparent 50%),
+    #0b0f17;
+  --app-surface: #141a24;
+  --app-surface-elevated: #182030;
+  --app-surface-muted: #10161f;
+  --app-border: #232c3c;
+  --app-border-strong: #2f3a4e;
+  --app-text: #e7edf8;
+  --app-text-secondary: #9aa8c0;
+  --app-text-tertiary: #6c7a92;
+  --app-primary: #5b8bff;
+  --app-primary-soft: rgba(91, 139, 255, 0.14);
+  --app-header-bg: rgba(11, 15, 23, 0.8);
+  --app-sider-bg: linear-gradient(180deg, #0a1120 0%, #0d1729 55%, #080d18 100%);
+  --app-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --app-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --app-scrollbar: #334158;
+
+  /* 双指数比值对比图说明卡片（暗黑模式下改为深色琥珀底） */
+  --cmp-note-bg: linear-gradient(135deg, rgba(250, 140, 22, 0.16) 0%, rgba(250, 140, 22, 0.08) 100%);
+  --cmp-note-border: rgba(250, 173, 20, 0.32);
+  --cmp-note-text: #f0c58a;
+  --cmp-note-strong: #ffd591;
+  --cmp-note-value: #ffc069;
+  --cmp-card-bg: rgba(255, 255, 255, 0.04);
+  --cmp-card-border: rgba(250, 173, 20, 0.24);
+
+  /* 日涨跌幅分析卡片（暗黑模式下改为低饱和蓝色半透明底） */
+  --dr-card-bg: linear-gradient(135deg, rgba(22, 119, 255, 0.12) 0%, rgba(22, 119, 255, 0.04) 100%);
+  --dr-card-border: rgba(22, 119, 255, 0.28);
+  --dr-header-bg: linear-gradient(90deg, rgba(22, 119, 255, 0.16) 0%, rgba(22, 119, 255, 0.06) 100%);
+  --dr-text: #b6c2d9;
+  --dr-note-text: #b6c2d9;
+  --dr-sep: #3a465c;
+
+  /* 详情页 RSI / MACD 图表容器（暗黑） */
+  --chart-panel-bg: linear-gradient(180deg, #171e2a 0%, #121821 100%);
+  --chart-panel-border: #232c3c;
+  --chart-panel-text: #e7edf8;
+  --chart-panel-subtext: #9aa8c0;
+  --chart-panel-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+
+  /* 列表/详情页状态底色（暗黑模式：低饱和透明色，避免刺眼亮块） */
+  --app-tint-orange: rgba(250, 140, 22, 0.16);
+  --app-tint-gold: rgba(250, 173, 20, 0.14);
+  --app-tint-blue: rgba(24, 144, 255, 0.16);
+  --app-tint-green: rgba(82, 196, 26, 0.14);
+  --app-tint-purple: rgba(114, 46, 209, 0.2);
+  --app-tint-cyan: rgba(19, 194, 194, 0.16);
+  --app-warning-border: rgba(250, 173, 20, 0.35);
+  --app-warning-text: #f0c58a;
+  --app-warning-strong: #ffd591;
+  --app-neutral-tag-bg: rgba(255, 255, 255, 0.06);
+  --app-neutral-tag-border: #2f3a4e;
+  color-scheme: dark;
 }
-a:hover {
-  color: #535bf2;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
 }
 
 body {
   margin: 0;
-  /* display: flex;
-  place-items: center;
   min-width: 320px;
-  min-height: 100vh; */
+  min-height: 100vh;
+  background: var(--app-bg);
+  color: var(--app-text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+a {
+  font-weight: 500;
+  color: var(--app-primary);
+  text-decoration: inherit;
+}
+
+a:hover {
+  color: var(--app-primary);
+  opacity: 0.85;
 }
 
 h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+  font-size: 26px;
+  line-height: 1.35;
 }
 
 button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
   font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
+/* 滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-scrollbar) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--app-scrollbar);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::selection {
+  background: var(--app-primary-soft);
+}
+
+/* ==========================================================================
+   应用框架布局（MainLayout）
+   ========================================================================== */
+
+.app-shell {
+  min-height: 100vh;
+  background: var(--app-bg-gradient);
+  background-attachment: fixed;
+}
+
+.app-sider.ant-layout-sider {
+  background: var(--app-sider-bg);
+  box-shadow: 4px 0 24px rgba(4, 10, 26, 0.28);
+  z-index: 30;
+}
+
+.app-sider .ant-layout-sider-trigger {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.app-sider .ant-menu {
+  background: transparent;
+  border-inline-end: none;
+}
+
+.app-sider .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app-sider-menu {
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.app-sider-trigger {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.03);
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.app-sider-trigger:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.app-sider .ant-menu-dark .ant-menu-item-selected,
+.app-sider-drawer .ant-menu-dark .ant-menu-item-selected {
+  background: linear-gradient(135deg, rgba(79, 140, 255, 0.95), rgba(29, 92, 255, 0.95));
+  box-shadow: 0 6px 16px rgba(45, 110, 255, 0.35);
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 64px;
+  padding: 0 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.app-brand-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  color: #fff;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4f8cff 0%, #9254de 100%);
+  box-shadow: 0 6px 16px rgba(79, 140, 255, 0.45);
+}
+
+.app-brand-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #f2f6ff;
+}
+
+.app-brand-text {
+  min-width: 0;
+}
+
+.app-brand-text strong,
+.app-brand-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-brand-text small {
+  display: block;
+  font-size: 11px;
+  color: rgba(210, 225, 255, 0.55);
+}
+
+.ant-layout-sider-collapsed .app-brand {
+  justify-content: center;
+  padding: 0;
+}
+
+.ant-layout-sider-collapsed .app-brand-text {
+  display: none;
+}
+
+.app-header.ant-layout-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 64px;
+  padding: 0 20px;
+  line-height: normal;
+  background: var(--app-header-bg);
+  border-bottom: 1px solid var(--app-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.app-header-title {
+  min-width: 0;
+}
+
+.app-header-crumb {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--app-text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header-title h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--app-text);
+  letter-spacing: 0.3px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-theme-switch.ant-segmented {
+  padding: 2px;
+  background: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
+}
+
+.app-content {
+  padding: 16px 20px 0;
+}
+
+.app-content-inner {
+  --app-content-padding: 24px;
+  min-height: calc(100vh - 64px - 56px);
+  padding: var(--app-content-padding);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  box-shadow: var(--app-shadow-sm);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.app-footer {
+  height: 40px;
+  font-size: 12px;
+  line-height: 40px;
+  color: var(--app-text-tertiary);
+  text-align: center;
+}
+
+/* 移动端侧边栏抽屉 */
+.app-sider-drawer .ant-drawer-body {
+  position: relative;
+  padding: 0;
+  background: var(--app-sider-bg);
+}
+
+.app-drawer-close {
+  position: absolute;
+  top: 18px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 8px;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.app-drawer-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.app-sider-drawer .ant-drawer-header {
+  display: none;
+}
+
+.app-sider-drawer .ant-drawer-content {
+  background: var(--app-sider-bg);
+}
+
+/* 抽屉内品牌区：为右上角关闭按钮留出空间，避免文字与按钮重叠 */
+.app-sider-drawer .app-brand {
+  gap: 8px;
+  padding: 0 42px 0 14px;
+}
+
+.app-sider-drawer .app-brand-mark {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+  border-radius: 8px;
+}
+
+.app-sider-drawer .app-brand-text strong {
+  font-size: 12.5px;
+}
+
+.app-sider-drawer .app-brand-text small {
+  font-size: 10.5px;
+}
+
+/* ==========================================================================
+   响应式：移动端适配
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .app-header.ant-layout-header {
+    height: 56px;
+    padding: 0 12px;
   }
-  a:hover {
-    color: #747bff;
+
+  .app-header-title h1 {
+    font-size: 16px;
+    line-height: 22px;
   }
-  button {
-    background-color: #f9f9f9;
+
+  .app-header-crumb {
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .app-content {
+    padding: 10px 10px 0;
+  }
+
+  .app-content-inner {
+    --app-content-padding: 14px;
+    min-height: calc(100vh - 56px - 46px);
+    border-radius: 12px;
+  }
+
+  .app-footer {
+    height: 36px;
+    line-height: 36px;
+    font-size: 11px;
+  }
+
+  /* 表格横向滚动，避免窄屏溢出 */
+  .ant-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .ant-card-body {
+    padding: 16px;
+  }
+
+  /* 提高优先级，覆盖页面内 AntD Card 的默认 24px 内边距 */
+  .app-content-inner .ant-card .ant-card-body {
+    padding: 16px;
+  }
+
+  .ant-alert {
+    padding: 10px 12px;
+  }
+
+  .ant-alert-description {
+    font-size: 12px;
+  }
+
+  .ant-modal {
+    max-width: calc(100vw - 24px);
+  }
+
+  .ant-drawer-content-wrapper {
+    max-width: 100vw;
+  }
+
+  .manual-trigger-text {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   G2 图表暗黑适配（tooltip 为 DOM，需按主题单独覆盖）
+   ========================================================================== */
+
+html[data-theme='dark'] .g2-tooltip {
+  background: rgba(20, 26, 36, 0.96) !important;
+  border: 1px solid var(--app-border) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--app-shadow-md) !important;
+  color: var(--app-text) !important;
+}
+
+html[data-theme='dark'] .g2-tooltip-title {
+  color: var(--app-text) !important;
+}
+
+html[data-theme='dark'] .g2-tooltip-list-item-name-label,
+html[data-theme='dark'] .g2-tooltip-list-item-name,
+html[data-theme='dark'] .g2-tooltip-list-item-value,
+html[data-theme='dark'] .g2-tooltip-list-item {
+  color: var(--app-text-secondary) !important;
+}
+
+/* ==========================================================================
+   业务页面通用样式
+   ========================================================================== */
+
+/* 买点操作按钮组（BuyPointActionGroup）：桌面三列，移动端单列避免文字被压没 */
+.buy-point-action-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.buy-point-action-group > * {
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .buy-point-action-group {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -77,13 +585,20 @@ button:focus-visible {
   opacity: 0.8;
   transition: color 0.2s, background-color 0.2s, opacity 0.2s;
 }
+
 .outtrading-tab-action:hover {
   opacity: 1;
   background: rgba(0, 0, 0, 0.06);
 }
+
 .outtrading-tab-edit:hover {
   color: #1890ff;
 }
+
 .outtrading-tab-close:hover {
   color: #ff4d4f;
+}
+
+html[data-theme='dark'] .outtrading-tab-action:hover {
+  background: rgba(255, 255, 255, 0.08);
 }

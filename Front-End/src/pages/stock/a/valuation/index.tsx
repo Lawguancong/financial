@@ -108,7 +108,7 @@ const Stock_zh_index_hist_csindex = () => {
           y: {
             position: 'right',
             title: chartName,
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },
@@ -222,7 +222,7 @@ const Stock_a_gxl_lg = () => {
             y: {
               position: 'right',
               title: chartName,
-              style: { titleFill: '#6c6868ff' },
+              style: { titleFill: '#8c8c8c' },
             },
           },
         },
@@ -360,7 +360,7 @@ const Stock_a_ttm_lyr = () => {
           y: {
             position: 'right',
             title: chartName,
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },
@@ -466,7 +466,7 @@ const Stock_a_all_pb = () => {
           y: {
             position: 'right',
             title: chartName,
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },
@@ -590,7 +590,7 @@ const Stock_market_pe_lg = () => {
             y: {
               position: 'right',
               title: chartName,
-              style: { titleFill: '#6c6868ff' },
+              style: { titleFill: '#8c8c8c' },
             },
           },
         },
@@ -728,7 +728,7 @@ const Stock_market_pb_lg = () => {
             y: {
               position: 'right',
               title: chartName,
-              style: { titleFill: '#6c6868ff' },
+              style: { titleFill: '#8c8c8c' },
             },
           },
         },
@@ -867,7 +867,7 @@ const Stock_index_pb_lg = () => {
             y: {
               position: 'right',
               title: chartName,
-              style: { titleFill: '#6c6868ff' },
+              style: { titleFill: '#8c8c8c' },
             },
           },
         },
@@ -1010,7 +1010,7 @@ const Stock_index_pe_lg = () => {
             y: {
               position: 'right',
               title: chartName,
-              style: { titleFill: '#6c6868ff' },
+              style: { titleFill: '#8c8c8c' },
             },
           },
         },

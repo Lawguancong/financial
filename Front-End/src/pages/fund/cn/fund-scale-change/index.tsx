@@ -121,7 +121,7 @@ const Fund_scale_change_em = () => {
           y: {
             position: 'right' as const,
              title: '占比（%）',
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },

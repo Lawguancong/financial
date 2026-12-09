@@ -95,9 +95,9 @@ const FundManager: React.FC<FundManagerProps> = ({ symbol }) => {
                 key={index}
                 style={{
                   padding: '20px',
-                  background: index === 0 ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : '#fafafa',
+                  background: index === 0 ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : 'var(--app-surface-muted)',
                   borderRadius: '12px',
-                  color: index === 0 ? 'white' : '#333',
+                  color: index === 0 ? 'white' : 'var(--app-text)',
                 }}
               >
                 <div style={{
@@ -114,7 +114,7 @@ const FundManager: React.FC<FundManagerProps> = ({ symbol }) => {
                         justifyContent: 'center',
                         width: '48px',
                         height: '48px',
-                        background: index === 0 ? 'rgba(255,255,255,0.2)' : '#e6f7ff',
+                        background: index === 0 ? 'rgba(255,255,255,0.2)' : 'var(--app-tint-blue)',
                         borderRadius: '50%',
                       }}>
                         <UserOutlined style={{ fontSize: '24px', color: index === 0 ? 'white' : '#1890ff' }} />
@@ -125,7 +125,7 @@ const FundManager: React.FC<FundManagerProps> = ({ symbol }) => {
                           style={{
                             fontSize: '20px',
                             fontWeight: 'bold',
-                            color: index === 0 ? 'white' : '#333',
+                            color: index === 0 ? 'white' : 'var(--app-text)',
                             textDecoration: 'none',
                           }}
                         >
@@ -149,23 +149,23 @@ const FundManager: React.FC<FundManagerProps> = ({ symbol }) => {
                   gridTemplateColumns: 'repeat(2, 1fr)',
                   gap: '12px',
                   padding: '16px',
-                  background: index === 0 ? 'rgba(255,255,255,0.1)' : '#fff',
+                  background: index === 0 ? 'rgba(255,255,255,0.1)' : 'var(--app-surface)',
                   borderRadius: '8px',
                 }}>
                   <div>
-                    <div style={{ fontSize: '12px', color: index === 0 ? 'rgba(255,255,255,0.7)' : '#999', marginBottom: '4px' }}>
+                    <div style={{ fontSize: '12px', color: index === 0 ? 'rgba(255,255,255,0.7)' : 'var(--app-text-tertiary)', marginBottom: '4px' }}>
                       <CalendarOutlined /> 任职日期
                     </div>
                     <div style={{ fontWeight: 'bold' }}>{manager.任职日期}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '12px', color: index === 0 ? 'rgba(255,255,255,0.7)' : '#999', marginBottom: '4px' }}>
+                    <div style={{ fontSize: '12px', color: index === 0 ? 'rgba(255,255,255,0.7)' : 'var(--app-text-tertiary)', marginBottom: '4px' }}>
                       <CalendarOutlined /> 任职天数
                     </div>
                     <div style={{ fontWeight: 'bold' }}>{formatDays(manager.任职天数)}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '12px', color: index === 0 ? 'rgba(255,255,255,0.7)' : '#999', marginBottom: '4px' }}>
+                    <div style={{ fontSize: '12px', color: index === 0 ? 'rgba(255,255,255,0.7)' : 'var(--app-text-tertiary)', marginBottom: '4px' }}>
                       <TrophyOutlined /> 任职回报
                     </div>
                     <div style={{
@@ -176,7 +176,7 @@ const FundManager: React.FC<FundManagerProps> = ({ symbol }) => {
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '12px', color: index === 0 ? 'rgba(255,255,255,0.7)' : '#999', marginBottom: '4px' }}>
+                    <div style={{ fontSize: '12px', color: index === 0 ? 'rgba(255,255,255,0.7)' : 'var(--app-text-tertiary)', marginBottom: '4px' }}>
                       <TrophyOutlined /> 累计回报
                     </div>
                     <div style={{

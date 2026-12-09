@@ -40,17 +40,17 @@ type BuyPointRow = ChartRow & { __recommendationLevel__: number };
 
 // 样式常量
 const chartContainerStyle: React.CSSProperties = {
-  background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
-  border: '1px solid #e8e8e8',
+  background: 'var(--chart-panel-bg)',
+  border: '1px solid var(--chart-panel-border)',
   borderRadius: 8,
   padding: '12px 16px',
-  boxShadow: '0 1px 4px rgba(0, 0, 0, 0.04)',
+  boxShadow: 'var(--chart-panel-shadow)',
 };
 const chartLabelStyle: React.CSSProperties = {
   fontWeight: 600,
   fontSize: 14,
   marginBottom: 8,
-  color: '#262626',
+  color: 'var(--chart-panel-text)',
   display: 'flex',
   alignItems: 'center',
   gap: 8,
@@ -67,13 +67,13 @@ const rsiLineBaseConfig = {
   xAxis: {
     type: 'time' as const,
     tickFormatter: (value: string) => moment(value).format('YYYYMMDD'),
-    label: { style: { fill: '#595959', fontSize: 11 } },
+    label: { style: { fontSize: 11 } },
   },
   yAxis: {
     min: 0,
     max: 100,
-    grid: { line: { style: { stroke: '#e8e8e8', lineDash: [3, 3] } } },
-    label: { style: { fill: '#595959', fontSize: 11 } },
+    grid: { line: { style: { lineDash: [3, 3] } } },
+    label: { style: { fontSize: 11 } },
   },
   legend: false as const,
   tooltip: {
@@ -302,9 +302,9 @@ const PriceLineAvgMark: React.FC<RsiFilterMarkProps> = ({ data }) => {
       height: 420,
       animation: { appear: { duration: 800 } },
       appendPadding: [8, 0, 8, 0],
-      yAxis: { title: { text: '收盘价', style: { fill: '#262626' } } },
+      yAxis: { title: { text: '收盘价' } },
       xAxis: {
-        label: { style: { fill: '#595959', fontSize: 11 } },
+        label: { style: { fontSize: 11 } },
       },
       style: { stroke: '#ff0033ff', lineWidth: 2 },
       lineStyle: { lineWidth: 2 },
@@ -375,7 +375,7 @@ const PriceLineAvgMark: React.FC<RsiFilterMarkProps> = ({ data }) => {
         }
         style={{ 
           borderRadius: 8,
-          background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
+          background: 'var(--chart-panel-bg)',
         }}
       >
         <Line {...mainChartConfig} />

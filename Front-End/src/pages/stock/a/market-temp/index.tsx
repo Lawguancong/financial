@@ -75,7 +75,7 @@ const fetchAnnualizedSinaIndex = async (symbol: string, startDate: string): Prom
 const HS300_VS_BOND_CONFIG: IndexComparisonChartProps = {
   chartName: '沪深300 vs 债券基金',
   subtitle: '沪深300(000300) 与 债券基金(H11023) ',
-  left: { name: '沪深300指数', color: '#d62728', axisTitleColor: '#6c6868ff', fetch: () => fetchCsindexHist('000300', '20041101') },
+  left: { name: '沪深300指数', color: '#d62728', axisTitleColor: '#8c8c8c', fetch: () => fetchCsindexHist('000300', '20041101') },
   right: { name: '债券基金指数', color: '#5AD8A6', fetch: () => fetchCsindexHist('H11023', '20041101') },
   ratioAxisTitle: '沪深300/债券基金',
   ratioLegend: '沪深300/债券基金(比值)',
@@ -90,7 +90,7 @@ const HS300_VS_BOND_CONFIG: IndexComparisonChartProps = {
 const CSI_ALL_VS_BOND_CONFIG: IndexComparisonChartProps = {
   chartName: '中证全指 vs 债券基金',
   subtitle: '中证全指(000985) 与 债券基金(H11023)',
-  left: { name: '中证全指指数', color: '#722ed1', axisTitleColor: '#6c6868ff', fetch: () => fetchCsindexHist('000985', '20050201') },
+  left: { name: '中证全指指数', color: '#722ed1', axisTitleColor: '#8c8c8c', fetch: () => fetchCsindexHist('000985', '20050201') },
   right: { name: '债券基金指数', color: '#5AD8A6', fetch: () => fetchCsindexHist('H11023', '20050201') },
   ratioAxisTitle: '中证全指/债券基金',
   ratioLegend: '中证全指/债券基金(比值)',
@@ -108,7 +108,7 @@ const STOCK_BOND_ANNUALIZED_SPREAD_CONFIG: IndexComparisonChartProps = {
   left: {
     name: '股票基金年化收益率',
     color: '#d62728',
-    axisTitleColor: '#6c6868ff',
+    axisTitleColor: '#8c8c8c',
     fetch: () => fetchAnnualizedCsindex('H11021', '20030101'),
   },
   right: {
@@ -142,7 +142,7 @@ const CYB_DIVIDEND_ANNUALIZED_SPREAD_CONFIG: IndexComparisonChartProps = {
   left: {
     name: '创业板年化收益率',
     color: '#1890ff',
-    axisTitleColor: '#6c6868ff',
+    axisTitleColor: '#8c8c8c',
     fetch: () => fetchAnnualizedSinaIndex('sz399006', '20100601'),
   },
   right: {
@@ -176,7 +176,7 @@ const CSI_ALL_LONG_BOND_ANNUALIZED_SPREAD_CONFIG: IndexComparisonChartProps = {
   left: {
     name: '中证全指年化收益率',
     color: '#722ed1',
-    axisTitleColor: '#6c6868ff',
+    axisTitleColor: '#8c8c8c',
     fetch: () => fetchAnnualizedCsindex('000985', '20130101'),
   },
   right: {
@@ -210,7 +210,7 @@ const HS300_BOND_ANNUALIZED_SPREAD_CONFIG: IndexComparisonChartProps = {
   left: {
     name: '沪深300年化收益率',
     color: '#d62728',
-    axisTitleColor: '#6c6868ff',
+    axisTitleColor: '#8c8c8c',
     fetch: () => fetchAnnualizedCsindex('000300', '20030101'),
   },
   right: {
@@ -244,7 +244,7 @@ const CSI_ALL_BOND_ANNUALIZED_SPREAD_CONFIG: IndexComparisonChartProps = {
   left: {
     name: '中证全指年化收益率',
     color: '#722ed1',
-    axisTitleColor: '#6c6868ff',
+    axisTitleColor: '#8c8c8c',
     fetch: () => fetchAnnualizedCsindex('000985', '20041231'),
   },
   right: {
@@ -275,7 +275,7 @@ const CSI_ALL_BOND_ANNUALIZED_SPREAD_CONFIG: IndexComparisonChartProps = {
 const CYB_VS_DIVIDEND_CONFIG: IndexComparisonChartProps = {
   chartName: '创业板 vs 中证红利',
   subtitle: '创业板(sz399006) 与 中证红利(000922)',
-  left: { name: '创业板指数', color: '#1890ff', axisTitleColor: '#6c6868ff', fetch: () => fetchSinaIndexDaily('sz399006') },
+  left: { name: '创业板指数', color: '#1890ff', axisTitleColor: '#8c8c8c', fetch: () => fetchSinaIndexDaily('sz399006') },
   right: { name: '中证红利指数', color: '#cf1322', fetch: () => fetchCsindexHist('000922', '20100601') },
   ratioAxisTitle: '创业板/中证红利',
   ratioLegend: '创业板/中证红利(比值)',
@@ -293,7 +293,7 @@ const CYB_VS_DIVIDEND_CONFIG: IndexComparisonChartProps = {
 const GROWTH_VS_VALUE_CONFIG: IndexComparisonChartProps = {
   chartName: '300成长 vs 300价值',
   subtitle: '300成长(000918) 与 300价值(000919)',
-  left: { name: '300成长', color: '#1890ff', axisTitleColor: '#6c6868ff', fetch: () => fetchCsindexHist('000918', '20041231') },
+  left: { name: '300成长', color: '#1890ff', axisTitleColor: '#8c8c8c', fetch: () => fetchCsindexHist('000918', '20041231') },
   right: { name: '300价值', color: '#cf1322', fetch: () => fetchCsindexHist('000919', '20041231') },
   ratioAxisTitle: '300成长/300价值',
   ratioLegend: '300成长/300价值(比值)',
@@ -432,7 +432,7 @@ const Stock_zh_index_hist_csindex = () => {
           y: {
             position: 'right',
             title: chartName,
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },
@@ -489,7 +489,7 @@ const Stock_zh_index_hist_csindex = () => {
   return <>
     <DualAxes {...config} />
     <div style={{ marginTop: 24 }}>
-      <div style={{ fontSize: 12, color: '#8c8c8c', lineHeight: 1.8, marginBottom: 4 }}>
+      <div style={{ fontSize: 12, color: 'var(--app-text-secondary)', lineHeight: 1.8, marginBottom: 4 }}>
         说明：国债利率倒数（倍）= 100 ÷ 国债收益率(%)，即「债券的隐含市盈率」；左轴为中证全指滚动市盈率，
         当 PE 低于右轴倒数线时，代表股票相对债券更便宜。数据自中证全指起始日（2005-01）起按月取样。
       </div>
@@ -699,7 +699,7 @@ const Stock_ebs_lg = ({ key }: { key: number }) => {
           y: {
             position: 'right',
             title: chartName,
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },
@@ -803,7 +803,7 @@ const Stock_high_low_statistics = ({ symbol = 'all', label = '全部A股', key }
           y: {
             position: 'right',
             title: '创新高和新低的股票数量',
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },
@@ -1007,7 +1007,7 @@ const Stock_margin_account_info = ({ key }: { key: number }) => {
           y: {
             position: 'right',
             title: chartName,
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },
@@ -1136,7 +1136,7 @@ const Stock_a_congestion_lg = ({ key }: { key: number }) => {
           y: {
             position: 'right',
             title: chartName,
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },
@@ -1150,9 +1150,9 @@ const Stock_a_congestion_lg = ({ key }: { key: number }) => {
       style={{
         marginTop: 16,
         padding: '16px 24px',
-        background: 'linear-gradient(135deg, #fffbe6 0%, #ffe58f 100%)',
+        background: 'var(--app-tint-gold)',
         borderRadius: 12,
-        border: '1px solid #ffd666',
+        border: '1px solid var(--app-warning-border)',
         boxShadow: '0 4px 16px rgba(250, 173, 20, 0.2)',
         position: 'relative',
         overflow: 'hidden',
@@ -1182,7 +1182,7 @@ const Stock_a_congestion_lg = ({ key }: { key: number }) => {
       />
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 32, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontSize: 12, color: '#ad6800', letterSpacing: 0.5 }}>
+          <span style={{ fontSize: 12, color: 'var(--app-warning-strong)', letterSpacing: 0.5 }}>
             历史 {CONGESTION_PERCENTILE}% 分位值
           </span>
           <span style={{ fontSize: 28, fontWeight: 700, color: '#d46b08', lineHeight: 1.2 }}>
@@ -1198,7 +1198,7 @@ const Stock_a_congestion_lg = ({ key }: { key: number }) => {
         />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ fontSize: 12, color: '#ad6800', letterSpacing: 0.5 }}>
+            <span style={{ fontSize: 12, color: 'var(--app-warning-strong)', letterSpacing: 0.5 }}>
               当前拥挤度
             </span>
             <span

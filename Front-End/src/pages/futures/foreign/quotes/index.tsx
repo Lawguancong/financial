@@ -59,7 +59,7 @@ const stringSorter = (key: keyof FuturesData) => (a: FuturesData, b: FuturesData
 
 /** 近 100 天买点的高亮样式（橙色加粗描边，与其他买点列保持一致） */
 const recentBuyTagStyle: React.CSSProperties = {
-  backgroundColor: '#fff7e6',
+  backgroundColor: 'var(--app-tint-orange)',
   color: '#d46b08',
   padding: '2px 8px',
   borderRadius: 4,
@@ -73,7 +73,7 @@ const recentBuyTagStyle: React.CSSProperties = {
  * 近 100 天的买点用橙色高亮，其余用该列传入的常规配色
  */
 const renderBuyPointTags = (normalStyle: React.CSSProperties) => (value: string) => {
-  if (!value) return <span style={{ color: '#999' }}>-</span>;
+  if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
   const dates = value.split(',').map(d => d.trim()).filter(Boolean).reverse();
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -312,7 +312,7 @@ const FuturesForeignQuotes: React.FC = () => {
       width: 90,
       sorter: stringSorter('__推荐买点百分位__'),
       render: renderBuyPointTags({
-        backgroundColor: '#f6ffed',
+        backgroundColor: 'var(--app-tint-green)',
         color: '#52c41a',
         padding: '2px 8px',
         borderRadius: 4,
@@ -327,7 +327,7 @@ const FuturesForeignQuotes: React.FC = () => {
       width: 90,
       sorter: stringSorter('__推荐买点定量__'),
       render: renderBuyPointTags({
-        backgroundColor: '#e6f7ff',
+        backgroundColor: 'var(--app-tint-blue)',
         color: '#1890ff',
         padding: '2px 8px',
         borderRadius: 4,
@@ -342,7 +342,7 @@ const FuturesForeignQuotes: React.FC = () => {
       width: 90,
       sorter: stringSorter('__月RSI6百分位__'),
       render: renderBuyPointTags({
-        backgroundColor: '#f9f0ff',
+        backgroundColor: 'var(--app-tint-purple)',
         color: '#722ed1',
         padding: '2px 8px',
         borderRadius: 4,
@@ -357,7 +357,7 @@ const FuturesForeignQuotes: React.FC = () => {
       width: 90,
       sorter: stringSorter('__周RSI6百分位__'),
       render: renderBuyPointTags({
-        backgroundColor: '#e6fffb',
+        backgroundColor: 'var(--app-tint-cyan)',
         color: '#08979c',
         padding: '2px 8px',
         borderRadius: 4,

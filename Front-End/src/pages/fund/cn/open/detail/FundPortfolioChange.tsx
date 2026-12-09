@@ -36,7 +36,8 @@ const FundPortfolioChange: React.FC<FundPortfolioChangeProps> = ({ symbol }) => 
         params: { symbol, indicator, date: year },
       });
       console.log('重大变动 -> response', response);
-      setData(response?.data || []);
+      // 接口异常时可能返回 HTML/对象，非数组统一回退为空列表
+      setData(Array.isArray(response?.data) ? response.data : []);
     } catch (error) {
       console.error('获取重大变动失败:', error);
       setData([]);
@@ -137,7 +138,7 @@ const FundPortfolioChange: React.FC<FundPortfolioChangeProps> = ({ symbol }) => 
             scroll={{ x: 'max-content' }}
           />
         ) : (
-          <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+          <div style={{ textAlign: 'center', padding: '40px', color: 'var(--app-text-tertiary)' }}>
             暂无{year}年{indicator}数据
           </div>
         )}

@@ -81,7 +81,7 @@ const FundAssetAllocation: React.FC<FundAssetAllocationProps> = ({ symbol }) => 
           <span style={{ fontSize: '18px' }}>💼</span>
           <span style={{ fontWeight: 'bold', fontSize: '16px' }}>资产配置</span>
           {data.length > 0 && (
-            <span style={{ color: '#999', fontSize: '14px', marginLeft: '8px' }}>
+            <span style={{ color: 'var(--app-text-tertiary)', fontSize: '14px', marginLeft: '8px' }}>
               (最新: {data[0]?.报告日期 || '-'})
             </span>
           )}
@@ -102,9 +102,9 @@ const FundAssetAllocation: React.FC<FundAssetAllocationProps> = ({ symbol }) => 
                 key={item.序号}
                 style={{
                   padding: '20px',
-                  background: '#fafafa',
+                  background: 'var(--app-surface-muted)',
                   borderRadius: '12px',
-                  border: '1px solid #e8e8e8',
+                  border: '1px solid var(--app-border)',
                 }}
               >
                 <div style={{
@@ -113,9 +113,9 @@ const FundAssetAllocation: React.FC<FundAssetAllocationProps> = ({ symbol }) => 
                   alignItems: 'center',
                   marginBottom: '16px',
                   paddingBottom: '12px',
-                  borderBottom: '1px solid #e8e8e8',
+                  borderBottom: '1px solid var(--app-border)',
                 }}>
-                  <span style={{ fontWeight: 'bold', fontSize: '16px', color: '#333' }}>
+                  <span style={{ fontWeight: 'bold', fontSize: '16px', color: 'var(--app-text)' }}>
                     {item.报告日期}
                   </span>
                   <span style={{ color: '#1890ff', fontWeight: 500 }}>
@@ -125,7 +125,7 @@ const FundAssetAllocation: React.FC<FundAssetAllocationProps> = ({ symbol }) => 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                      <span style={{ fontSize: '14px', color: '#666' }}>📈 股票</span>
+                      <span style={{ fontSize: '14px', color: 'var(--app-text-secondary)' }}>📈 股票</span>
                       <span style={{ fontWeight: 'bold', color: getColor(item.股票占净比) }}>
                         {item.股票占净比.toFixed(2)}%
                       </span>
@@ -139,7 +139,7 @@ const FundAssetAllocation: React.FC<FundAssetAllocationProps> = ({ symbol }) => 
                   </div>
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                      <span style={{ fontSize: '14px', color: '#666' }}>📜 债券</span>
+                      <span style={{ fontSize: '14px', color: 'var(--app-text-secondary)' }}>📜 债券</span>
                       <span style={{ fontWeight: 'bold', color: '#722ed1' }}>
                         {item.债券占净比.toFixed(2)}%
                       </span>
@@ -153,7 +153,7 @@ const FundAssetAllocation: React.FC<FundAssetAllocationProps> = ({ symbol }) => 
                   </div>
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                      <span style={{ fontSize: '14px', color: '#666' }}>💵 现金</span>
+                      <span style={{ fontSize: '14px', color: 'var(--app-text-secondary)' }}>💵 现金</span>
                       <span style={{ fontWeight: 'bold', color: '#52c41a' }}>
                         {item.现金占净比.toFixed(2)}%
                       </span>
@@ -167,7 +167,7 @@ const FundAssetAllocation: React.FC<FundAssetAllocationProps> = ({ symbol }) => 
                   </div>
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                      <span style={{ fontSize: '14px', color: '#666' }}>📚 基金</span>
+                      <span style={{ fontSize: '14px', color: 'var(--app-text-secondary)' }}>📚 基金</span>
                       <span style={{ fontWeight: 'bold', color: '#fa8c16' }}>
                         {item.基金占净比.toFixed(2)}%
                       </span>
@@ -181,7 +181,7 @@ const FundAssetAllocation: React.FC<FundAssetAllocationProps> = ({ symbol }) => 
                   </div>
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                      <span style={{ fontSize: '14px', color: '#666' }}>📦 其他</span>
+                      <span style={{ fontSize: '14px', color: 'var(--app-text-secondary)' }}>📦 其他</span>
                       <span style={{ fontWeight: 'bold', color: '#13c2c2' }}>
                         {item.其他占净比.toFixed(2)}%
                       </span>

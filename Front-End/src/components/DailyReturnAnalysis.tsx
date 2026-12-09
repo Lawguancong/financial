@@ -50,12 +50,12 @@ const cumulativeNoteStyle: React.CSSProperties = {
   background: 'linear-gradient(90deg, rgba(22, 119, 255, 0.08) 0%, rgba(22, 119, 255, 0.02) 100%)',
   lineHeight: 2,
   fontSize: 13,
-  color: '#46536b',
+  color: 'var(--dr-note-text)',
 };
 
 const cumulativeSepStyle: React.CSSProperties = {
   margin: '0 12px',
-  color: '#d9d9d9',
+  color: 'var(--dr-sep)',
 };
 
 const cumulativeValueStyle = (color: string): React.CSSProperties => ({
@@ -131,7 +131,7 @@ const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
           <RightOutlined
             style={{
               fontSize: 12,
-              color: '#8c8c8c',
+              color: 'var(--app-text-tertiary)',
               transition: 'transform 0.2s ease',
               transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
             }}
@@ -307,17 +307,17 @@ const DailyReturnAnalysis: React.FC<DailyReturnAnalysisProps> = ({ data }) => {
       defaultOpen
       cardStyle={{
         marginTop: 16,
-        border: '1px solid #bae0ff',
-        background: 'linear-gradient(135deg, #f0f8ff 0%, #e6f4ff 100%)',
+        border: '1px solid var(--dr-card-border)',
+        background: 'var(--dr-card-bg)',
       }}
       headerStyle={{
-        background: 'linear-gradient(90deg, #e6f4ff 0%, #f0f8ff 100%)',
-        borderBottom: '1px solid #bae0ff',
+        background: 'var(--dr-header-bg)',
+        borderBottom: '1px solid var(--dr-card-border)',
       }}
     >
       <Space orientation="vertical" size={16} style={{ width: '100%' }}>
         <div>
-          <div style={{ marginBottom: 8, color: '#595959', fontSize: 13 }}>每个交易日的涨跌幅（%）</div>
+          <div style={{ marginBottom: 8, color: 'var(--dr-text)', fontSize: 13 }}>每个交易日的涨跌幅（%）</div>
           <Line
             {...{
               data: lineData,
@@ -377,7 +377,7 @@ const DailyReturnAnalysis: React.FC<DailyReturnAnalysisProps> = ({ data }) => {
         <div style={cumulativeNoteStyle}>
           <div>
             <span style={{ color: UP_COLOR, fontWeight: 600 }}>涨幅前 10 / 20 / 30 次累乘</span>
-            <span style={{ color: '#8c8c8c', marginLeft: 8 }}>（复利，仅统计排名靠前的这些交易日）</span>
+            <span style={{ color: 'var(--dr-text)', marginLeft: 8 }}>（复利，仅统计排名靠前的这些交易日）</span>
           </div>
           <div>
             <span>前10次：<b style={cumulativeValueStyle(UP_COLOR)}>{formatPct(cumulativeGain[10])}</b></span>
@@ -388,7 +388,7 @@ const DailyReturnAnalysis: React.FC<DailyReturnAnalysisProps> = ({ data }) => {
           </div>
           <div style={{ marginTop: 4 }}>
             <span style={{ color: DOWN_COLOR, fontWeight: 600 }}>跌幅前 10 / 20 / 30 次累乘</span>
-            <span style={{ color: '#8c8c8c', marginLeft: 8 }}>（复利，仅统计排名靠后的这些交易日）</span>
+            <span style={{ color: 'var(--dr-text)', marginLeft: 8 }}>（复利，仅统计排名靠后的这些交易日）</span>
           </div>
           <div>
             <span>前10次：<b style={cumulativeValueStyle(DOWN_COLOR)}>{formatPct(cumulativeLoss[10])}</b></span>
@@ -400,7 +400,7 @@ const DailyReturnAnalysis: React.FC<DailyReturnAnalysisProps> = ({ data }) => {
         </div>
 
         <div>
-          <div style={{ marginBottom: 8, color: '#595959', fontSize: 13 }}>
+          <div style={{ marginBottom: 8, color: 'var(--dr-text)', fontSize: 13 }}>
             所有交易日涨跌幅的正态分布（直方图 + 正态拟合曲线）
           </div>
           <Row gutter={16} style={{ marginBottom: 12 }}>

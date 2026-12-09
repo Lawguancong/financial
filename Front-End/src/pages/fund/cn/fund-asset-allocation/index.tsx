@@ -120,7 +120,7 @@ const Fund_report_asset_allocation_cninfo = () => {
           y: {
             position: 'right' as const,
             title: '占比（%）',
-            style: { titleFill: '#6c6868ff' },
+            style: { titleFill: '#8c8c8c' },
           },
         },
       },

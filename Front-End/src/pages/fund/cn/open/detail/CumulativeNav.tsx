@@ -159,7 +159,7 @@ const CumulativeNav: React.FC<CumulativeNavProps> = ({ symbol }) => {
             y: {
               position: 'right',
               title: chartName,
-              style: { titleFill: '#6c6868ff' },
+              style: { titleFill: '#8c8c8c' },
             },
           },
         },

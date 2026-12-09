@@ -341,7 +341,7 @@ const FundFilterPanel: React.FC<FundFilterPanelProps> = ({
       width: 120,
       sorter: stringSorter('__推荐买点__'),
       render: (value: string) => {
-        if (!value) return <span style={{ color: '#999' }}>-</span>;
+        if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
         const dates = value.split(',')?.reverse()?.filter(d => d.trim());
         return (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
@@ -349,7 +349,7 @@ const FundFilterPanel: React.FC<FundFilterPanelProps> = ({
               <span
                 key={index}
                 style={{
-                  backgroundColor: '#e6f7ff',
+                  backgroundColor: 'var(--app-tint-blue)',
                   color: '#1890ff',
                   padding: '2px 8px',
                   borderRadius: '4px',

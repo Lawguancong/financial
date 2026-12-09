@@ -229,7 +229,7 @@ const PerformanceReportPage: React.FC = () => {
       key: '股票代码',
       width: 120,
       align: 'center',
-      render: (value: string) => <span style={{ fontFamily: 'monospace', color: '#666' }}>{value}</span>,
+      render: (value: string) => <span style={{ fontFamily: 'monospace', color: 'var(--app-text-secondary)' }}>{value}</span>,
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: {
         setSelectedKeys: (keys: React.Key[]) => void;
         selectedKeys: React.Key[];
@@ -266,9 +266,9 @@ const PerformanceReportPage: React.FC = () => {
               style={{
                 width: 90,
                 padding: '4px 8px',
-                backgroundColor: '#fff',
-                color: '#666',
-                border: '1px solid #d9d9d9',
+                backgroundColor: 'var(--app-surface)',
+                color: 'var(--app-text-secondary)',
+                border: '1px solid var(--app-border-strong)',
                 borderRadius: 4,
                 cursor: 'pointer'
               }}
@@ -292,7 +292,7 @@ const PerformanceReportPage: React.FC = () => {
       dataIndex: '股票简称',
       key: '股票简称',
       width: 150,
-      render: (value: string) => <span style={{ fontWeight: 600, color: '#333' }}>{value}</span>,
+      render: (value: string) => <span style={{ fontWeight: 600, color: 'var(--app-text)' }}>{value}</span>,
       filterDropdown: ({ setSelectedKeys, selectedKeys, confirm, clearFilters }: {
         setSelectedKeys: (keys: React.Key[]) => void;
         selectedKeys: React.Key[];
@@ -329,9 +329,9 @@ const PerformanceReportPage: React.FC = () => {
               style={{
                 width: 90,
                 padding: '4px 8px',
-                backgroundColor: '#fff',
-                color: '#666',
-                border: '1px solid #d9d9d9',
+                backgroundColor: 'var(--app-surface)',
+                color: 'var(--app-text-secondary)',
+                border: '1px solid var(--app-border-strong)',
                 borderRadius: 4,
                 cursor: 'pointer'
               }}
@@ -542,9 +542,9 @@ const PerformanceReportPage: React.FC = () => {
               style={{
                 width: 90,
                 padding: '4px 8px',
-                backgroundColor: '#fff',
-                color: '#666',
-                border: '1px solid #d9d9d9',
+                backgroundColor: 'var(--app-surface)',
+                color: 'var(--app-text-secondary)',
+                border: '1px solid var(--app-border-strong)',
                 borderRadius: 4,
                 cursor: 'pointer'
               }}
@@ -609,7 +609,7 @@ const PerformanceReportPage: React.FC = () => {
               <Line {...chartConfig} />
             </div>
           ) : (
-            <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+            <div style={{ textAlign: 'center', padding: '40px', color: 'var(--app-text-tertiary)' }}>
               暂无数据，请先点击"重跑所有数据"按钮生成数据
             </div>
           )}

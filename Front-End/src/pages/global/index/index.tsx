@@ -34,7 +34,11 @@ const GlobalIndexPage: React.FC = () => {
     try {
       const response = await apiClient.get('/api/public/index_global_spot_em');
       console.log('全球指数实时行情 -> response', response);
-      setData(response?.data || []);
+      // 接口异常时可能返回 HTML/对象而非数组：抛错走缓存兜底，避免表格渲染崩溃
+      if (!Array.isArray(response?.data)) {
+        throw new Error('全球指数接口返回格式异常');
+      }
+      setData(response.data);
     } catch (error) {
       message.error('接口不稳定，请稍后重试。');
       message.info('读取缓存数据');

@@ -137,7 +137,8 @@ const MACD_COLORS = {
   deaDivDif: '#eb2f96',
   barUp: '#cf1322',
   barDown: '#3f8600',
-  priceLine: '#595959',
+  // 价格线在浅色/暗黑背景下都需可辨识，统一使用中性灰
+  priceLine: '#8c8c8c',
   ratioPeak: '#ff4d4f',
   barMarker: '#d48806',
   priceMarker: '#08979c',
@@ -342,7 +343,7 @@ const buildPeakTableColumns = (priceLabel: string) => [
         }}
       >
         <span style={{ fontWeight: 600 }}>{value?.toFixed(2)}</span>
-        <span style={{ fontSize: 10, color: '#8c8c8c' }}>
+        <span style={{ fontSize: 10, color: 'var(--app-text-secondary)' }}>
           {moment(row.buyDate).format('YYYY-MM-DD')}
         </span>
       </div>
@@ -399,17 +400,17 @@ const buildPeakTableColumns = (priceLabel: string) => [
 
 /** 样式常量：与 RsiFilterMark 的图表容器保持一致，保证同一详情页视觉统一 */
 const chartContainerStyle: React.CSSProperties = {
-  background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
-  border: '1px solid #e8e8e8',
+  background: 'var(--chart-panel-bg)',
+  border: '1px solid var(--chart-panel-border)',
   borderRadius: 8,
   padding: '12px 16px',
-  boxShadow: '0 1px 4px rgba(0, 0, 0, 0.04)',
+  boxShadow: 'var(--chart-panel-shadow)',
 };
 const chartLabelStyle: React.CSSProperties = {
   fontWeight: 600,
   fontSize: 14,
   marginBottom: 8,
-  color: '#262626',
+  color: 'var(--chart-panel-text)',
   display: 'flex',
   alignItems: 'center',
   gap: 8,
@@ -423,7 +424,7 @@ const sectionAccentStyle = (color: string): React.CSSProperties => ({
 });
 const sectionSubStyle: React.CSSProperties = {
   fontSize: 12,
-  color: '#8c8c8c',
+  color: 'var(--chart-panel-subtext)',
   fontWeight: 400,
   marginLeft: 4,
 };
@@ -439,9 +440,9 @@ const CollapsibleCard: React.FC<{
   return (
     <div
       style={{
-        border: '1px solid #f0f0f0',
+        border: '1px solid var(--app-border)',
         borderRadius: 8,
-        background: '#fff',
+        background: 'var(--app-surface)',
         overflow: 'hidden',
       }}
     >
@@ -452,8 +453,8 @@ const CollapsibleCard: React.FC<{
           alignItems: 'center',
           gap: 8,
           padding: '10px 14px',
-          background: '#fafafa',
-          borderBottom: open ? '1px solid #f0f0f0' : 'none',
+          background: 'var(--app-surface-muted)',
+          borderBottom: open ? '1px solid var(--app-border)' : 'none',
           cursor: 'pointer',
           userSelect: 'none',
         }}
@@ -461,7 +462,7 @@ const CollapsibleCard: React.FC<{
         <RightOutlined
           style={{
             fontSize: 12,
-            color: '#8c8c8c',
+            color: 'var(--app-text-secondary)',
             transition: 'transform 0.2s ease',
             transform: open ? 'rotate(90deg)' : 'rotate(0deg)',
           }}
@@ -730,8 +731,8 @@ const buildMacdChartConfig = (
   const leftAxisConfig = {
     y: {
       title: `${periodLabel} · ${MACD_TITLE}`,
-      grid: { line: { style: { stroke: '#e8e8e8', lineDash: [3, 3] } } },
-      label: { style: { fill: '#595959', fontSize: 11 } },
+      grid: { line: { style: { lineDash: [3, 3] } } },
+      label: { style: { fontSize: 11 } },
     },
   };
 
@@ -904,7 +905,7 @@ const buildMacdChartConfig = (
       axis: {
         x: {
           labelFormatter: (value: string) => moment(value).format('YYYYMMDD'),
-          label: { style: { fill: '#595959', fontSize: 11 } },
+          label: { style: { fontSize: 11 } },
         },
       },
       children,
@@ -1118,8 +1119,8 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
         borderRadius: 10,
         background: hasSampleRange
           ? 'linear-gradient(90deg, rgba(114, 46, 209, 0.08) 0%, rgba(24, 144, 255, 0.04) 100%)'
-          : 'linear-gradient(90deg, #fafbfc 0%, #f2f5f9 100%)',
-        border: `1px solid ${hasSampleRange ? 'rgba(114, 46, 209, 0.3)' : '#e6eaf1'}`,
+          : 'var(--app-surface-muted)',
+        border: `1px solid ${hasSampleRange ? 'rgba(114, 46, 209, 0.3)' : 'var(--app-border)'}`,
       }}
     >
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
@@ -1133,10 +1134,11 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
               height: 28,
               borderRadius: 8,
               fontSize: 14,
-              color: hasSampleRange ? '#fff' : '#8c8c8c',
+              color: hasSampleRange ? '#fff' : 'var(--app-text-secondary)',
               background: hasSampleRange
                 ? 'linear-gradient(135deg, #722ed1 0%, #1890ff 100%)'
-                : '#eceff4',
+                : 'var(--app-surface-muted)',
+              border: hasSampleRange ? 'none' : '1px solid var(--app-border)',
             }}
           >
             <CalendarOutlined />
@@ -1149,7 +1151,7 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                 gap: 8,
                 fontSize: 13,
                 fontWeight: 600,
-                color: '#262626',
+                color: 'var(--app-text)',
               }}
             >
               样本区间
@@ -1160,7 +1162,7 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                 {hasSampleRange ? '已启用' : '全部数据'}
               </Tag>
             </span>
-            <span style={{ fontSize: 11.5, color: '#8c8c8c', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: 11.5, color: 'var(--app-text-secondary)', whiteSpace: 'nowrap' }}>
               {isComputing
                 ? '计算中…'
                 : sampleRangeStats
@@ -1185,7 +1187,7 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
             size="small"
             value={sampleRange}
             placeholder={['开始日期', '结束日期']}
-            style={{ width: 280 }}
+            style={{ width: 'min(280px, 100%)' }}
             onChange={(dates) => setSampleRange(dates ?? null)}
             disabledDate={(current) => {
               if (!current || !dataDateBounds) return false;
@@ -1223,13 +1225,13 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
           borderTop: '1px dashed rgba(114, 46, 209, 0.18)',
           fontSize: 12,
           lineHeight: 1.7,
-          color: '#5c6b82',
+          color: 'var(--app-text-secondary)',
         }}
       >
         <InfoCircleOutlined style={{ color: '#722ed1', marginTop: 3 }} />
         <span>
           选择区间后先裁剪样本，再基于样本重算 MACD（月/季同时重算峰值）；买点按「峰值后第 N 根确认」的
-          <span style={{ color: '#262626', fontWeight: 600 }}> as-of 口径</span>
+          <span style={{ color: 'var(--app-text)', fontWeight: 600 }}> as-of 口径</span>
           生成，不使用区间外数据，也不使用确认日之后的数据。
         </span>
       </div>
@@ -1249,7 +1251,7 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
     return (
       <Space orientation="vertical" size={16} style={{ width: '100%' }}>
         {sampleRangeControl}
-        <div style={{ fontSize: 13, color: '#8c8c8c' }}>所选样本区间内暂无数据，请调整日期范围</div>
+        <div style={{ fontSize: 13, color: 'var(--app-text-secondary)' }}>所选样本区间内暂无数据，请调整日期范围</div>
       </Space>
     );
   }
@@ -1279,8 +1281,8 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
         }}
       >
         <InfoCircleOutlined style={{ color: '#1890ff', fontSize: 15, marginTop: 2 }} />
-        <span style={{ fontSize: 12.5, lineHeight: 1.8, color: '#46536b' }}>
-          <span style={{ color: '#262626', fontWeight: 600 }}>{MACD_TITLE}</span>：
+        <span style={{ fontSize: 12.5, lineHeight: 1.8, color: 'var(--app-text-secondary)' }}>
+          <span style={{ color: 'var(--app-text)', fontWeight: 600 }}>{MACD_TITLE}</span>：
           DIF（快线）= <span style={{ color: DIF_COLOR, fontWeight: 600 }}>EMA({priceLabel},{MACD_PARAMS.fastPeriod}) − EMA({priceLabel},{MACD_PARAMS.slowPeriod})</span>，
           DEA（慢线）= <span style={{ color: DEA_COLOR, fontWeight: 600 }}>EMA(DIF,{MACD_PARAMS.signalPeriod})</span>，
           MACD 柱 = <span style={{ color: MACD_BAR_UP_COLOR, fontWeight: 600 }}>2 × (DIF − DEA)</span>；
@@ -1312,12 +1314,12 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
             gap: 12,
             padding: '48px 0',
             borderRadius: 8,
-            background: 'linear-gradient(180deg, #fafbfc 0%, #f0f2f5 100%)',
-            border: '1px solid #e8e8e8',
+            background: 'var(--chart-panel-bg)',
+            border: '1px solid var(--app-border)',
           }}
         >
           <Spin size="large" />
-          <span style={{ fontSize: 13, color: '#8c8c8c' }}>
+          <span style={{ fontSize: 13, color: 'var(--app-text-secondary)' }}>
             MACD 指标与峰值重算中，请稍候…
           </span>
         </div>
@@ -1362,8 +1364,8 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                         boxShadow: `0 0 6px ${meta.color}80`,
                       }}
                     />
-                    <span style={{ fontSize: 14, color: '#595959', fontWeight: 600 }}>{meta.label}</span>
-                    <span style={{ fontSize: 11, color: '#8c8c8c' }}>
+                    <span style={{ fontSize: 14, color: 'var(--app-text-secondary)', fontWeight: 600 }}>{meta.label}</span>
+                    <span style={{ fontSize: 11, color: 'var(--app-text-secondary)' }}>
                       {latest ? latest.date : '--'}
                     </span>
                   </div>
@@ -1377,15 +1379,15 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                     }}
                   >
                     <div>
-                      <div style={{ color: '#8c8c8c', fontSize: 11 }}>DIF</div>
+                      <div style={{ color: 'var(--app-text-secondary)', fontSize: 11 }}>DIF</div>
                       <div style={{ color: DIF_COLOR, fontWeight: 600 }}>{formatValue(latest?.dif)}</div>
                     </div>
                     <div>
-                      <div style={{ color: '#8c8c8c', fontSize: 11 }}>DEA</div>
+                      <div style={{ color: 'var(--app-text-secondary)', fontSize: 11 }}>DEA</div>
                       <div style={{ color: DEA_COLOR, fontWeight: 600 }}>{formatValue(latest?.dea)}</div>
                     </div>
                     <div>
-                      <div style={{ color: '#8c8c8c', fontSize: 11 }}>MACD柱</div>
+                      <div style={{ color: 'var(--app-text-secondary)', fontSize: 11 }}>MACD柱</div>
                       <div
                         style={{
                           color:
@@ -1444,7 +1446,7 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                           marginBottom: 8,
                           fontSize: 11,
                           fontWeight: 400,
-                          color: '#8c8c8c',
+                          color: 'var(--app-text-secondary)',
                         }}
                       >
                         {macdLegendItems.filter((item) => item.key !== 'ratio' || hasRatio).map(
@@ -1500,7 +1502,7 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                             最低 MACD 柱下一周期的{priceLineName}线标记
                           </span>
                         )}
-                        <span style={{ color: '#bfbfbf' }}>点击图例可显示/隐藏</span>
+                        <span style={{ color: 'var(--app-text-tertiary)' }}>点击图例可显示/隐藏</span>
                       </div>
                       {allHidden ? (
                         <div
@@ -1509,11 +1511,11 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            border: '1px dashed #d9d9d9',
+                            border: '1px dashed var(--app-border)',
                             borderRadius: 6,
-                            background: '#ffffff',
+                            background: 'var(--app-surface)',
                             fontSize: 12,
-                            color: '#8c8c8c',
+                            color: 'var(--app-text-secondary)',
                           }}
                         >
                           已隐藏全部系列，点击上方图例恢复
@@ -1532,10 +1534,10 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                               marginBottom: 6,
                             }}
                           >
-                            <span style={{ fontSize: 13, fontWeight: 600, color: '#595959' }}>
+                            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-text-secondary)' }}>
                               红色峰值买点（{meta.label}）
                             </span>
-                            <span style={{ fontSize: 11, color: '#8c8c8c' }}>
+                            <span style={{ fontSize: 11, color: 'var(--app-text-secondary)' }}>
                               过去 {peakWindow} 根内最高且为正值的 DEA÷DIF 峰值；峰值列取红点当日数据，
                               买入列取峰值后第 {peakConfirmLag ?? 1} 根（确认日）数据；
                               红色峰值买点属于右侧交易，需等待下一周期数据确认，最多延迟 {peakConfirmLag ?? 1} 个周期
@@ -1552,7 +1554,7 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                               scroll={{ x: 840 }}
                             />
                           ) : (
-                            <div style={{ fontSize: 12, color: '#8c8c8c' }}>暂无峰值买点</div>
+                            <div style={{ fontSize: 12, color: 'var(--app-text-secondary)' }}>暂无峰值买点</div>
                           )}
                         </div>
                       )}
@@ -1568,10 +1570,10 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                               marginBottom: 6,
                             }}
                           >
-                            <span style={{ fontSize: 13, fontWeight: 600, color: '#595959' }}>
+                            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-text-secondary)' }}>
                               最低 MACD 柱下一周期{priceLineName}线标记（{meta.label}）
                             </span>
-                            <span style={{ fontSize: 11, color: '#8c8c8c' }}>
+                            <span style={{ fontSize: 11, color: 'var(--app-text-secondary)' }}>
                               金色圆点=最低 MACD 柱；青色圆点=下一周期{priceLineName}线；
                               每段连续负值区间只标记一次
                             </span>
@@ -1587,7 +1589,7 @@ const MacdFilterMark: React.FC<MacdFilterMarkProps> = ({
                               scroll={{ x: 960 }}
                             />
                           ) : (
-                            <div style={{ fontSize: 12, color: '#8c8c8c' }}>
+                            <div style={{ fontSize: 12, color: 'var(--app-text-secondary)' }}>
                               暂无最低 MACD 柱标记
                             </div>
                           )}

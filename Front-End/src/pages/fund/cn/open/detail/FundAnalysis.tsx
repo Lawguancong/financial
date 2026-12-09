@@ -104,14 +104,14 @@ const FundAnalysis: React.FC<FundAnalysisProps> = ({ symbol }) => {
       <div
         style={{
           padding: '16px',
-          background: '#fafafa',
+          background: 'var(--app-surface-muted)',
           borderRadius: '8px',
           borderLeft: `3px solid ${color}`,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
           <span style={{ color }}>{icon}</span>
-          <span style={{ color: '#666', fontSize: '12px' }}>{title}</span>
+          <span style={{ color: 'var(--app-text-secondary)', fontSize: '12px' }}>{title}</span>
           {label && <Tag color={color} style={{ marginLeft: 'auto' }}>{label}</Tag>}
         </div>
         <div style={{ fontSize: '24px', fontWeight: 'bold', color }}>
@@ -141,9 +141,9 @@ const FundAnalysis: React.FC<FundAnalysisProps> = ({ symbol }) => {
                 key={item.周期}
                 style={{
                   padding: '20px',
-                  background: '#fff',
+                  background: 'var(--app-surface)',
                   borderRadius: '12px',
-                  border: '1px solid #f0f0f0',
+                  border: '1px solid var(--app-border)',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                 }}
               >
@@ -151,7 +151,7 @@ const FundAnalysis: React.FC<FundAnalysisProps> = ({ symbol }) => {
                   <Tag color={getPeriodColor(item.周期)} style={{ fontSize: '14px', padding: '4px 12px' }}>
                     {item.周期}
                   </Tag>
-                  <span style={{ color: '#999', fontSize: '12px' }}>风险收益指标</span>
+                  <span style={{ color: 'var(--app-text-tertiary)', fontSize: '12px' }}>风险收益指标</span>
                 </div>
 
                 <Row gutter={[16, 16]}>
@@ -203,15 +203,15 @@ const FundAnalysis: React.FC<FundAnalysisProps> = ({ symbol }) => {
                 </Row>
 
                 {/* 可视化进度条 */}
-                <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px dashed #f0f0f0' }}>
+                <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px dashed var(--app-border)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                     <DragOutlined style={{ color: '#1890ff' }} />
-                    <span style={{ color: '#666', fontSize: '12px' }}>收益风险综合评价</span>
+                    <span style={{ color: 'var(--app-text-secondary)', fontSize: '12px' }}>收益风险综合评价</span>
                   </div>
                   <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
                     <div style={{ flex: 1, minWidth: '200px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                        <span style={{ fontSize: '12px', color: '#999' }}>风险收益比</span>
+                        <span style={{ fontSize: '12px', color: 'var(--app-text-tertiary)' }}>风险收益比</span>
                         <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#1890ff' }}>
                           {item.较同类风险收益比}
                         </span>
@@ -220,12 +220,11 @@ const FundAnalysis: React.FC<FundAnalysisProps> = ({ symbol }) => {
                         percent={item.较同类风险收益比}
                         showInfo={false}
                         strokeColor="#1890ff"
-                        trailColor="#f0f0f0"
                       />
                     </div>
                     <div style={{ flex: 1, minWidth: '200px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                        <span style={{ fontSize: '12px', color: '#999' }}>抗风险波动</span>
+                        <span style={{ fontSize: '12px', color: 'var(--app-text-tertiary)' }}>抗风险波动</span>
                         <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#52c41a' }}>
                           {item.较同类抗风险波动}
                         </span>
@@ -234,7 +233,6 @@ const FundAnalysis: React.FC<FundAnalysisProps> = ({ symbol }) => {
                         percent={item.较同类抗风险波动}
                         showInfo={false}
                         strokeColor="#52c41a"
-                        trailColor="#f0f0f0"
                       />
                     </div>
                   </div>

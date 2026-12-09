@@ -2,7 +2,7 @@ import { Line } from '@ant-design/plots';
 import React, { useEffect, useState, useMemo } from 'react';
 import apiClient from '@/utils/axios';
 import moment from 'moment';
-import { Tabs, Button } from 'antd';
+import { Tabs, Button, Empty } from 'antd';
 import { ReloadOutlined, InfoCircleOutlined } from '@ant-design/icons';
 
 // 链式计算指数图的说明文案样式（高亮信息条）
@@ -16,7 +16,7 @@ const indexNoteStyle: React.CSSProperties = {
   border: '1px solid rgba(24, 144, 255, 0.3)',
   borderLeft: '3px solid #1890ff',
   background: 'linear-gradient(90deg, rgba(24, 144, 255, 0.12) 0%, rgba(24, 144, 255, 0.03) 100%)',
-  color: '#46536b',
+  color: 'var(--app-text-secondary)',
   fontSize: '12.5px',
   lineHeight: 1.8,
 };
@@ -68,7 +68,8 @@ const NewHousePrice = () => {
   const fetchData = async () => {
     try {
       const response = await apiClient.get('/api/public/macro_china_new_house_price');
-      setData(response?.data || []);
+      // 接口异常时可能返回 HTML/对象而非数组，非数组统一回退为空列表，避免整页渲染崩溃
+      setData(Array.isArray(response?.data) ? response.data : []);
     } catch (error) {
       console.log('error', error);
     }
@@ -405,11 +406,15 @@ const NewHousePrice = () => {
         </div>
       ),
       children: useMemo(() => (
-        <Tabs
-          activeKey={activeCity}
-          items={cityTabs}
-          onChange={setActiveCity}
-        />
+        cityTabs.length > 0 ? (
+          <Tabs
+            activeKey={activeCity}
+            items={cityTabs}
+            onChange={setActiveCity}
+          />
+        ) : (
+          <Empty description="暂无数据，请检查接口或稍后重试" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+        )
       ), [cityTabs, activeCity]),
     },
   ];

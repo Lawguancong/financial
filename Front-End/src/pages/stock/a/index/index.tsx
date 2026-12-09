@@ -84,7 +84,7 @@ const stringSorter = (key: keyof IndexData) => (a: IndexData, b: IndexData) => {
 
 /** 近 100 天买点的高亮样式（橙色加粗描边，与其他买点列保持一致） */
 const recentBuyTagStyle: React.CSSProperties = {
-  backgroundColor: '#fff7e6',
+  backgroundColor: 'var(--app-tint-orange)',
   color: '#d46b08',
   padding: '2px 8px',
   borderRadius: 4,
@@ -98,7 +98,7 @@ const recentBuyTagStyle: React.CSSProperties = {
  * 近 100 天的买点用橙色高亮，其余用该列传入的常规配色
  */
 const renderBuyPointTags = (normalStyle: React.CSSProperties) => (value: string) => {
-  if (!value) return <span style={{ color: '#999' }}>-</span>;
+  if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
   const dates = value.split(',').map(d => d.trim()).filter(Boolean).reverse();
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -120,7 +120,7 @@ const renderBuyPointTags = (normalStyle: React.CSSProperties) => (value: string)
  */
 const renderOptionalNumber = (value?: number | null) => {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
-    return <span style={{ color: '#999' }}>-</span>;
+    return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
   }
   return Number(value).toLocaleString('zh-CN', { maximumFractionDigits: 4 });
 };
@@ -128,7 +128,7 @@ const renderOptionalNumber = (value?: number | null) => {
 /** 涨跌额渲染：红涨绿跌，缺失展示「-」 */
 const renderChangeAmount = (value?: number | null) => {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
-    return <span style={{ color: '#999' }}>-</span>;
+    return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
   }
   const num = Number(value);
   return (
@@ -141,7 +141,7 @@ const renderChangeAmount = (value?: number | null) => {
 /** 涨跌幅渲染：红涨绿跌并带 %，缺失展示「-」 */
 const renderChangePercent = (value?: number | null) => {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
-    return <span style={{ color: '#999' }}>-</span>;
+    return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
   }
   const num = Number(value);
   return (
@@ -153,9 +153,9 @@ const renderChangePercent = (value?: number | null) => {
 
 /** 数据源展示配色：中证灰、中证+新浪金、新浪橙（说明文案与表格单元格共用） */
 const DATA_SOURCE_STYLES: Record<IndexSpotSource, { color: string; background: string; border: string }> = {
-  中证: { color: '#595959', background: '#fafafa', border: '#d9d9d9' },
-  '中证+新浪': { color: '#d46b08', background: '#fff7e6', border: '#ffd591' },
-  新浪: { color: '#fa541c', background: '#fff2e8', border: '#ffbb96' },
+  中证: { color: 'var(--app-text-secondary)', background: 'var(--app-neutral-tag-bg)', border: 'var(--app-neutral-tag-border)' },
+  '中证+新浪': { color: '#d46b08', background: 'var(--app-tint-orange)', border: 'var(--app-warning-border)' },
+  新浪: { color: '#fa541c', background: 'var(--app-tint-orange)', border: '#ffbb96' },
 };
 
 /** 数据源标签样式（说明区与表格「数据源」列保持一致） */
@@ -468,7 +468,7 @@ const Index: React.FC = () => {
         <span>
           数据源
           <Tooltip title="中证：仅中证指数列表；中证+新浪：两接口同码合并，指数基础字段取中证、涨跌行情取新浪；新浪：仅新浪行情，详情与买点计算走新浪日线接口">
-            <QuestionCircleOutlined style={{ marginLeft: 4, color: '#8c8c8c', cursor: 'help' }} />
+            <QuestionCircleOutlined style={{ marginLeft: 4, color: 'var(--app-text-tertiary)', cursor: 'help' }} />
           </Tooltip>
         </span>
       ),
@@ -493,7 +493,7 @@ const Index: React.FC = () => {
       width: 90,
       sorter: stringSorter('__推荐买点百分位__'),
       render: (value: string) => {
-        if (!value) return <span style={{ color: '#999' }}>-</span>;
+        if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
         const dates = value.split(',').reverse().filter(d => d.trim());
         return (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -505,7 +505,7 @@ const Index: React.FC = () => {
                   title={recent ? '近期买点（100天内）' : undefined}
                   style={recent
                     ? {
-                      backgroundColor: '#fff7e6',
+                      backgroundColor: 'var(--app-tint-orange)',
                       color: '#d46b08',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -514,7 +514,7 @@ const Index: React.FC = () => {
                       border: '2px solid #fa8c16',
                     }
                     : {
-                      backgroundColor: '#f6ffed',
+                      backgroundColor: 'var(--app-tint-green)',
                       color: '#52c41a',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -537,7 +537,7 @@ const Index: React.FC = () => {
       width: 90,
       sorter: stringSorter('__推荐买点定量__'),
       render: (value: string) => {
-        if (!value) return <span style={{ color: '#999' }}>-</span>;
+        if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
         const dates = value.split(',').reverse().filter(d => d.trim());
         return (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -549,7 +549,7 @@ const Index: React.FC = () => {
                   title={recent ? '近期买点（100天内）' : undefined}
                   style={recent
                     ? {
-                      backgroundColor: '#fff7e6',
+                      backgroundColor: 'var(--app-tint-orange)',
                       color: '#d46b08',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -558,7 +558,7 @@ const Index: React.FC = () => {
                       border: '2px solid #fa8c16',
                     }
                     : {
-                      backgroundColor: '#e6f7ff',
+                      backgroundColor: 'var(--app-tint-blue)',
                       color: '#1890ff',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -582,7 +582,7 @@ const Index: React.FC = () => {
       width: 90,
       sorter: stringSorter('__月RSI6百分位__'),
       render: renderBuyPointTags({
-        backgroundColor: '#f9f0ff',
+        backgroundColor: 'var(--app-tint-purple)',
         color: '#722ed1',
         padding: '2px 8px',
         borderRadius: 4,
@@ -597,7 +597,7 @@ const Index: React.FC = () => {
       width: 90,
       sorter: stringSorter('__周RSI6百分位__'),
       render: renderBuyPointTags({
-        backgroundColor: '#e6fffb',
+        backgroundColor: 'var(--app-tint-cyan)',
         color: '#08979c',
         padding: '2px 8px',
         borderRadius: 4,
@@ -1290,17 +1290,17 @@ const Index: React.FC = () => {
             marginBottom: 12,
             padding: '10px 12px',
             borderRadius: 8,
-            border: '1px solid #e6f4ff',
-            background: 'linear-gradient(90deg, #f0f7ff 0%, #fafcff 60%, #ffffff 100%)',
+            border: '1px solid var(--app-border)',
+            background: 'var(--app-surface-muted)',
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             gap: '8px 20px',
             fontSize: 12,
             lineHeight: '20px',
-            color: '#595959',
+            color: 'var(--app-text-secondary)',
           }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600, color: '#1f3b57' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600, color: 'var(--app-text)' }}>
               <InfoCircleOutlined style={{ color: '#1890ff' }} />
               数据源说明
             </span>

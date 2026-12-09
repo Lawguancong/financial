@@ -84,7 +84,7 @@ const stringSorter = (key: keyof StockData) => (a: StockData, b: StockData) => {
 
 /** 近 100 天买点的高亮样式（橙色加粗描边，与其他买点列保持一致） */
 const recentBuyTagStyle: React.CSSProperties = {
-  backgroundColor: '#fff7e6',
+  backgroundColor: 'var(--app-tint-orange)',
   color: '#d46b08',
   padding: '2px 8px',
   borderRadius: 4,
@@ -98,7 +98,7 @@ const recentBuyTagStyle: React.CSSProperties = {
  * 近 100 天的买点用橙色高亮，其余用该列传入的常规配色
  */
 const renderBuyPointTags = (normalStyle: React.CSSProperties) => (value: string) => {
-  if (!value) return <span style={{ color: '#999' }}>-</span>;
+  if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
   const dates = value.split(',').map(d => d.trim()).filter(Boolean).reverse();
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -734,7 +734,7 @@ const OutTrading: React.FC = () => {
       width: 120,
       sorter: stringSorter('__推荐买点百分位__'),
       render: (value: string) => {
-        if (!value) return <span style={{ color: '#999' }}>-</span>;
+        if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
         const dates = value.split(',')?.reverse()?.filter(d => d.trim());
         return (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -746,7 +746,7 @@ const OutTrading: React.FC = () => {
                   title={recent ? '近期买点（100天内）' : undefined}
                   style={recent
                     ? {
-                      backgroundColor: '#fff7e6',
+                      backgroundColor: 'var(--app-tint-orange)',
                       color: '#d46b08',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -755,7 +755,7 @@ const OutTrading: React.FC = () => {
                       border: '2px solid #fa8c16',
                     }
                     : {
-                      backgroundColor: '#f6ffed',
+                      backgroundColor: 'var(--app-tint-green)',
                       color: '#52c41a',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -778,7 +778,7 @@ const OutTrading: React.FC = () => {
       width: 120,
       sorter: stringSorter('__推荐买点定量__'),
       render: (value: string) => {
-        if (!value) return <span style={{ color: '#999' }}>-</span>;
+        if (!value) return <span style={{ color: 'var(--app-text-tertiary)' }}>-</span>;
         const dates = value.split(',')?.filter(d => d.trim());
         return (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
@@ -790,7 +790,7 @@ const OutTrading: React.FC = () => {
                   title={recent ? '近期买点（100天内）' : undefined}
                   style={recent
                     ? {
-                      backgroundColor: '#fff7e6',
+                      backgroundColor: 'var(--app-tint-orange)',
                       color: '#d46b08',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -799,7 +799,7 @@ const OutTrading: React.FC = () => {
                       border: '2px solid #fa8c16',
                     }
                     : {
-                      backgroundColor: '#e6f7ff',
+                      backgroundColor: 'var(--app-tint-blue)',
                       color: '#1890ff',
                       padding: '2px 8px',
                       borderRadius: 4,
@@ -822,7 +822,7 @@ const OutTrading: React.FC = () => {
       width: 120,
       sorter: stringSorter('__月RSI6百分位__'),
       render: renderBuyPointTags({
-        backgroundColor: '#f9f0ff',
+        backgroundColor: 'var(--app-tint-purple)',
         color: '#722ed1',
         padding: '2px 8px',
         borderRadius: 4,
@@ -837,7 +837,7 @@ const OutTrading: React.FC = () => {
       width: 120,
       sorter: stringSorter('__周RSI6百分位__'),
       render: renderBuyPointTags({
-        backgroundColor: '#e6fffb',
+        backgroundColor: 'var(--app-tint-cyan)',
         color: '#08979c',
         padding: '2px 8px',
         borderRadius: 4,
@@ -1044,10 +1044,10 @@ const OutTrading: React.FC = () => {
           <FieldTimeOutlined style={{ color: '#1890ff', fontSize: 17 }} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#1d39c4', lineHeight: 1.4, marginBottom: 2 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--app-primary)', lineHeight: 1.4, marginBottom: 2 }}>
             非实时数据提示
           </div>
-          <div style={{ fontSize: 12.5, lineHeight: 1.7, color: '#46536b' }}>
+          <div style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--app-text-secondary)' }}>
             由于行情接口稳定性原因，当前获取的为
             <span style={{ color: '#fa541c', fontWeight: 600 }}>非实时数据</span>
             （最近一次收盘 / 缓存行情），价格与指标可能存在延迟，仅供参考。

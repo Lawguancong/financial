@@ -428,7 +428,7 @@ const HkOutTrading: React.FC = () => {
     try {
       let response;
       try {
-        response = await apiClient.get('/api/public/stock_hk_spot');
+        response = await apiClient.get('/api/public/stock_hk_spot_sina');
       } catch {
         //
       }
@@ -458,7 +458,7 @@ const HkOutTrading: React.FC = () => {
       symbol,
       adjust: 'hfq',
     };
-    const response = await apiClient.get('/api/public/stock_hk_daily', { params });
+    const response = await apiClient.get('/api/public/stock_hk_hist_sina', { params });
     const stockHistoryList = (response?.data || [])
       .map((item: Record<string, unknown>) => ({
         日期: String(item.date),

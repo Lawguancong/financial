@@ -60,7 +60,7 @@ interface IndexData {
   指数合规?: string;
   指数热点?: string | null;
   指数年化率?: number;
-  /** 数据源标记：新浪行情的详情与买点计算需走 stock_zh_index_daily */
+  /** 数据源标记：新浪行情的详情与买点计算需走 index_zh_daily_sina */
   数据源?: IndexSpotSource;
   涨跌额?: number;
   涨跌幅?: number;
@@ -310,11 +310,11 @@ const Index: React.FC = () => {
   console.log('11111 selectedIndices', selectedIndices)
 
   // 取指数日K「日期 + 收盘」序列（买点计算与 MACD 月K标记导出共用）
-  // 中证指数走 stock_zh_index_hist_csindex（6 位代码）；新浪指数走 stock_zh_index_daily（必须带 sh/sz 前缀）
+  // 中证指数走 index_hist_csindex（6 位代码）；新浪指数走 index_zh_daily_sina（必须带 sh/sz 前缀）
   const fetchIndexDailyData = async (index: IndexData): Promise<BuyPointKLineItem[]> => {
     const symbol = String(index['指数代码']);
     if (index['数据源'] === '新浪') {
-      const response = await apiClient.get(`/api/public/stock_zh_index_daily?symbol=${encodeURIComponent(symbol)}`);
+      const response = await apiClient.get(`/api/public/index_zh_daily_sina?symbol=${encodeURIComponent(symbol)}`);
       const stockHistoryList = normalizeSinaIndexDailyRows(response?.data as SinaIndexDailyRow[] | undefined);
 
       // 接口异常（空数据 / 无有效收盘价）需抛出，由批量编排统一重试并汇总提示
@@ -325,7 +325,7 @@ const Index: React.FC = () => {
     // 从 A 股最早交易日开始查询，覆盖指数全部历史；接口在起始日早于首条真实数据时会补占位行，
     // 由 cleanCsindexHistory 统一剔除，避免远期伪数据点参与指标计算
     const startDate = appConfig.http.indexHistoryStartDate;
-    const response = await apiClient.get(`/api/public/stock_zh_index_hist_csindex?symbol=${symbol}&start_date=${startDate}&end_date=${moment().format('YYYYMMDD')}`);
+    const response = await apiClient.get(`/api/public/index_hist_csindex?symbol=${symbol}&start_date=${startDate}&end_date=${moment().format('YYYYMMDD')}`);
     const data = cleanCsindexHistory(response?.data as IndexDetailData[] | undefined, startDate);
     const stockHistoryList = data
       .map((item: IndexDetailData) => ({
@@ -350,7 +350,7 @@ const Index: React.FC = () => {
       .sort();
   };
 
-  /** 打开指数详情：新浪指数需带 source=sina 与名称，详情页改走 stock_zh_index_daily */
+  /** 打开指数详情：新浪指数需带 source=sina 与名称，详情页改走 index_zh_daily_sina */
   const openIndexDetail = (record: IndexData) => {
     const code = encodeURIComponent(String(record['指数代码'] || ''));
     const extra = record['数据源'] === '新浪'
@@ -645,7 +645,7 @@ const Index: React.FC = () => {
       sorter: numberSorter('最新收盘'),
       render: renderOptionalNumber,
     },
-    // 新浪行情补充列（stock_zh_index_spot_sina）：中证行没有这些字段，显示「-」
+    // 新浪行情补充列（index_zh_spot_sina）：中证行没有这些字段，显示「-」
     {
       title: '涨跌额',
       dataIndex: '涨跌额',
@@ -819,8 +819,8 @@ const Index: React.FC = () => {
     try {
       // 中证指数列表为主数据；新浪股票指数行情作为补充（失败时仍展示中证列表）
       const [csindexResult, sinaResult] = await Promise.allSettled([
-        apiClient.get('/api/public/index_csindex_all'),
-        apiClient.get('/api/public/stock_zh_index_spot_sina'),
+        apiClient.get('/api/public/index_all_csindex'),
+        apiClient.get('/api/public/index_zh_spot_sina'),
       ]);
       if (csindexResult.status === 'rejected') {
         console.log('中证指数列表获取失败', csindexResult.reason);

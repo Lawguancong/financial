@@ -60,7 +60,7 @@ const useMacroData = (apiEndpoint: string, key: number, dataProcessor: (data: an
 // 财政收入 - 数据顺序：历史→最近（需要reverse）
 export const Macro_china_czsr = ({ key }: { key: number }) => {
   const defaultData = { current: [], yoy: [], mom: [], cumulative: [], cumulativeYoy: [] };
-  const data = useMacroData('macro_china_czsr', key, (rawData) => {
+  const data = useMacroData('macro_china_fiscal_revenue', key, (rawData) => {
     const result = { ...defaultData };
     rawData.reverse().forEach((item: any) => {
       const date = item['月份'];
@@ -91,7 +91,7 @@ export const Macro_china_xfzxx = ({ key }: { key: number }) => {
     satisfactionIndex: [], satisfactionYoy: [], satisfactionMom: [],
     expectationIndex: [], expectationYoy: [], expectationMom: [],
   };
-  const data = useMacroData('macro_china_xfzxx', key, (rawData) => {
+  const data = useMacroData('macro_china_consumer_confidence', key, (rawData) => {
     const result = { ...defaultData };
     rawData.reverse().forEach((item: any) => {
       const date = item['月份'];
@@ -192,7 +192,7 @@ export const Macro_china_supply_of_money = ({ key }: { key: number }) => {
   const defaultData = {
     m2: [], m2Yoy: [], m1: [], m1Yoy: [], m0: [], m0Yoy: [],
   };
-  const data = useMacroData('macro_china_supply_of_money', key, (rawData) => {
+  const data = useMacroData('macro_china_money_supply_sina', key, (rawData) => {
     const result = { ...defaultData };
     rawData.forEach((item: any) => {
       const date = item['统计时间'];
@@ -224,7 +224,7 @@ export const Macro_china_supply_of_money = ({ key }: { key: number }) => {
 // 央行黄金和外汇储备 - 数据顺序：最近→历史（不需要reverse）
 export const Macro_china_foreign_exchange_gold = ({ key }: { key: number }) => {
   const defaultData = { gold: [], forex: [] };
-  const data = useMacroData('macro_china_foreign_exchange_gold', key, (rawData) => {
+  const data = useMacroData('macro_china_fx_gold_sina', key, (rawData) => {
     const result = { ...defaultData };
     rawData.forEach((item: any) => {
       const date = item['统计时间'];
@@ -248,7 +248,7 @@ export const Macro_china_fx_gold = ({ key }: { key: number }) => {
     goldValue: [], goldYoy: [], goldMom: [],
     forexValue: [], forexYoy: [], forexMom: [],
   };
-  const data = useMacroData('macro_china_fx_gold', key, (rawData) => {
+  const data = useMacroData('macro_china_fx_gold_em', key, (rawData) => {
     const result = { ...defaultData };
     rawData.reverse().forEach((item: any) => {
       const date = item['月份'];
@@ -283,7 +283,7 @@ export const Macro_china_money_supply = ({ key }: { key: number }) => {
     m1Value: [], m1Yoy: [], m1Mom: [],
     m0Value: [], m0Yoy: [], m0Mom: [],
   };
-  const data = useMacroData('macro_china_money_supply', key, (rawData) => {
+  const data = useMacroData('macro_china_money_supply_em', key, (rawData) => {
     const result = { ...defaultData };
     rawData.reverse().forEach((item: any) => {
       const date = item['月份'];
@@ -366,7 +366,7 @@ export const Macro_china_stock_market_cap = ({ key }: { key: number }) => {
 // 新增人民币贷款 - 数据顺序：历史→最近（需要reverse）
 export const Macro_rmb_loan = ({ key }: { key: number }) => {
   const defaultData = { current: [], currentYoy: [], currentMom: [], cumulative: [], cumulativeYoy: [] };
-  const data = useMacroData('macro_rmb_loan', key, (rawData) => {
+  const data = useMacroData('macro_china_rmb_loan_ths', key, (rawData) => {
     const result = { ...defaultData };
     rawData.reverse().forEach((item: any) => {
       const date = item['月份'];
@@ -397,7 +397,7 @@ export const Macro_rmb_deposit = ({ key }: { key: number }) => {
     enterprise: [], enterpriseYoy: [], enterpriseMom: [],
     savings: [], savingsYoy: [], savingsMom: [],
   };
-  const data = useMacroData('macro_rmb_deposit', key, (rawData) => {
+  const data = useMacroData('macro_china_rmb_deposit_ths', key, (rawData) => {
     const result = { ...defaultData };
     rawData.reverse().forEach((item: any) => {
       const date = item['月份'];

@@ -218,7 +218,7 @@ export default XxxPage;
 **带入参的调用**：
 
 ```tsx
-const response = await apiClient.get('/api/public/stock_zh_index_hist_csindex', {
+const response = await apiClient.get('/api/public/index_hist_csindex', {
   params: {
     symbol: '000985',
     start_date: '20050101',
@@ -406,7 +406,7 @@ const response = await apiClient.get<T>(url);
 
 ### 中证指数历史起始日与占位行
 
-`/api/public/stock_zh_index_hist_csindex` 在 `start_date` 早于指数首条真实数据时，会补一条「日期 = start_date、数值与下一条完全重复」的占位行（`收盘=基点`、开高低为空）。统一处理方式：
+`/api/public/index_hist_csindex` 在 `start_date` 早于指数首条真实数据时，会补一条「日期 = start_date、数值与下一条完全重复」的占位行（`收盘=基点`、开高低为空）。统一处理方式：
 
 - 起始日使用 `appConfig.http.indexHistoryStartDate`（默认 `19901219`，A 股最早交易日）；
 - 用 `stockUtils.cleanCsindexHistory(rows, startDate)` 清洗，禁止再写 `19800101` 或用「收盘 % 100」等启发式切片；
@@ -414,11 +414,11 @@ const response = await apiClient.get<T>(url);
 
 ### 多数据源指数列表合并（中证 + 新浪）
 
-`/stock/a/index` 的「全部」Tab 同时拉取 `/api/public/index_csindex_all` 与 `/api/public/stock_zh_index_spot_sina`，由 `stockUtils.mergeIndexSpotLists` 统一合并：
+`/stock/a/index` 的「全部」Tab 同时拉取 `/api/public/index_all_csindex` 与 `/api/public/index_zh_spot_sina`，由 `stockUtils.mergeIndexSpotLists` 统一合并：
 
 - 新浪字段映射：`代码 → 指数代码`（保留 `sh/sz` 前缀）、`名称 → 指数简称`、`最新价 → 最新收盘`；新浪行情补充列（涨跌额/涨跌幅/昨收/今开/最高/最低/成交量/成交额）在中证行显示「-」。
 - 同码匹配统一用 `stockUtils.normalizeIndexCode`：仅对「`sh/sz/bj` + 数字」去前缀并转小写，避免误伤中证字母代码（如 `SHHKSI`）；同码以中证行为准，只补新浪行情字段，标记 `数据源 = 中证+新浪`；仅新浪有的指数追加到尾部，标记 `数据源 = 新浪`。列表按 `指数代码` 去重后唯一。
-- 详情/日线取数必须按 `数据源` 分流：中证行（含「中证+新浪」）走 `stock_zh_index_hist_csindex`（6 位代码，配合 `cleanCsindexHistory`）；`数据源 === '新浪'` 走 `stock_zh_index_daily`（必须带 `sh/sz` 前缀），返回 `date/close` 统一用 `stockUtils.normalizeSinaIndexDailyRows` 归一化为 `日期/收盘`（ISO 日期转 `YYYY-MM-DD`、过滤非正收盘）。详情页通过 `source=sina&name=...` 参数切换；`name` 由 `URLSearchParams.get` 自动解码，禁止再调用 `decodeURIComponent`（名称含 `%` 会抛 URIError）。
+- 详情/日线取数必须按 `数据源` 分流：中证行（含「中证+新浪」）走 `index_hist_csindex`（6 位代码，配合 `cleanCsindexHistory`）；`数据源 === '新浪'` 走 `index_zh_daily_sina`（必须带 `sh/sz` 前缀），返回 `date/close` 统一用 `stockUtils.normalizeSinaIndexDailyRows` 归一化为 `日期/收盘`（ISO 日期转 `YYYY-MM-DD`、过滤非正收盘）。详情页通过 `source=sina&name=...` 参数切换；`name` 由 `URLSearchParams.get` 自动解码，禁止再调用 `decodeURIComponent`（名称含 `%` 会抛 URIError）。
 - 自选/自定义分组刷新按「完整代码优先、去前缀同码回退」匹配，并保留 4 个买点字段。
 - 展示说明：`index/index.tsx` 顶部 `DATA_SOURCE_STYLES` 定义三种数据源配色（中证灰 / 中证+新浪金 / 新浪橙），「全部」Tab 用浅蓝信息条 + 彩色标签解释含义，表格「数据源」列复用同一套标签样式。
 

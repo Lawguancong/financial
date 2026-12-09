@@ -52,7 +52,7 @@ const Stock_zh_index_hist_csindex = () => {
       // symbol	str	symbol = "000928"; 指数代码
       // start_date	str	start_date = "20180526"
       // end_date	str	end_date = "20240604"
-      const response = await apiClient.get(`/api/public/stock_zh_index_hist_csindex?symbol=000985&start_date=20050101&end_date=${moment().format('YYYYMMDD')}`)
+      const response = await apiClient.get(`/api/public/index_hist_csindex?symbol=000985&start_date=20050101&end_date=${moment().format('YYYYMMDD')}`)
       console.log(`${chartName} -> response`, response)
       const dataFormat = filterByFrequency(response?.data as DataRes[], dateKey, 'monthly')?.map((item: DataRes) => Object.keys(pick(item, Object.keys({ [leftKey]: leftName, ...rightKeys }))).map((key) => ({
         date: item[dateKey],

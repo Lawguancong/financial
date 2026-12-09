@@ -122,7 +122,7 @@ const HkIndex: React.FC = () => {
 
   // 取指数日K「日期 + 收盘」序列（买点计算与 MACD 月K标记导出共用）
   const fetchIndexDailyData = async (symbol: string): Promise<BuyPointKLineItem[]> => {
-    const response = await apiClient.get('/api/public/stock_hk_index_daily_sina', {
+    const response = await apiClient.get('/api/public/index_hk_daily_sina', {
       params: { symbol },
     });
     const stockHistoryList = (response?.data || [])
@@ -546,7 +546,7 @@ const HkIndex: React.FC = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await apiClient.get('/api/public/stock_hk_index_spot_sina');
+      const response = await apiClient.get('/api/public/index_hk_spot_sina');
       console.log('港股指数列表 -> response', response);
       const newData: IndexData[] = (response?.data || []).map((item: Record<string, unknown>, index: number) => ({
         ...(item as unknown as IndexData),

@@ -434,7 +434,7 @@ const OutTrading: React.FC = () => {
     try {
       let response;
       try {
-        response = await apiClient.get('/api/public/stock_zh_a_spot');
+        response = await apiClient.get('/api/public/stock_zh_a_spot_sina');
       } catch {
         // 
       }

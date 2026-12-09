@@ -356,7 +356,7 @@ export interface CsindexHistoryRow {
 }
 
 /**
- * 清洗中证指数历史接口（stock_zh_index_hist_csindex）返回数据。
+ * 清洗中证指数历史接口（index_hist_csindex）返回数据。
  *
  * 接口行为：当请求的 start_date 早于指数首条真实数据时，会在结果最前面补一条
  * 「日期 = start_date」的占位行，其收盘/成交量/成交金额与紧随其后的首条真实记录完全相同。
@@ -390,7 +390,7 @@ export const cleanCsindexHistory = <T extends CsindexHistoryRow>(
   return firstDate === requestedDate && duplicated ? validRows.slice(1) : validRows;
 };
 
-/** 新浪股票指数实时行情行（stock_zh_index_spot_sina）：代码带 sh/sz 前缀 */
+/** 新浪股票指数实时行情行（index_zh_spot_sina）：代码带 sh/sz 前缀 */
 export interface SinaIndexSpotRow {
   代码: string;
   名称: string;
@@ -405,7 +405,7 @@ export interface SinaIndexSpotRow {
   成交额?: number | null;
 }
 
-/** 新浪股票指数日线行（stock_zh_index_daily）：date 为 ISO 时间戳 */
+/** 新浪股票指数日线行（index_zh_daily_sina）：date 为 ISO 时间戳 */
 export interface SinaIndexDailyRow {
   date: string;
   close?: number | null;
@@ -462,7 +462,7 @@ const pickSinaQuoteFields = (row: SinaIndexSpotRow): SinaQuoteFields => ({
 });
 
 /**
- * 合并「中证指数列表（index_csindex_all）」与「新浪股票指数行情（stock_zh_index_spot_sina）」。
+ * 合并「中证指数列表（index_all_csindex）」与「新浪股票指数行情（index_zh_spot_sina）」。
  *
  * 兼容口径：
  * - 同码（去掉 sh/sz 前缀后）以中证行为准，只把新浪行情的涨跌额/涨跌幅/昨收/今开/最高/最低/成交量/成交额补进来，标记「中证+新浪」；

@@ -40,7 +40,7 @@ const SELECTED_FUTURES_STORAGE_KEY = appConfig.favoriteGroups.foreignFutures.sel
 /**
  * 外盘期货列表接口 futures_hq_subscribe_exchange_symbol 返回字段：
  * - symbol：品种中文名（如「NYMEX原油」）
- * - code：品种代码（如「CL」，用于详情接口 futures_foreign_hist?symbol=CL）
+ * - code：品种代码（如「CL」，用于详情接口 futures_foreign_hist_sina?symbol=CL）
  */
 interface FuturesData {
   symbol: string;
@@ -228,7 +228,7 @@ const FuturesForeignQuotes: React.FC = () => {
 
   // 取期货品种日K「日期 + 收盘」序列（买点计算与 MACD 月K标记导出共用）
   const fetchFuturesDailyData = async (code: string): Promise<BuyPointKLineItem[]> => {
-    const response = await apiClient.get('/api/public/futures_foreign_hist', {
+    const response = await apiClient.get('/api/public/futures_foreign_hist_sina', {
       params: { symbol: code },
     });
     // 接口返回英文字段：date/open/high/low/close，此处映射为 KLineData 所需的中文字段

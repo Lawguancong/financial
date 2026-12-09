@@ -50,7 +50,7 @@ export const akshareApi = {
   getStockABelowNetAsset: async <T>(params = {}) => {
     const url = import.meta.env.VITE_API_API_TYPE === 'akshare' 
       ? `/api/stock/a/below-net-asset?${queryString.stringify(params)}` 
-      : `/api/public/stock_a_below_net_asset?${queryString.stringify(params)}`;
+      : `/api/public/stock_a_below_net_asset_statistics?${queryString.stringify(params)}`;
     const response = await apiClient.get<T>(url);
     return response;
   },

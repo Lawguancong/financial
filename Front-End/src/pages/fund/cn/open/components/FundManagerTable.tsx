@@ -115,40 +115,41 @@ const FundManagerTable: React.FC<FundManagerTableProps> = ({
           return;
         }
 
-        // 先尝试用经理名称获取
-        response = await apiClient.get('/api/public/fund_manager_fund_em', {
-          params: { symbol: querySymbol },
-        });
-        console.log('FundManagerTable -> 在管基金', response);
-        rawData = response?.data;
+        // 原 fund_manager_fund_em 已不在 AKShare 1.20.75 中，改用 fund_manager_em 客户端筛选：
+        // 支持按经理姓名查询；按基金代码查询时先定位对应经理，再列出该经理的全部在管基金
+        const managerResponse = await apiClient.get('/api/public/fund_manager_em');
+        const allManagers: Record<string, unknown>[] = Array.isArray(managerResponse?.data)
+          ? managerResponse.data
+          : [];
 
-        if (Array.isArray(rawData) && rawData.length > 0) {
-          setData(rawData as ManagerItem[]);
-        } else {
-          // Fallback: 如果返回为空，尝试用基金代码获取
-          if (symbol && !managerName) {
-            try {
-              const fallbackResponse = await apiClient.get('/api/public/fund_manager_fund_em', {
-                params: { symbol },
-              });
-              console.log('FundManagerTable -> fallback', fallbackResponse);
-              const fallbackData = fallbackResponse?.data;
-              if (Array.isArray(fallbackData)) {
-                setData(fallbackData as ManagerItem[]);
-              } else {
-                setData([]);
-              }
-            } catch {
-              setData([]);
-            }
-          } else {
-            setData([]);
-          }
+        let targetName = '';
+        let rows = allManagers.filter(
+          (item) => String(item['姓名'] || '') === querySymbol
+        );
+        if (rows.length === 0) {
+          const matched = allManagers.filter(
+            (item) => String(item['现任基金代码'] || '') === querySymbol
+          );
+          targetName = matched.length > 0 ? String(matched[0]['姓名'] || '') : '';
+          rows = targetName
+            ? allManagers.filter((item) => String(item['姓名'] || '') === targetName)
+            : [];
         }
+
+        // 统一成基金维度字段，供动态列展示与基金详情跳转使用
+        const formatted: ManagerItem[] = rows.map((item) => ({
+          基金代码: String(item['现任基金代码'] ?? '-'),
+          基金简称: String(item['现任基金'] ?? '-'),
+          所属公司: String(item['所属公司'] ?? '-'),
+          累计从业时间: Number(item['累计从业时间'] ?? 0),
+          现任基金资产总规模: Number(item['现任基金资产总规模'] ?? 0),
+          现任基金最佳回报: Number(item['现任基金最佳回报'] ?? 0),
+        }));
+        setData(formatted);
 
         // 设置当前选中的经理
         if (querySymbol && !selectedManager) {
-          setSelectedManager(querySymbol);
+          setSelectedManager(targetName || querySymbol);
         }
       }
 

@@ -39,7 +39,7 @@ const useStockData = (symbol: string, adjust: string) => {
           symbol,
           adjust,
         };
-        const response = await apiClient.get('/api/public/stock_hk_daily', { params });
+        const response = await apiClient.get('/api/public/stock_hk_hist_sina', { params });
         setData(response?.data?.map((item: Record<string, unknown>) => ({
           日期: item.date,
           收盘: Number(item.close),

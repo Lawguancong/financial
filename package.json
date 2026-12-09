@@ -8,6 +8,7 @@
     "upgrade:all": "npm run upgrade:pandas && npm run upgrade:akshare && npm run upgrade:aktools",
 
     "install:front": "npm --prefix Front-End install",
+    "build:prod": "cd Front-End && npm run build:prod",
 
     "start:server:aktools": "p=$(lsof -ti:6670); [ -n \"$p\" ] && kill -9 $p; cd Back-End/ak/aktools && python3.14 -m aktools --port 6670",
     "start:frontend:aktools": "p=$(lsof -ti:6671); [ -n \"$p\" ] && kill -9 $p; cd Front-End && yarn vite --port 6671 --mode aktools",

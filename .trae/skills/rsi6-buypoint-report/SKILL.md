@@ -45,7 +45,7 @@ description: 维护各行情页（A股/港股个股与指数、大宗商品、�
 - 页面差异的三处开关：`itemLabel` 只影响文案名词；`showWeeklyStrategy` 只有基金传 `false`（基金数据无日/周频，见「基金数据粒度」）；`priceLineName` 只有基金传「累计收益率」，其余页面用默认「收盘价」（影响 MACD 规则文案与导出列名；第 4 个按钮标题固定为「最低 MACD 柱下一周期月K标记」）。
 - **第 4 个 MACD 按钮受 `appConfig.features.macd` 控制**：默认 `false` 时按钮整块不渲染（前三个按钮的 3 列网格布局不变）；改为 `true` 才展示。对应页面回调仍保留，不影响前三入口。
 - **导出文件名带 Tab 名**：四个导出均支持 `tabName`，文件名形如 `{filePrefix}_{tabName}_{导出类型}_YYYYMMDD_HHmm.xlsx`；tab 名取当前所在 Tab 显示名（个股/指数/港股/外盘期货为「自选」或自定义分组名，基金为「自选基金」），由 `reportExportStyle.buildTabNameSegment` 去除文件名非法字符；大宗商品页无 Tab，不追加该段。Excel 列名已统一为「信号强度」（`classifyColumn` 同步按「信号强度」识别浅金底样式）。**A股指数 / 港股指数 / 外盘期货的自动导出在计算开始时先固定 `targetTab = activeTab`，后续写回与文件名都使用 `targetTab`**，避免计算期间切换 Tab 导致结果或文件名串到别的分组。
-- **A股指数页按行内 `数据源` 分流日线接口**：中证行（`数据源` 为空 /「中证」/「中证+新浪」）走 `stock_zh_index_hist_csindex`（6 位代码 + `cleanCsindexHistory`）；`数据源 === '新浪'` 的独有指数走 `stock_zh_index_daily`（代码带 `sh/sz` 前缀，`date/close` 归一化为 `日期/收盘`，无需清洗）。四个入口共用 `fetchIndexDailyData(index)`，新增取数/导出入口必须沿用该分流。
+- **A股指数页按行内 `数据源` 分流日线接口**：中证行（`数据源` 为空 /「中证」/「中证+新浪」）走 `index_hist_csindex`（6 位代码 + `cleanCsindexHistory`）；`数据源 === '新浪'` 的独有指数走 `index_zh_daily_sina`（代码带 `sh/sz` 前缀，`date/close` 归一化为 `日期/收盘`，无需清洗）。四个入口共用 `fetchIndexDailyData(index)`，新增取数/导出入口必须沿用该分流。
 
 ## 基金数据粒度（重要）
 

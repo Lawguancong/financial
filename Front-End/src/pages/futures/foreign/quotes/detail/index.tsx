@@ -14,7 +14,7 @@ const RsiFilterMark = React.lazy(() => import('@/components/RsiFilterMark'));
 const MacdFilterMark = React.lazy(() => import('@/components/MacdFilterMark'));
 const DailyReturnAnalysis = React.lazy(() => import('@/components/DailyReturnAnalysis'));
 
-/** futures_foreign_hist 接口返回的英文字段 */
+/** futures_foreign_hist_sina 接口返回的英文字段 */
 interface ForeignFuturesHistItem {
   date: string;
   open: number;
@@ -48,7 +48,7 @@ const FuturesForeignQuotesDetail: React.FC = () => {
       return;
     }
     try {
-      const response = await apiClient.get('/api/public/futures_foreign_hist', {
+      const response = await apiClient.get('/api/public/futures_foreign_hist_sina', {
         params: { symbol: code },
       });
       console.log('外盘期货详情 -> response', response);

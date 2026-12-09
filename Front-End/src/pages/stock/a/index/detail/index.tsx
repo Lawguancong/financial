@@ -41,7 +41,7 @@ export interface IndexDetailData {
 const IndexDetail: React.FC = () => {
   const [searchParams] = useSearchParams();
   const code = searchParams.get('code');
-  // source=sina：新浪股票指数（stock_zh_index_spot_sina 列表跳转），日线改走 stock_zh_index_daily
+  // source=sina：新浪股票指数（index_zh_spot_sina 列表跳转），日线改走 index_zh_daily_sina
   const source = searchParams.get('source');
   // URLSearchParams.get 已自动解码，不能再 decodeURIComponent，否则名称含 % 时会抛 URIError
   const name = searchParams.get('name') || '';
@@ -74,7 +74,7 @@ const IndexDetail: React.FC = () => {
     try {
       // 新浪指数只有日线 OHLCV，统一归一化为「日期 + 收盘」，其余指标组件可直接复用
       if (source === 'sina') {
-        const response = await apiClient.get(`/api/public/stock_zh_index_daily?symbol=${encodeURIComponent(code)}`);
+        const response = await apiClient.get(`/api/public/index_zh_daily_sina?symbol=${encodeURIComponent(code)}`);
         setRawData(normalizeSinaIndexDailyRows(response?.data as SinaIndexDailyRow[] | undefined));
         return;
       }
@@ -82,7 +82,7 @@ const IndexDetail: React.FC = () => {
       // 从 A 股最早交易日开始查询，覆盖指数全部历史；接口在起始日早于首条真实数据时会补占位行，
       // 由 cleanCsindexHistory 统一剔除，避免远期伪数据点参与指标计算
       const startDate = appConfig.http.indexHistoryStartDate;
-      const response = await apiClient.get(`/api/public/stock_zh_index_hist_csindex?symbol=${code}&start_date=${startDate}&end_date=${moment().format('YYYYMMDD')}`);
+      const response = await apiClient.get(`/api/public/index_hist_csindex?symbol=${code}&start_date=${startDate}&end_date=${moment().format('YYYYMMDD')}`);
       setRawData(cleanCsindexHistory(response?.data as IndexDetailData[] | undefined, startDate));
     } catch (error) {
       console.log('error', error);

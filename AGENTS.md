@@ -41,6 +41,7 @@
 ```bash
 npm run dev          # 本地开发
 npm run build        # 构建
+npm run build:prod   # 生产构建（读取 .env.production，接口指向生产后端）
 npm run build:check  # tsc -b + 构建
 npm test             # 运行 test/*.test.ts 全部测试用例
 npm run lint         # ESLint
@@ -70,6 +71,7 @@ npx tsc --noEmit -p tsconfig.app.json   # 仅类型检查（注意：仓库存�
 | `code-change-skill-sync` | 每次代码改动收尾、提交前，检查并同步技能、使用手册、用户可见文案与索引；公共方法/计算内核改动时补测试并跑通 | [SKILL.md](./.trae/skills/code-change-skill-sync/SKILL.md) |
 | `agent-confirm` | 执行中遇到不明确的参数/边界/口径/路径/需求冲突，必须停下来向用户确认，不能猜测 | [SKILL.md](./.trae/skills/agent-confirm/SKILL.md) |
 | `dependency-install-safe` | 安装第三方依赖时严格锁定已有版本号，npm/pnpm/yarn 任何操作后必须 diff 验证，禁止 peerDependencies 被顺手改写 | [SKILL.md](./.trae/skills/dependency-install-safe/SKILL.md) |
+| `production-build-deploy` | 维护前端生产构建与环境地址：`.env.production`、`build:prod`、Nginx 同域 `/api` 反代与 HTTPS（luoguancong.online）、排查生产产物接口地址错误 | [SKILL.md](./.trae/skills/production-build-deploy/SKILL.md) |
 
 > Claude Code 可直接通过 `.claude/skills`（软链到 `.trae/skills`）识别上述技能；其它 IDE 请按索引打开对应 `SKILL.md` 阅读完整流程。
 

@@ -31,7 +31,7 @@ const Bond_zh_us_rate = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await apiClient.get('/api/public/bond_zh_us_rate', {
+      const response = await apiClient.get('/api/public/bond_zh_us_yield_em', {
         params: { start_date: '19901219' }, // 最早只能从1990年12月19日开始获取数据
       });
       console.log(`${chartName} -> response`, response);

@@ -19,8 +19,8 @@ description: 在 /stock/a/market-temp 市场温度页新增或调整「双指标
 ## 新增一个 tab 的步骤
 
 1. 在页面文件写数据 fetch：统一返回 `NormalizedPoint[]`（`{ date, close }`）。
-   - 中证源：`fetchCsindexHist(symbol, startDate)` → `/api/public/stock_zh_index_hist_csindex`
-   - 新浪源：`fetchSinaIndexDaily(symbol)` → `/api/public/stock_zh_index_daily`
+   - 中证源：`fetchCsindexHist(symbol, startDate)` → `/api/public/index_hist_csindex`
+   - 新浪源：`fetchSinaIndexDaily(symbol)` → `/api/public/index_zh_daily_sina`
 2. 定义 `IndexComparisonChartProps` 配置常量（参照同文件 `CSI_ALL_VS_BOND_CONFIG`）。
 3. 在 `refreshKeys` 初始对象里补一个递增 key（如 `'13': 0`）。
 4. 在 `items` 数组中加 tab：

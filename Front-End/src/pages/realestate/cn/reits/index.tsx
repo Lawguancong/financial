@@ -34,7 +34,7 @@ const ReitsRealtime: React.FC = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await apiClient.get('/api/public/reits_realtime_em');
+      const response = await apiClient.get('/api/public/fund_reits_spot_em');
       console.log('REITs 实时数据 -> response', response);
 
       const rawData = response?.data;

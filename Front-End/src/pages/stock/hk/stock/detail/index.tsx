@@ -60,13 +60,13 @@ const HkStockDetail: React.FC = () => {
           symbol,
           adjust: 'hfq',
         };
-        const response = await apiClient.get('/api/public/stock_hk_daily', { params });
+        const response = await apiClient.get('/api/public/stock_hk_hist_sina', { params });
         setRawData(response?.data?.map((item: Record<string, unknown>) => ({
           日期: item.date,
           收盘: Number(item.close),
         })) || []);
       } catch (error) {
-        console.error('Error fetching stock_hk_daily data:', error);
+        console.error('Error fetching stock_hk_hist_sina data:', error);
       }
     };
     fetchData();

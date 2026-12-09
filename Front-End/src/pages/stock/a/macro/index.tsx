@@ -23,6 +23,12 @@ import {
 
 import Macro_yjbb from './yjbb/index';
 
+// 东财宏观接口的月份格式为「2026年10月份」，统一转换成 YYYY-MM 便于图表时间轴展示
+const formatCnMonth = (value: unknown): string => {
+  const match = String(value ?? '').match(/(\d{4})年(\d{1,2})月/);
+  return match ? `${match[1]}-${match[2].padStart(2, '0')}` : String(value ?? '');
+};
+
 
 
 const Macro_china_gdp = ({ key }: { key: number }) => {
@@ -134,9 +140,9 @@ const Macro_china_gdp = ({ key }: { key: number }) => {
 
 const Index_pmi_render = ({ key }: { key: number }) => {
   const keysMapping = {
-    '综合PMI': 'index_pmi_com_cx',
-    '制造业PMI': 'index_pmi_man_cx',
-    '服务业PMI': 'index_pmi_ser_cx',
+    '综合PMI': 'macro_china_pmi_composite_cx',
+    '制造业PMI': 'macro_china_pmi_manufacturing_cx',
+    '服务业PMI': 'macro_china_pmi_services_cx',
   }
 
   return (Object.keys(keysMapping) as Array<keyof typeof keysMapping>).map((keyName) => (
@@ -247,203 +253,113 @@ const Index_pmi_com_cx = ({ keyName, path, key }: { keyName: string; path: strin
 };
 
 const Macro_china_ppi_yearly = ({ key }: { key: number }) => {
-  const chartName = '中国 PPI 年率报告';
-  const dateKey = '日期'
-  const dateName = '日期'
-  const leftKey = '今值'
-  const leftName = '中国 PPI 年率报告'
-  const rightKeys = {
-  }
-  const sampleRate = 1;
-  type DataRes = {
-    [dateKey]: string;
-    [leftKey]: number;
-  } & {
-    [K in keyof typeof rightKeys]: number;
-  };
+  const chartName = '中国 PPI 当月同比';
+  const [data, setData] = useState<{ date: string; value: number }[]>([]);
 
-  const labelMap = {
-    [dateKey]: dateName,
-    [leftKey]: leftName,
-    ...rightKeys
-  }
-  const [data, setData] = useState<{
-    leftData: DataRes[];
-    rightData: {
-      date: string;
-      key: string;
-      value: number;
-    }[];
-  }>({ leftData: [], rightData: [] });
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_ppi_yearly')
-      console.log(`${chartName} -> response`, response)
-      const dataFormat = response?.data?.filter((_, index: number) => index % sampleRate === 0)?.map((item: DataRes) => Object.keys(pick(item, Object.keys({ [leftKey]: leftName, ...rightKeys }))).map((key) => ({
-        date: item[dateKey],
-        key,
-        label: labelMap[key as keyof typeof labelMap],
-        value: item[key as keyof DataRes],
-      }))).flat()
-      setData({
-        leftData: dataFormat?.filter((item: { key: string }) => item.key === leftKey),
-        rightData: dataFormat?.filter((item: { key: string }) => item.key !== leftKey)
-      })
+      // 原 macro_china_ppi_yearly 已在 AKShare 1.20.42 移除，改用官方替代接口 macro_china_ppi
+      const response = await apiClient.get('/api/public/macro_china_ppi');
+      const formattedData = (response?.data || [])
+        .map((item: any) => ({
+          date: formatCnMonth(item['月份']),
+          value: Number(item['当月同比增长']),
+        }))
+        .filter((item: { date: string; value: number }) => item.date && Number.isFinite(item.value));
+      setData(formattedData);
     } catch (error) {
-      console.log('error', error)
+      console.log('error', error);
     }
-  }
+  };
 
   useEffect(() => {
     fetchData();
   }, [key]);
 
-  console.log(`${chartName} -> data`, data)
   const config = {
     title: {
       title: chartName,
-      subtitle: `${leftName} 与 ${chartName} `,
+      subtitle: 'PPI 当月同比增长（%）',
     },
-    xField: (d: { date: string }) => new Date(d.date),
-    children: [
-      {
-        data: data.leftData,
-        type: 'line',
-        yField: 'value',
-        colorField: 'label',
-        shapeField: 'smooth',
-        style: {
-          stroke: '#5B8FF9',
-          lineWidth: 2,
+    data,
+    xField: 'date',
+    yField: 'value',
+    shapeField: 'smooth',
+    axis: {
+      x: { title: '月份' },
+      y: { title: '同比（%）' },
+    },
+    tooltip: {
+      items: [
+        {
+          field: 'value',
+          name: 'PPI 当月同比',
+          valueFormatter: (value: number) => `${value?.toFixed(2)}%`,
         },
-        axis: {
-          y: {
-            title: leftName,
-            style: { titleFill: '#5B8FF9' },
-          },
-        },
-      },
-      {
-        data: data.rightData,
-        type: 'line',
-        yField: 'value',
-        colorField: 'label',
-        shapeField: 'smooth',
-        axis: {
-          y: {
-            position: 'right',
-            title: chartName,
-            style: { titleFill: '#6c6868ff' },
-          },
-        },
-      },
-
-    ],
+      ],
+    },
   };
 
-  return <>
-    <DualAxes {...config} />
-  </>
+  return (
+    <div>
+      <Line {...config} />
+    </div>
+  );
 };
 
 const Macro_china_cpi_yearly = ({ key }: { key: number }) => {
-  const chartName = '中国 CPI 年率报告';
-  const dateKey = '日期'
-  const dateName = '日期'
-  const leftKey = '今值'
-  const leftName = '中国 CPI 年率报告'
-  const rightKeys = {
-  }
-  const sampleRate = 1;
-  type DataRes = {
-    [dateKey]: string;
-    [leftKey]: number;
-  } & {
-    [K in keyof typeof rightKeys]: number;
-  };
+  const chartName = '中国 CPI 当月同比';
+  const [data, setData] = useState<{ date: string; value: number }[]>([]);
 
-  const labelMap = {
-    [dateKey]: dateName,
-    [leftKey]: leftName,
-    ...rightKeys
-  }
-  const [data, setData] = useState<{
-    leftData: DataRes[];
-    rightData: {
-      date: string;
-      key: string;
-      value: number;
-    }[];
-  }>({ leftData: [], rightData: [] });
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_cpi_yearly')
-      console.log(`${chartName} -> response`, response)
-      const dataFormat = response?.data?.filter((_, index: number) => index % sampleRate === 0)?.map((item: DataRes) => Object.keys(pick(item, Object.keys({ [leftKey]: leftName, ...rightKeys }))).map((key) => ({
-        date: item[dateKey],
-        key,
-        label: labelMap[key as keyof typeof labelMap],
-        value: item[key as keyof DataRes],
-      }))).flat()
-      setData({
-        leftData: dataFormat?.filter((item: { key: string }) => item.key === leftKey),
-        rightData: dataFormat?.filter((item: { key: string }) => item.key !== leftKey)
-      })
+      // 原 macro_china_cpi_yearly 已在 AKShare 1.20.42 移除，改用官方替代接口 macro_china_cpi
+      const response = await apiClient.get('/api/public/macro_china_cpi');
+      const formattedData = (response?.data || [])
+        .map((item: any) => ({
+          date: formatCnMonth(item['月份']),
+          value: Number(item['全国-同比增长']),
+        }))
+        .filter((item: { date: string; value: number }) => item.date && Number.isFinite(item.value));
+      setData(formattedData);
     } catch (error) {
-      console.log('error', error)
+      console.log('error', error);
     }
-  }
+  };
 
   useEffect(() => {
     fetchData();
   }, [key]);
 
-  console.log(`${chartName} -> data`, data)
   const config = {
     title: {
       title: chartName,
-      subtitle: `${leftName} 与 ${chartName} `,
+      subtitle: 'CPI 当月同比增长（%）',
     },
-    xField: (d: { date: string }) => new Date(d.date),
-    children: [
-      {
-        data: data.leftData,
-        type: 'line',
-        yField: 'value',
-        colorField: 'label',
-        shapeField: 'smooth',
-        style: {
-          stroke: '#5B8FF9',
-          lineWidth: 2,
+    data,
+    xField: 'date',
+    yField: 'value',
+    shapeField: 'smooth',
+    axis: {
+      x: { title: '月份' },
+      y: { title: '同比（%）' },
+    },
+    tooltip: {
+      items: [
+        {
+          field: 'value',
+          name: 'CPI 当月同比',
+          valueFormatter: (value: number) => `${value?.toFixed(2)}%`,
         },
-        axis: {
-          y: {
-            title: leftName,
-            style: { titleFill: '#5B8FF9' },
-          },
-        },
-      },
-      {
-        data: data.rightData,
-        type: 'line',
-        yField: 'value',
-        colorField: 'label',
-        shapeField: 'smooth',
-        axis: {
-          y: {
-            position: 'right',
-            title: chartName,
-            style: { titleFill: '#6c6868ff' },
-          },
-        },
-      },
-
-    ],
+      ],
+    },
   };
 
-  return <>
-    <DualAxes {...config} />
-  </>
+  return (
+    <div>
+      <Line {...config} />
+    </div>
+  );
 };
 
 const Macro_china_lpr = ({ key }: { key: number }) => {
@@ -481,7 +397,7 @@ const Macro_china_lpr = ({ key }: { key: number }) => {
   }>({ leftData: [], rightData: [] });
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_lpr')
+      const response = await apiClient.get('/api/public/interest_rate_lpr_em')
       console.log(`${chartName} -> response`, response)
       const dataFormat = response?.data?.filter((_, index: number) => index % sampleRate === 0)?.map((item: DataRes) => Object.keys(pick(item, Object.keys({ [leftKey]: leftName, ...rightKeys }))).map((key) => ({
         date: item[dateKey],
@@ -583,7 +499,7 @@ const Macro_cnbs = ({ key }: { key: number }) => {
 
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_cnbs');
+      const response = await apiClient.get('/api/public/macro_china_leverage_nifd');
       console.log(`${chartName} -> response`, response);
 
       // 转换数据格式用于图表展示
@@ -658,7 +574,7 @@ const Macro_china_qyspjg = ({ key }: { key: number }) => {
 
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_qyspjg');
+      const response = await apiClient.get('/api/public/macro_china_cgpi');
       console.log(`${chartName} -> response`, response);
 
       // 转换数据格式用于图表展示
@@ -909,7 +825,7 @@ const Macro_china_gyzjz = ({ key }: { key: number }) => {
 
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_gyzjz');
+      const response = await apiClient.get('/api/public/macro_china_industrial_value_added');
       console.log(`${chartName} -> response`, response);
 
       const yoyFormattedData: any[] = [];
@@ -970,39 +886,21 @@ const Macro_china_gyzjz = ({ key }: { key: number }) => {
   );
 };
 
-// 中国规模以上工业增加值年率报告
+// 规模以上工业增加值同比（原 macro_china_industrial_production_yoy 已在 AKShare 1.20.42 移除）
 const Macro_china_industrial_production_yoy = ({ key }: { key: number }) => {
-  const chartName = '规模以上工业增加值年率';
-  const [data, setData] = useSetState({
-    currentData: [] as any[],
-    forecastData: [] as any[],
-    previousData: [] as any[],
-  });
+  const chartName = '规模以上工业增加值同比';
+  const [data, setData] = useState<{ date: string; value: number }[]>([]);
 
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_industrial_production_yoy');
-      console.log(`${chartName} -> response`, response);
-
-      const currentFormattedData: any[] = [];
-      const forecastFormattedData: any[] = [];
-      const previousFormattedData: any[] = [];
-
-      (response?.data || [])?.forEach((item: any) => {
-        const date = moment(item['日期']).format('YYYY-MM-DD');
-        // 今值
-        currentFormattedData.push({ date, value: item['今值'] });
-        // 预测值
-        forecastFormattedData.push({ date, value: item['预测值'] });
-        // 前值
-        previousFormattedData.push({ date, value: item['前值'] });
-      });
-
-      setData({
-        currentData: currentFormattedData,
-        forecastData: forecastFormattedData,
-        previousData: previousFormattedData,
-      });
+      const response = await apiClient.get('/api/public/macro_china_industrial_value_added');
+      const formattedData = (response?.data || [])
+        .map((item: any) => ({
+          date: formatCnMonth(item['月份']),
+          value: Number(item['同比增长']),
+        }))
+        .filter((item: { date: string; value: number }) => item.date && Number.isFinite(item.value));
+      setData(formattedData);
     } catch (error) {
       console.log('error', error);
     }
@@ -1012,37 +910,24 @@ const Macro_china_industrial_production_yoy = ({ key }: { key: number }) => {
     fetchData();
   }, [key]);
 
-  console.log(`${chartName} -> data`, data);
-
-  // 合并所有数据用于图表展示
-  const allData = [
-    ...data.currentData.map((item: any) => ({ ...item, type: '今值' })),
-    ...data.forecastData.map((item: any) => ({ ...item, type: '预测值' })),
-    ...data.previousData.map((item: any) => ({ ...item, type: '前值' })),
-  ];
-
   const config = {
     title: {
       title: chartName,
-      subtitle: '今值、预测值、前值对比（%）',
+      subtitle: '工业增加值当月同比增长（%）',
     },
-    data: allData,
+    data,
     xField: 'date',
     yField: 'value',
-    colorField: 'type',
     shapeField: 'smooth',
     axis: {
-      x: { title: '日期' },
-      y: { title: '增长率（%）' },
-    },
-    legend: {
-      position: 'top',
+      x: { title: '月份' },
+      y: { title: '同比（%）' },
     },
     tooltip: {
       items: [
         {
           field: 'value',
-          name: '增长率',
+          name: '工业增加值同比',
           valueFormatter: (value: number) => `${value?.toFixed(2)}%`,
         },
       ],
@@ -1058,36 +943,19 @@ const Macro_china_industrial_production_yoy = ({ key }: { key: number }) => {
 
 const Macro_china_pmi_yearly = ({ key }: { key: number }) => {
   const chartName = '官方制造业PMI';
-  const [data, setData] = useSetState({
-    currentData: [] as any[],
-    forecastData: [] as any[],
-    previousData: [] as any[],
-  });
+  const [data, setData] = useState<{ date: string; value: number }[]>([]);
 
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_pmi_yearly');
-      console.log(`${chartName} -> response`, response);
-
-      const currentFormattedData: any[] = [];
-      const forecastFormattedData: any[] = [];
-      const previousFormattedData: any[] = [];
-
-      (response?.data || [])?.forEach((item: any) => {
-        const date = moment(item['日期']).format('YYYY-MM-DD');
-        // 今值
-        currentFormattedData.push({ date, value: item['今值'] });
-        // 预测值
-        forecastFormattedData.push({ date, value: item['预测值'] });
-        // 前值
-        previousFormattedData.push({ date, value: item['前值'] });
-      });
-
-      setData({
-        currentData: currentFormattedData,
-        forecastData: forecastFormattedData,
-        previousData: previousFormattedData,
-      });
+      // 原 macro_china_pmi_yearly 已在 AKShare 1.20.42 移除，改用官方替代接口 macro_china_pmi
+      const response = await apiClient.get('/api/public/macro_china_pmi');
+      const formattedData = (response?.data || [])
+        .map((item: any) => ({
+          date: formatCnMonth(item['月份']),
+          value: Number(item['制造业-指数']),
+        }))
+        .filter((item: { date: string; value: number }) => item.date && Number.isFinite(item.value));
+      setData(formattedData);
     } catch (error) {
       console.log('error', error);
     }
@@ -1097,37 +965,24 @@ const Macro_china_pmi_yearly = ({ key }: { key: number }) => {
     fetchData();
   }, [key]);
 
-  console.log(`${chartName} -> data`, data);
-
-  // 合并所有数据用于图表展示
-  const allData = [
-    ...data.currentData.map((item: any) => ({ ...item, type: '今值' })),
-    ...data.forecastData.map((item: any) => ({ ...item, type: '预测值' })),
-    ...data.previousData.map((item: any) => ({ ...item, type: '前值' })),
-  ];
-
   const config = {
     title: {
       title: chartName,
-      subtitle: '今值、预测值、前值对比',
+      subtitle: '制造业 PMI（月度）',
     },
-    data: allData,
+    data,
     xField: 'date',
     yField: 'value',
-    colorField: 'type',
     shapeField: 'smooth',
     axis: {
-      x: { title: '日期' },
-      y: { title: 'PMI值' },
-    },
-    legend: {
-      position: 'top',
+      x: { title: '月份' },
+      y: { title: 'PMI' },
     },
     tooltip: {
       items: [
         {
           field: 'value',
-          name: 'PMI值',
+          name: '制造业 PMI',
           valueFormatter: (value: number) => `${value?.toFixed(2)}`,
         },
       ],
@@ -1143,33 +998,19 @@ const Macro_china_pmi_yearly = ({ key }: { key: number }) => {
 
 const Macro_china_non_man_pmi = ({ key }: { key: number }) => {
   const chartName = '官方非制造业PMI';
-  const [data, setData] = useSetState({
-    currentData: [] as any[],
-    forecastData: [] as any[],
-    previousData: [] as any[],
-  });
+  const [data, setData] = useState<{ date: string; value: number }[]>([]);
 
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_non_man_pmi');
-      console.log(`${chartName} -> response`, response);
-
-      const currentFormattedData: any[] = [];
-      const forecastFormattedData: any[] = [];
-      const previousFormattedData: any[] = [];
-
-      (response?.data || [])?.forEach((item: any) => {
-        const date = moment(item['日期']).format('YYYY-MM-DD');
-        currentFormattedData.push({ date, value: item['今值'] });
-        forecastFormattedData.push({ date, value: item['预测值'] });
-        previousFormattedData.push({ date, value: item['前值'] });
-      });
-
-      setData({
-        currentData: currentFormattedData,
-        forecastData: forecastFormattedData,
-        previousData: previousFormattedData,
-      });
+      // 原 macro_china_non_man_pmi 已在 AKShare 1.20.42 移除，改用官方替代接口 macro_china_pmi
+      const response = await apiClient.get('/api/public/macro_china_pmi');
+      const formattedData = (response?.data || [])
+        .map((item: any) => ({
+          date: formatCnMonth(item['月份']),
+          value: Number(item['非制造业-指数']),
+        }))
+        .filter((item: { date: string; value: number }) => item.date && Number.isFinite(item.value));
+      setData(formattedData);
     } catch (error) {
       console.log('error', error);
     }
@@ -1179,36 +1020,24 @@ const Macro_china_non_man_pmi = ({ key }: { key: number }) => {
     fetchData();
   }, [key]);
 
-  console.log(`${chartName} -> data`, data);
-
-  const allData = [
-    ...data.currentData.map((item: any) => ({ ...item, type: '今值' })),
-    ...data.forecastData.map((item: any) => ({ ...item, type: '预测值' })),
-    ...data.previousData.map((item: any) => ({ ...item, type: '前值' })),
-  ];
-
   const config = {
     title: {
       title: chartName,
-      subtitle: '今值、预测值、前值对比',
+      subtitle: '非制造业 PMI（月度）',
     },
-    data: allData,
+    data,
     xField: 'date',
     yField: 'value',
-    colorField: 'type',
     shapeField: 'smooth',
     axis: {
-      x: { title: '日期' },
-      y: { title: 'PMI值' },
-    },
-    legend: {
-      position: 'top',
+      x: { title: '月份' },
+      y: { title: 'PMI' },
     },
     tooltip: {
       items: [
         {
           field: 'value',
-          name: 'PMI值',
+          name: '非制造业 PMI',
           valueFormatter: (value: number) => `${value?.toFixed(2)}`,
         },
       ],
@@ -1224,18 +1053,18 @@ const Macro_china_non_man_pmi = ({ key }: { key: number }) => {
 
 const Macro_china_fx_reserves_yearly = ({ key }: { key: number }) => {
   const chartName = '外汇储备';
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<{ date: string; value: number }[]>([]);
 
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_fx_reserves_yearly');
-      console.log(`${chartName} -> response`, response);
-
-      const formattedData = (response?.data || []).map((item: any) => ({
-        date: moment(item['日期']).format('YYYY-MM-DD'),
-        value: item['今值'],
-      }));
-
+      // 原 macro_china_fx_reserves_yearly 已在 AKShare 1.20.42 移除，改用官方替代接口 macro_china_fx_gold_em
+      const response = await apiClient.get('/api/public/macro_china_fx_gold_em');
+      const formattedData = (response?.data || [])
+        .map((item: any) => ({
+          date: formatCnMonth(item['月份']),
+          value: Number(item['国家外汇储备-数值']),
+        }))
+        .filter((item: { date: string; value: number }) => item.date && Number.isFinite(item.value));
       setData(formattedData);
     } catch (error) {
       console.log('error', error);
@@ -1246,19 +1075,17 @@ const Macro_china_fx_reserves_yearly = ({ key }: { key: number }) => {
     fetchData();
   }, [key]);
 
-  console.log(`${chartName} -> data`, data);
-
   const config = {
     title: {
       title: chartName,
-      subtitle: '外汇储备（亿美元）',
+      subtitle: '国家外汇储备（亿美元）',
     },
     data,
     xField: 'date',
     yField: 'value',
     shapeField: 'smooth',
     axis: {
-      x: { title: '日期' },
+      x: { title: '月份' },
       y: { title: '金额（亿美元）' },
     },
     tooltip: {
@@ -1280,34 +1107,20 @@ const Macro_china_fx_reserves_yearly = ({ key }: { key: number }) => {
 };
 
 const Macro_china_m2_yearly = ({ key }: { key: number }) => {
-  const chartName = '中国M2货币供应年率';
-  const [data, setData] = useSetState({
-    currentData: [] as any[],
-    forecastData: [] as any[],
-    previousData: [] as any[],
-  });
+  const chartName = '中国M2同比';
+  const [data, setData] = useState<{ date: string; value: number }[]>([]);
 
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_m2_yearly');
-      console.log(`${chartName} -> response`, response);
-
-      const currentFormattedData: any[] = [];
-      const forecastFormattedData: any[] = [];
-      const previousFormattedData: any[] = [];
-
-      (response?.data || [])?.forEach((item: any) => {
-        const date = moment(item['日期']).format('YYYY-MM-DD');
-        currentFormattedData.push({ date, value: item['今值'] });
-        forecastFormattedData.push({ date, value: item['预测值'] });
-        previousFormattedData.push({ date, value: item['前值'] });
-      });
-
-      setData({
-        currentData: currentFormattedData,
-        forecastData: forecastFormattedData,
-        previousData: previousFormattedData,
-      });
+      // 原 macro_china_m2_yearly 已在 AKShare 1.20.42 移除，改用官方替代接口 macro_china_money_supply_em
+      const response = await apiClient.get('/api/public/macro_china_money_supply_em');
+      const formattedData = (response?.data || [])
+        .map((item: any) => ({
+          date: formatCnMonth(item['月份']),
+          value: Number(item['货币和准货币(M2)-同比增长']),
+        }))
+        .filter((item: { date: string; value: number }) => item.date && Number.isFinite(item.value));
+      setData(formattedData);
     } catch (error) {
       console.log('error', error);
     }
@@ -1317,36 +1130,24 @@ const Macro_china_m2_yearly = ({ key }: { key: number }) => {
     fetchData();
   }, [key]);
 
-  console.log(`${chartName} -> data`, data);
-
-  const allData = [
-    ...data.currentData.map((item: any) => ({ ...item, type: '今值' })),
-    ...data.forecastData.map((item: any) => ({ ...item, type: '预测值' })),
-    ...data.previousData.map((item: any) => ({ ...item, type: '前值' })),
-  ];
-
   const config = {
     title: {
       title: chartName,
-      subtitle: '今值、预测值、前值对比（%）',
+      subtitle: 'M2 同比增长（%）',
     },
-    data: allData,
+    data,
     xField: 'date',
     yField: 'value',
-    colorField: 'type',
     shapeField: 'smooth',
     axis: {
-      x: { title: '日期' },
-      y: { title: '增长率（%）' },
-    },
-    legend: {
-      position: 'top',
+      x: { title: '月份' },
+      y: { title: '同比增长（%）' },
     },
     tooltip: {
       items: [
         {
           field: 'value',
-          name: '增长率',
+          name: 'M2 同比',
           valueFormatter: (value: number) => `${value?.toFixed(2)}%`,
         },
       ],
@@ -1862,7 +1663,7 @@ const Macro_china_ppi = ({ key }: { key: number }) => {
       // 并行请求 PPI 数据和中证全指数据
       const [ppiRes, csiRes] = await Promise.all([
         apiClient.get('/api/public/macro_china_ppi'),
-        apiClient.get(`/api/public/stock_zh_index_hist_csindex?symbol=000985&start_date=20050101&end_date=${moment().format('YYYYMMDD')}`),
+        apiClient.get(`/api/public/index_hist_csindex?symbol=000985&start_date=20050101&end_date=${moment().format('YYYYMMDD')}`),
       ]);
       console.log(`${chartName} -> ppi response`, ppiRes);
       console.log(`${chartName} -> csi response`, csiRes);
@@ -2010,7 +1811,7 @@ const Macro_china_gdzctz = ({ key }: { key: number }) => {
 
   const fetchData = async () => {
     try {
-      const response = await apiClient.get('/api/public/macro_china_gdzctz');
+      const response = await apiClient.get('/api/public/macro_china_fixed_asset_investment');
       console.log(`${chartName} -> response`, response);
 
       const currentFormattedData: any[] = [];
@@ -2292,17 +2093,17 @@ const Index = () => {
       { key: '1', label: createLabel('国内生产总值GDP', '1'), children: useMemo(() => <Macro_china_gdp key={refreshKeys['1']} />, [refreshKeys['1']]) },
       { key: '10', label: createLabel('工业增加值', '10'), children: useMemo(() => <Macro_china_gyzjz key={refreshKeys['10']} />, [refreshKeys['10']]) },
       { key: '20', label: createLabel('中国城镇固定资产投资', '20'), children: useMemo(() => <Macro_china_gdzctz key={refreshKeys['20']} />, [refreshKeys['20']]) },
-      { key: '11', label: createLabel('规模以上工业增加值年率', '11'), children: useMemo(() => <Macro_china_industrial_production_yoy key={refreshKeys['11']} />, [refreshKeys['11']]) },
+      { key: '11', label: createLabel('规模以上工业增加值同比', '11'), children: useMemo(() => <Macro_china_industrial_production_yoy key={refreshKeys['11']} />, [refreshKeys['11']]) },
     ],
     price: [
       { key: '18', label: createLabel('居民消费价格指数CPI', '18'), children: useMemo(() => <Macro_china_cpi key={refreshKeys['18']} />, [refreshKeys['18']]) },
       { key: '19', label: createLabel('工业品出厂价格指数PPI', '19'), children: useMemo(() => <Macro_china_ppi key={refreshKeys['19']} />, [refreshKeys['19']]) },
-      { key: '3', label: createLabel('中国 PPI 年率报告', '3'), children: useMemo(() => <Macro_china_ppi_yearly key={refreshKeys['3']} />, [refreshKeys['3']]) },
-      { key: '4', label: createLabel('中国 CPI 年率报告', '4'), children: useMemo(() => <Macro_china_cpi_yearly key={refreshKeys['4']} />, [refreshKeys['4']]) },
+      { key: '3', label: createLabel('中国 PPI 当月同比', '3'), children: useMemo(() => <Macro_china_ppi_yearly key={refreshKeys['3']} />, [refreshKeys['3']]) },
+      { key: '4', label: createLabel('中国 CPI 当月同比', '4'), children: useMemo(() => <Macro_china_cpi_yearly key={refreshKeys['4']} />, [refreshKeys['4']]) },
       { key: '8', label: createLabel('企业商品价格', '8'), children: useMemo(() => <Macro_china_qyspjg key={refreshKeys['8']} />, [refreshKeys['8']]) },
     ],
     money: [
-      { key: '14', label: createLabel('中国M2货币供应年率', '14'), children: useMemo(() => <Macro_china_m2_yearly key={refreshKeys['14']} />, [refreshKeys['14']]) },
+      { key: '14', label: createLabel('中国M2同比', '14'), children: useMemo(() => <Macro_china_m2_yearly key={refreshKeys['14']} />, [refreshKeys['14']]) },
       { key: '26', label: createLabel('货币供应量', '26'), children: useMemo(() => <Macro_china_supply_of_money key={refreshKeys['26']} />, [refreshKeys['26']]) },
       { key: '29', label: createLabel('中国货币供应量', '29'), children: useMemo(() => <Macro_china_money_supply key={refreshKeys['29']} />, [refreshKeys['29']]) },
       { key: '5', label: createLabel('LPR品种数据', '5'), children: useMemo(() => <Macro_china_lpr key={refreshKeys['5']} />, [refreshKeys['5']]) },

@@ -25,6 +25,8 @@ const FundAssetAllocation: React.FC<FundAssetAllocationProps> = ({ symbol }) => 
     if (!symbol) return;
     setLoading(true);
     try {
+      // TODO: fund_asset_allocation_em 已在 AKShare 1.20.75 中移除，且没有同名替代接口；
+      // 待确认新的基金资产配置数据源后再恢复，当前保留原接口调用，失败时展示空状态。
       const response = await apiClient.get('/api/public/fund_asset_allocation_em', {
         params: { symbol },
       });

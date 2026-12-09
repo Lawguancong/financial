@@ -25,7 +25,7 @@ const toInverse = (rate?: number | null) => (typeof rate === 'number' && rate > 
 const fetchCsindexHist = async (symbol: string, startDate: string): Promise<NormalizedPoint[]> => {
   const endDate = moment().format('YYYYMMDD');
   const res = await apiClient.get(
-    `/api/public/stock_zh_index_hist_csindex?symbol=${symbol}&start_date=${startDate}&end_date=${endDate}`,
+    `/api/public/index_hist_csindex?symbol=${symbol}&start_date=${startDate}&end_date=${endDate}`,
   );
   const list = (res?.data as CsindexRow[] | undefined) ?? [];
   return list.map((item) => ({ date: item['日期'], close: Number(item['收盘']) }));
@@ -33,7 +33,7 @@ const fetchCsindexHist = async (symbol: string, startDate: string): Promise<Norm
 
 /** 新浪源指数日线：调接口并按 {date, close} 归一化（未采样，月度采样由通用组件完成） */
 const fetchSinaIndexDaily = async (symbol: string): Promise<NormalizedPoint[]> => {
-  const res = await apiClient.get(`/api/public/stock_zh_index_daily?symbol=${symbol}`);
+  const res = await apiClient.get(`/api/public/index_zh_daily_sina?symbol=${symbol}`);
   const list = (res?.data as SinaIndexRow[] | undefined) ?? [];
   return list.map((item) => ({ date: item.date, close: Number(item.close) }));
 };
@@ -346,7 +346,7 @@ const Stock_zh_index_hist_csindex = () => {
       // symbol	str	symbol = "000928"; 指数代码
       // start_date	str	start_date = "20180526"
       // end_date	str	end_date = "20240604"
-      const response = await apiClient.get(`/api/public/stock_zh_index_hist_csindex?symbol=000985&start_date=${startDate}&end_date=${moment().format('YYYYMMDD')}`)
+      const response = await apiClient.get(`/api/public/index_hist_csindex?symbol=000985&start_date=${startDate}&end_date=${moment().format('YYYYMMDD')}`)
       console.log(`${chartName} -> response`, response)
       const dataFormat = filterByFrequency(response?.data as DataRes[], dateKey, 'monthly')?.map((item: DataRes) => Object.keys(pick(item, Object.keys({ [leftKey]: leftName, ...rightKeys }))).map((key) => ({
         date: item[dateKey],
@@ -363,7 +363,7 @@ const Stock_zh_index_hist_csindex = () => {
     }
     // 国债收益率：按月取样（每月取最后一条），供「国债利率倒数 vs 滚动市盈率」图与中证全指按月对齐
     try {
-      const bondRes = await apiClient.get(`/api/public/bond_zh_us_rate?start_date=${startDate}`)
+      const bondRes = await apiClient.get(`/api/public/bond_zh_us_yield_em?start_date=${startDate}`)
       console.log(`${bondChartName} -> response`, bondRes)
       const map: Record<string, { ten?: number | null; thirty?: number | null }> = {}
         ; (bondRes?.data as BondRateRow[] | undefined)?.forEach((item) => {
@@ -879,7 +879,7 @@ const Stock_margin_account_info = ({ key }: { key: number }) => {
       const [marginRes, buffettRes, csindexRes] = await Promise.all([
         apiClient.get('/api/public/stock_margin_account_info'),
         apiClient.get('/api/public/stock_buffett_index_lg'),
-        apiClient.get(`/api/public/stock_zh_index_hist_csindex?symbol=000985&start_date=20050101&end_date=${moment().format('YYYYMMDD')}`)
+        apiClient.get(`/api/public/index_hist_csindex?symbol=000985&start_date=20050101&end_date=${moment().format('YYYYMMDD')}`)
       ])
 
       console.log(`1111111 两融数据，巴菲特指标数据`, marginRes.data, buffettRes.data)

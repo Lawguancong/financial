@@ -32,7 +32,7 @@ const HkIndexDetail: React.FC = () => {
     if (!code) return;
     const fetchData = async () => {
       try {
-        const response = await apiClient.get('/api/public/stock_hk_index_daily_sina', {
+        const response = await apiClient.get('/api/public/index_hk_daily_sina', {
           params: { symbol: code },
         });
         console.log('港股指数详情 -> response', response);

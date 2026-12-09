@@ -61,9 +61,9 @@ def get_a_stock_below_net_asset():
         except Exception as e1:
             print("方法1失败: %s" % e1)
         
-        # 方法2: 使用stock_zh_a_spot接口获取所有股票，然后计算破净率
+        # 方法2: 使用stock_zh_a_spot_sina接口获取所有股票，然后计算破净率
         try:
-            stock_list = ak.stock_zh_a_spot()
+            stock_list = ak.stock_zh_a_spot_sina()
             # 查找市净率列
             pb_column = None
             for col in stock_list.columns:

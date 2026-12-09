@@ -24,7 +24,7 @@ const UsIndexPage: React.FC = () => {
   const fetchData = async (sym: string) => {
     setLoading(true);
     try {
-      const response = await apiClient.get('/api/public/index_us_stock_sina', {
+      const response = await apiClient.get('/api/public/index_us_daily_sina', {
         params: { symbol: sym },
       });
       setData(response?.data?.map((item: { date: string; close: number }) => ({
